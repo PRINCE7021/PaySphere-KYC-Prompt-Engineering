@@ -296,14 +296,15 @@ def generate_pdf() -> int:
         [Paragraph("<b>Measured Speed</b>", styles["td"]), Paragraph("<b>Run 1 (3 cases): 13.4 s</b> (1.9x faster) | <b>Run 3 (APP_001): 5.74 s</b>", styles["td"]), Paragraph("<b>Run 2 (3 cases): 25.39 s</b> (Thought 10s) | <b>Run 4 (APP_001): 4.25 s</b> (Thought 1s)", styles["td"])],
         [Paragraph("<b>Context &amp; Cost</b>", styles["td"]), Paragraph("~32K–128K context; low token cost without reasoning-token multiplier.", styles["td"]), Paragraph("~64K–128K context; higher output token latency/cost when DeepThink runs long.", styles["td"])],
         [Paragraph("<b>Privacy</b>", styles["td"]), Paragraph("External cloud inference; requires Stage 1 scrubbing (ZDR API for prod).", styles["td"]), Paragraph("External cloud UI; open-weights R1 enables self-hosted VPC deployment.", styles["td"])],
-        [Paragraph("<b>Integration</b>", styles["td"]), Paragraph("Strict JSON; rated APP_003 as <i>HIGH</i> risk (2 mandate discrepancies).", styles["td"]), Paragraph("Strict JSON; rated APP_003 as <i>MEDIUM</i> risk (noted complete KYC).", styles["td"])],
+        [Paragraph("<b>Integration</b>", styles["td"]), Paragraph("Strict JSON; APP_003: HIGH risk (2 mandate discrepancies).", styles["td"]), Paragraph("Strict JSON; APP_003: MEDIUM risk (complete KYC).", styles["td"])],
     ]
-    story.append(make_table(cmp_rows, [usable_w * 0.18, usable_w * 0.41, usable_w * 0.41]))
+    story.append(make_table(cmp_rows, [usable_w * 0.15, usable_w * 0.425, usable_w * 0.425]))
     story.append(Spacer(1, 2.5))
     story.append(
         Paragraph(
             "<b>Final Architecture Selection:</b> Hybrid deterministic Python (Gates 1–4 &amp; variance math) + Fast LLM extraction "
-            "(1.9x faster on multi-packet batches with equal 100% accuracy), escalating only ambiguous edge cases to Reasoning R1.",
+            "(1.9x faster on multi-packet batches with equal 100% accuracy), escalating only ambiguous edge cases to Reasoning R1. "
+            "Full-resolution screenshots of the live ChatGPT and DeepSeek prompts and JSON outputs are archived in <i>evidence/screenshots/</i>.",
             styles["body"],
         )
     )

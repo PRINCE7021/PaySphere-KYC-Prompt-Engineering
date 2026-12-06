@@ -15,7 +15,8 @@
       "valid_json": true,
       "checks_detected_accurately": "15/15 cross-document checks + 1/1 missing KYC field (100%)",
       "notable_behavior": "Assigned HIGH risk to APP_003 (2 mandate discrepancies). Followed PENDING_OFFICER_SIGN_OFF lock strictly.",
-      "screenshot": "evidence/screenshots/chatgpt_run1_3cases.png"
+      "screenshot": "evidence/screenshots/chatgpt_run1_3cases.png",
+      "prompt_screenshot": "evidence/screenshots/chatgpt_run1_prompt.png"
     },
     {
       "run_id": 2,
@@ -30,7 +31,8 @@
       "valid_json": true,
       "checks_detected_accurately": "15/15 cross-document checks + 1/1 missing KYC field (100%)",
       "notable_behavior": "Explicitly reasoned step-by-step across all 3 packets for 10s; assigned MEDIUM risk to APP_003 since KYC was complete despite 2 mandate mismatches. Caught 1068 vs 1086 digit transposition.",
-      "screenshot": "evidence/screenshots/deepseek_run2_3cases.png"
+      "screenshot": "evidence/screenshots/deepseek_run2_3cases.png",
+      "prompt_screenshot": "evidence/screenshots/deepseek_run2_prompt.png"
     },
     {
       "run_id": 3,
@@ -44,7 +46,8 @@
       "valid_json": true,
       "checks_detected_accurately": "5/5 MATCH, COMPLETE KYC, LOW risk, PENDING_OFFICER_SIGN_OFF",
       "notable_behavior": "Deterministic JSON schema match against local Stage 2-4 contract.",
-      "screenshot": "evidence/screenshots/chatgpt_run3_case01.png"
+      "screenshot": "evidence/screenshots/chatgpt_run3_case01.png",
+      "prompt_and_output_screenshot": "evidence/screenshots/chatgpt_run3_prompt_and_output.png"
     },
     {
       "run_id": 4,
@@ -59,7 +62,8 @@
       "valid_json": true,
       "checks_detected_accurately": "5/5 MATCH, COMPLETE KYC, LOW risk, PENDING_OFFICER_SIGN_OFF",
       "notable_behavior": "Brief 1s reasoning trace on clean single packet; identical verification status & schema to ChatGPT Run 3 and local v1.2 pipeline.",
-      "screenshot": "evidence/screenshots/deepseek_run4_case01.png"
+      "screenshot": "evidence/screenshots/deepseek_run4_case01.png",
+      "prompt_and_output_screenshot": "evidence/screenshots/deepseek_run4_prompt_and_output.png"
     }
   ]
 }

@@ -26,7 +26,7 @@ To resolve this safely, we designed a **4-stage chained prompt pipeline** (`src/
 | **Input** | Synthetic 4-section packets: Main Form + GST Certificate + Bank Statement & Mandate + Business Registration Doc. |
 | **Output** | Validated JSON summaries (`all_50_summaries.json`), bulk failure CSV, and Human-in-the-Loop officer notes. |
 | **Pain Point** | Slow manual review, inconsistent summaries, missed KYC fields, and silent Form-vs-Attachment mismatches. |
-| **Success Measure** | 100% mismatch detection across 5 pairs, 100% JSON schema determinism, 0 autonomous AI decisions. |
+| **Success Measure** | 100% mismatch detection across 5 pairs, 100% JSON schema determinism, 0 AI auto-decisions. |
 | **Key Risks** | PII exposure to cloud LLMs, `null`-to-`0` coercion hallucinations, missed 2-digit ID transpositions, automation bias. |
 
 **Workflow Flow:** `Start ([...])` -> `Stage 1 PII Scrub [...]` -> `Gate 1 Zero PII {...}` -> `Stage 2 Form vs Attachment JSON [...]` -> `Gate 2 Schema/Null {...}` -> `Stage 3 Completeness & 5 Cross-Checks [...]` -> `Gate 3 Variance Check {...}` -> `Stage 4 Officer Note [...]` -> `Gate 4 HITL Lock {...}` -> `Officer Sign-Off [[...]]` -> `End ([...])`.
@@ -68,6 +68,8 @@ Both models were tested live in the built-in browser on identical Stage 1 PII-sc
 | **Cost & Privacy** | Low token overhead; cloud upload mitigated by Stage 1 scrubbing (needs ZDR API in prod). | Higher reasoning-token overhead; open-weights R1 supports private VPC self-hosting. |
 | **Integration** | Strict JSON output; rated `APP_003` as `HIGH` risk (2 mandate discrepancies). | Strict JSON output; rated `APP_003` as `MEDIUM` risk (noted complete KYC). |
 
+*Full-resolution screenshots of the live ChatGPT and DeepSeek-R1 prompts and JSON outputs are archived in `evidence/screenshots/`.*
+
 **Productivity Impact (500 Packets/Month):** Manual review (`~12–15 min`/packet, ~100–125 hrs/month, rubric `2.5/5`) improves to AI triage + officer verification (`~3 min`/packet, ~25 hrs/month, rubric `4.8/5`) — a **~75–80% time reduction** with standardized audit trails.
 
 ---
@@ -75,8 +77,8 @@ Both models were tested live in the built-in browser on identical Stage 1 PII-sc
 ## 5. Prompt Iterations, Limitations, Responsible AI & Disclosure
 
 ### Single-Variable Prompt Iterations & Limitations
-- **`v1.0` -> `v1.1`:** Added explicit negative constraint against guessing/defaulting missing values to `0`, eliminating `Wrong` distortions (`60.0% -> 63.33%`).
-- **`v1.1` -> `v1.2`:** Separated `main_form` vs `attachments` namespaces and enforced all 5 cross-document checks with Gate 3/4 contracts (`63.33% -> 100.0%`).
+- **`v1.0` → `v1.1`:** Added explicit negative constraint against guessing/defaulting missing values to `0`, eliminating `Wrong` distortions (`60.0% → 63.33%`).
+- **`v1.1` → `v1.2`:** Separated `main_form` vs `attachments` namespaces and enforced all 5 cross-document checks with Gate 3/4 contracts (`63.33% → 100.0%`).
 - **Key Limitations:** Subjective LLM risk-rating variance (`HIGH` vs `MEDIUM` on `APP_003`) requires deterministic Python scoring in Stage 4; real production deployments will also need a Stage 0 OCR layer for scanned Indian bank statements.
 
 ### Responsible AI Review & Go/No-Go Recommendation

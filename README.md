@@ -96,7 +96,7 @@ PaySphere-KYC-Prompt-Engineering/
 │   └── 03_responsible_ai_review.md         # Bias, privacy, HITL justification, Go/No-Go, disclosure
 ├── evidence/
 │   ├── live_browser_runs.json              # Measured live ChatGPT & DeepSeek-R1 run records
-│   └── screenshots/                        # 4 verified browser screenshots of live runs
+│   └── screenshots/                        # 8 verified browser screenshots (prompts & JSON outputs)
 └── report/
     ├── PaySphere_CaseStudy67_Report.md
     └── PaySphere_CaseStudy67_Report.pdf    # Monochrome 2-page executive report
