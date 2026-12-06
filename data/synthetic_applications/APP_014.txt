@@ -1,0 +1,45 @@
+====================================================================
+PAYSPHERE MERCHANT ONBOARDING & LOAN PACKET — APP_014
+Synthetic Merchant Alias : SYNTH-MERCH-BLR-014
+Submission Date          : 2026-11-15
+City / Hub               : Bengaluru, Karnataka
+====================================================================
+
+[SECTION 1: MAIN APPLICATION FORM]
+Applicant Contact Name   : Nachiket Kale (SYNTHETIC)
+Applicant Email          : synth.merchant014@example.invalid
+Applicant Phone          : +91-90000-10014
+Applicant Tax Ref (Mask) : SYNTH0014X
+Merchant Trade Name      : Horizon Distributors
+Business Locality        : Koramangala, Bengaluru
+Business Category        : B2B Packaging & Logistics
+Declared Annual Turnover : INR 11,400,000
+Requested Loan Amount    : INR 600,000
+Requested Loan Tenure    : 12 months
+Declared GSTIN           : 29SYNTH0014U1ZH
+Declared Registration ID : UDYAM-KA-BLR-2020-1238
+Beneficial Owner Declared: YES
+Cancelled Cheque Attached: YES
+Address Proof Attached   : YES
+KYC Declaration Signed   : YES
+
+[SECTION 2: ATTACHMENT — GST CERTIFICATE]
+Certificate GSTIN        : 29SYNTH0014U1ZH
+Legal Trade Name         : Horizon Distributors
+GST Reported Turnover    : INR 11,400,000
+Registration Status      : ACTIVE
+
+[SECTION 3: ATTACHMENT — BANK STATEMENT SUMMARY & NACH MANDATE]
+Bank Reference           : Kotak Mahindra (Synth) (Acct XXXX-4114)
+12M Verified Credits     : INR 11,400,000
+Mandate Loan Amount      : INR 600,000
+Mandate Loan Tenure      : 12 months
+Cancelled Cheque Verified: YES
+
+[SECTION 4: ATTACHMENT — BUSINESS REGISTRATION DOCUMENT]
+Registration ID          : UDYAM-KA-BLR-2020-1238
+Entity Type              : Partnership Firm
+Registered City          : Bengaluru (Koramangala)
+Address Proof Verified   : YES
+Beneficial Owner Verified: YES
+====================================================================

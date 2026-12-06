@@ -1,0 +1,45 @@
+====================================================================
+PAYSPHERE MERCHANT ONBOARDING & LOAN PACKET — APP_029
+Synthetic Merchant Alias : SYNTH-MERCH-BLR-029
+Submission Date          : 2026-11-02
+City / Hub               : Bengaluru, Karnataka
+====================================================================
+
+[SECTION 1: MAIN APPLICATION FORM]
+Applicant Contact Name   : Kamala Pant (SYNTHETIC)
+Applicant Email          : synth.merchant029@example.invalid
+Applicant Phone          : +91-90000-10029
+Applicant Tax Ref (Mask) : SYNTH0029X
+Merchant Trade Name      : GardenCity Foods
+Business Locality        : HSR Layout, Bengaluru
+Business Category        : Pharmacy & Wellness
+Declared Annual Turnover : INR 5,600,000
+Requested Loan Amount    : INR 2,700,000
+Requested Loan Tenure    : 48 months
+Declared GSTIN           : 29SYNTH0029R1ZS
+Declared Registration ID : UDYAM-KA-BLR-2022-1493
+Beneficial Owner Declared: YES
+Cancelled Cheque Attached: YES
+Address Proof Attached   : YES
+KYC Declaration Signed   : YES
+
+[SECTION 2: ATTACHMENT — GST CERTIFICATE]
+Certificate GSTIN        : 29SYNTH0029R1ZS
+Legal Trade Name         : GardenCity Foods
+GST Reported Turnover    : INR 5,600,000
+Registration Status      : ACTIVE
+
+[SECTION 3: ATTACHMENT — BANK STATEMENT SUMMARY & NACH MANDATE]
+Bank Reference           : Kotak Mahindra (Synth) (Acct XXXX-4129)
+12M Verified Credits     : INR 5,600,000
+Mandate Loan Amount      : INR 2,700,000
+Mandate Loan Tenure      : 48 months
+Cancelled Cheque Verified: YES
+
+[SECTION 4: ATTACHMENT — BUSINESS REGISTRATION DOCUMENT]
+Registration ID          : UDYAM-KA-BLR-2022-1493
+Entity Type              : Sole Proprietorship
+Registered City          : Bengaluru (HSR Layout)
+Address Proof Verified   : YES
+Beneficial Owner Verified: YES
+====================================================================

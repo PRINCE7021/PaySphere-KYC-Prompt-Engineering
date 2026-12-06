@@ -1,0 +1,29 @@
+========================================================================
+PAYSPHERE OFFICER KYC & LOAN REVIEW NOTE — APP_043
+========================================================================
+Merchant Alias     : SYNTH-MERCH-BLR-043
+Trade Name         : Deccan Supply Co (Electronic City, Bengaluru)
+Business Category  : Electronics Sales & Repair
+Verification Status: FLAGGED_DISCREPANCY
+Risk Rating        : MEDIUM
+Approval Lock      : PENDING_OFFICER_SIGN_OFF (AI Auto-Decision Prohibited)
+------------------------------------------------------------------------
+EXTRACTED & CROSS-CHECKED FIGURES (MAIN FORM vs. ATTACHMENTS)
+------------------------------------------------------------------------
+1. Annual Turnover : MATCH | Form=2400000 | Bank=2400000 | Var=0
+2. Loan Amount     : MATCH | Form=2300000 | Mandate=2300000 | Var=0
+3. Loan Tenure     : MATCH | Form=24 | Mandate=24 | Var=0
+4. GSTIN           : DISCREPANCY_FLAGGED | Form=29SYNTH0043K1ZU | Cert=29SYNTH0043K1Y9
+5. Registration ID : MATCH | Form=UDYAM-KA-BLR-2022-1731 | RegDoc=UDYAM-KA-BLR-2022-1731
+------------------------------------------------------------------------
+COMPLETENESS CHECK : COMPLETE (Missing: None)
+------------------------------------------------------------------------
+EXECUTIVE SUMMARY:
+Merchant Deccan Supply Co (SYNTH-MERCH-BLR-043, Electronic City, Bengaluru) submitted a loan request of INR 2,300,000 over 24 months against declared annual turnover of INR 2,400,000. Automated Stage 3 checks returned FLAGGED_DISCREPANCY (1 cross-document discrepancy/ies, 0 missing KYC field(s)). Final credit decision remains strictly locked for human officer review.
+
+OFFICER ACTION ITEMS:
+  1. Resolve cross-document discrepancy -> gstin_id: Form '29SYNTH0043K1ZU' vs GST Certificate '29SYNTH0043K1Y9'
+------------------------------------------------------------------------
+Pipeline Audit Gates: S1=PASS | S2=PASS | S3=PASS | S4=PASS | Prompt=v1.2
+Officer Sign-Off    : ___________________________   Date: ____________
+========================================================================

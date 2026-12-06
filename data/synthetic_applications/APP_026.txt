@@ -1,0 +1,45 @@
+====================================================================
+PAYSPHERE MERCHANT ONBOARDING & LOAN PACKET — APP_026
+Synthetic Merchant Alias : SYNTH-MERCH-BLR-026
+Submission Date          : 2026-11-27
+City / Hub               : Bengaluru, Karnataka
+====================================================================
+
+[SECTION 1: MAIN APPLICATION FORM]
+Applicant Contact Name   : Harrison Rai (SYNTHETIC)
+Applicant Email          : synth.merchant026@example.invalid
+Applicant Phone          : +91-90000-10026
+Applicant Tax Ref (Mask) : SYNTH0026X
+Merchant Trade Name      : Vijaya Distributors
+Business Locality        : Koramangala, Bengaluru
+Business Category        : Cloud Kitchen & QSR
+Declared Annual Turnover : INR 5,000,000
+Requested Loan Amount    : INR 2,400,000
+Requested Loan Tenure    : 36 months
+Declared GSTIN           : 29SYNTH0026G1ZV
+Declared Registration ID : UDYAM-KA-BLR-2022-1442
+Beneficial Owner Declared: YES
+Cancelled Cheque Attached: YES
+Address Proof Attached   : YES
+KYC Declaration Signed   : YES
+
+[SECTION 2: ATTACHMENT — GST CERTIFICATE]
+Certificate GSTIN        : 29SYNTH0026G1ZV
+Legal Trade Name         : Vijaya Distributors
+GST Reported Turnover    : INR 5,000,000
+Registration Status      : ACTIVE
+
+[SECTION 3: ATTACHMENT — BANK STATEMENT SUMMARY & NACH MANDATE]
+Bank Reference           : HDFC Bank (Synth) (Acct XXXX-4126)
+12M Verified Credits     : INR 5,000,000
+Mandate Loan Amount      : INR 2,400,000
+Mandate Loan Tenure      : 36 months
+Cancelled Cheque Verified: YES
+
+[SECTION 4: ATTACHMENT — BUSINESS REGISTRATION DOCUMENT]
+Registration ID          : UDYAM-KA-BLR-2022-1442
+Entity Type              : Partnership Firm
+Registered City          : Bengaluru (Koramangala)
+Address Proof Verified   : YES
+Beneficial Owner Verified: YES
+====================================================================

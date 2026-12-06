@@ -1,0 +1,99 @@
+{
+  "total_cases": 50,
+  "clean_cases": 32,
+  "flagged_or_incomplete_cases": 18,
+  "overall_status_breakdown": {
+    "ALL_CHECKS_PASSED": 32,
+    "FLAGGED_AND_INCOMPLETE": 3,
+    "FLAGGED_DISCREPANCY": 12,
+    "INCOMPLETE_KYC": 3
+  },
+  "risk_rating_breakdown": {
+    "LOW": 32,
+    "HIGH": 10,
+    "MEDIUM": 8
+  },
+  "approval_lock_breakdown": {
+    "PENDING_OFFICER_SIGN_OFF": 50
+  },
+  "onboarding_check_failure_ranking": [
+    {
+      "check_name": "Annual Turnover Mismatch (Form vs Bank Credits)",
+      "failure_count": 9,
+      "pct_of_50_apps": 18.0
+    },
+    {
+      "check_name": "Missing Mandatory KYC / Form Field(s)",
+      "failure_count": 6,
+      "pct_of_50_apps": 12.0
+    },
+    {
+      "check_name": "Loan Amount Mismatch (Form vs Bank Mandate)",
+      "failure_count": 4,
+      "pct_of_50_apps": 8.0
+    },
+    {
+      "check_name": "Loan Tenure Mismatch (Form vs Bank Mandate)",
+      "failure_count": 3,
+      "pct_of_50_apps": 6.0
+    },
+    {
+      "check_name": "Business Registration ID Mismatch (Form vs Reg Doc)",
+      "failure_count": 2,
+      "pct_of_50_apps": 4.0
+    },
+    {
+      "check_name": "GSTIN Mismatch (Form vs GST Certificate)",
+      "failure_count": 2,
+      "pct_of_50_apps": 4.0
+    }
+  ],
+  "missing_kyc_field_breakdown": {
+    "kyc.cancelled_cheque": 3,
+    "kyc.address_proof": 2,
+    "kyc.beneficial_owner_declaration": 1,
+    "main_form.requested_tenure_months": 1,
+    "main_form.declared_annual_turnover_inr": 1
+  },
+  "version_comparison_30_cases": {
+    "v1.0": {
+      "total_50_runtime_ms": 16.55,
+      "scored_30_counts": {
+        "Correct": 18,
+        "Partly Correct": 11,
+        "Wrong": 1,
+        "Unverifiable": 0
+      },
+      "accuracy_30_pct": 60.0
+    },
+    "v1.1": {
+      "total_50_runtime_ms": 15.65,
+      "scored_30_counts": {
+        "Correct": 19,
+        "Partly Correct": 11,
+        "Wrong": 0,
+        "Unverifiable": 0
+      },
+      "accuracy_30_pct": 63.33
+    },
+    "v1.2": {
+      "total_50_runtime_ms": 21.95,
+      "scored_30_counts": {
+        "Correct": 30,
+        "Partly Correct": 0,
+        "Wrong": 0,
+        "Unverifiable": 0
+      },
+      "accuracy_30_pct": 100.0
+    }
+  },
+  "local_10_run_determinism_app_001": {
+    "runs": 10,
+    "unique_sha256_hashes": 1,
+    "sha256_hash": "b3dbb0f9381b29d2b9fa588a6168d4ec0357a218d60126146fef69640def8a97",
+    "schema_valid_runs": 10,
+    "avg_runtime_ms": 0.277,
+    "min_runtime_ms": 0.267,
+    "max_runtime_ms": 0.285
+  }
+}

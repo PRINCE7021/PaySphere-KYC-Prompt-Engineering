@@ -1,0 +1,29 @@
+========================================================================
+PAYSPHERE OFFICER KYC & LOAN REVIEW NOTE — APP_010
+========================================================================
+Merchant Alias     : SYNTH-MERCH-BLR-010
+Trade Name         : Silicon Distributors (Rajajinagar, Bengaluru)
+Business Category  : Cloud Kitchen & QSR
+Verification Status: ALL_CHECKS_PASSED
+Risk Rating        : LOW
+Approval Lock      : PENDING_OFFICER_SIGN_OFF (AI Auto-Decision Prohibited)
+------------------------------------------------------------------------
+EXTRACTED & CROSS-CHECKED FIGURES (MAIN FORM vs. ATTACHMENTS)
+------------------------------------------------------------------------
+1. Annual Turnover : MATCH | Form=13200000 | Bank=13200000 | Var=0
+2. Loan Amount     : MATCH | Form=1500000 | Mandate=1500000 | Var=0
+3. Loan Tenure     : MATCH | Form=48 | Mandate=48 | Var=0
+4. GSTIN           : MATCH | Form=29SYNTH0010G1ZD | Cert=29SYNTH0010G1ZD
+5. Registration ID : MATCH | Form=UDYAM-KA-BLR-2021-1170 | RegDoc=UDYAM-KA-BLR-2021-1170
+------------------------------------------------------------------------
+COMPLETENESS CHECK : COMPLETE (Missing: None)
+------------------------------------------------------------------------
+EXECUTIVE SUMMARY:
+Merchant Silicon Distributors (SYNTH-MERCH-BLR-010, Rajajinagar, Bengaluru) submitted a loan request of INR 1,500,000 over 48 months against declared annual turnover of INR 13,200,000. Automated Stage 3 checks returned ALL_CHECKS_PASSED (0 cross-document discrepancy/ies, 0 missing KYC field(s)). Final credit decision remains strictly locked for human officer review.
+
+OFFICER ACTION ITEMS:
+  1. Confirm synthetic check pass and complete human credit officer sign-off.
+------------------------------------------------------------------------
+Pipeline Audit Gates: S1=PASS | S2=PASS | S3=PASS | S4=PASS | Prompt=v1.2
+Officer Sign-Off    : ___________________________   Date: ____________
+========================================================================

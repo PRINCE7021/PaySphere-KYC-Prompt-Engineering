@@ -1,0 +1,1201 @@
+{
+  "dataset_name": "PaySphere Synthetic Merchant Onboarding Dataset (Case Study 67 - Variant B)",
+  "city": "Bengaluru",
+  "total_applications": 50,
+  "clean_applications": 32,
+  "defective_applications": 18,
+  "cases": [
+    {
+      "application_id": "APP_001",
+      "merchant_alias": "SYNTH-MERCH-BLR-001",
+      "merchant_trade_name": "Kaveri Foods",
+      "has_injected_error": false,
+      "error_tags": [],
+      "injected_details": {},
+      "expected_figures": {
+        "form_turnover_inr": 10400000,
+        "bank_turnover_inr": 10400000,
+        "form_loan_amount_inr": 700000,
+        "mandate_loan_amount_inr": 700000,
+        "form_tenure_months": 12,
+        "mandate_tenure_months": 12,
+        "form_gstin": "29SYNTH0001D1ZN",
+        "cert_gstin": "29SYNTH0001D1ZN",
+        "form_registration_id": "UDYAM-KA-BLR-2021-1017",
+        "doc_registration_id": "UDYAM-KA-BLR-2021-1017"
+      }
+    },
+    {
+      "application_id": "APP_002",
+      "merchant_alias": "SYNTH-MERCH-BLR-002",
+      "merchant_trade_name": "Nandi Distributors",
+      "has_injected_error": true,
+      "error_tags": [
+        "turnover_mismatch",
+        "missing_cancelled_cheque"
+      ],
+      "injected_details": {
+        "turnover_mismatch": {
+          "form_value": 5400000,
+          "bank_statement_value": 4210000,
+          "variance_inr": -1190000
+        },
+        "missing_cancelled_cheque": {
+          "field": "cancelled_cheque_attached",
+          "value": false
+        }
+      },
+      "expected_figures": {
+        "form_turnover_inr": 5400000,
+        "bank_turnover_inr": 4210000,
+        "form_loan_amount_inr": 1100000,
+        "mandate_loan_amount_inr": 1100000,
+        "form_tenure_months": 18,
+        "mandate_tenure_months": 18,
+        "form_gstin": "29SYNTH0002G1ZV",
+        "cert_gstin": "29SYNTH0002G1ZV",
+        "form_registration_id": "UDYAM-KA-BLR-2019-1034",
+        "doc_registration_id": "UDYAM-KA-BLR-2019-1034"
+      }
+    },
+    {
+      "application_id": "APP_003",
+      "merchant_alias": "SYNTH-MERCH-BLR-003",
+      "merchant_trade_name": "Deccan Supply Co",
+      "has_injected_error": true,
+      "error_tags": [
+        "loan_amount_mismatch",
+        "tenure_mismatch"
+      ],
+      "injected_details": {
+        "loan_amount_mismatch": {
+          "form_value": 1700000,
+          "mandate_value": 1400000,
+          "variance_inr": -300000
+        },
+        "tenure_mismatch": {
+          "form_value": 12,
+          "mandate_value": 24,
+          "variance_months": 12
+        }
+      },
+      "expected_figures": {
+        "form_turnover_inr": 9800000,
+        "bank_turnover_inr": 9800000,
+        "form_loan_amount_inr": 1700000,
+        "mandate_loan_amount_inr": 1400000,
+        "form_tenure_months": 12,
+        "mandate_tenure_months": 24,
+        "form_gstin": "29SYNTH0003K1ZC",
+        "cert_gstin": "29SYNTH0003K1ZC",
+        "form_registration_id": "UDYAM-KA-BLR-2019-1051",
+        "doc_registration_id": "UDYAM-KA-BLR-2019-1051"
+      }
+    },
+    {
+      "application_id": "APP_004",
+      "merchant_alias": "SYNTH-MERCH-BLR-004",
+      "merchant_trade_name": "Malnad Mart",
+      "has_injected_error": true,
+      "error_tags": [
+        "reg_id_mismatch",
+        "turnover_mismatch"
+      ],
+      "injected_details": {
+        "turnover_mismatch": {
+          "form_value": 5200000,
+          "bank_statement_value": 3740000,
+          "variance_inr": -1460000
+        },
+        "reg_id_mismatch": {
+          "form_value": "UDYAM-KA-BLR-2019-1068",
+          "business_registration_value": "UDYAM-KA-BLR-2019-1086"
+        }
+      },
+      "expected_figures": {
+        "form_turnover_inr": 5200000,
+        "bank_turnover_inr": 3740000,
+        "form_loan_amount_inr": 2000000,
+        "mandate_loan_amount_inr": 2000000,
+        "form_tenure_months": 48,
+        "mandate_tenure_months": 48,
+        "form_gstin": "29SYNTH0004N1ZK",
+        "cert_gstin": "29SYNTH0004N1ZK",
+        "form_registration_id": "UDYAM-KA-BLR-2019-1068",
+        "doc_registration_id": "UDYAM-KA-BLR-2019-1086"
+      }
+    },
+    {
+      "application_id": "APP_005",
+      "merchant_alias": "SYNTH-MERCH-BLR-005",
+      "merchant_trade_name": "Sahyadri Foods",
+      "has_injected_error": false,
+      "error_tags": [],
+      "injected_details": {},
+      "expected_figures": {
+        "form_turnover_inr": 11400000,
+        "bank_turnover_inr": 11400000,
+        "form_loan_amount_inr": 2400000,
+        "mandate_loan_amount_inr": 2400000,
+        "form_tenure_months": 48,
+        "mandate_tenure_months": 48,
+        "form_gstin": "29SYNTH0005R1ZS",
+        "cert_gstin": "29SYNTH0005R1ZS",
+        "form_registration_id": "UDYAM-KA-BLR-2022-1085",
+        "doc_registration_id": "UDYAM-KA-BLR-2022-1085"
+      }
+    },
+    {
+      "application_id": "APP_006",
+      "merchant_alias": "SYNTH-MERCH-BLR-006",
+      "merchant_trade_name": "Vijaya Distributors",
+      "has_injected_error": false,
+      "error_tags": [],
+      "injected_details": {},
+      "expected_figures": {
+        "form_turnover_inr": 5200000,
+        "bank_turnover_inr": 5200000,
+        "form_loan_amount_inr": 1800000,
+        "mandate_loan_amount_inr": 1800000,
+        "form_tenure_months": 48,
+        "mandate_tenure_months": 48,
+        "form_gstin": "29SYNTH0006U1ZZ",
+        "cert_gstin": "29SYNTH0006U1ZZ",
+        "form_registration_id": "UDYAM-KA-BLR-2021-1102",
+        "doc_registration_id": "UDYAM-KA-BLR-2021-1102"
+      }
+    },
+    {
+      "application_id": "APP_007",
+      "merchant_alias": "SYNTH-MERCH-BLR-007",
+      "merchant_trade_name": "Cauvery Supply Co",
+      "has_injected_error": true,
+      "error_tags": [
+        "turnover_mismatch"
+      ],
+      "injected_details": {
+        "turnover_mismatch": {
+          "form_value": 12600000,
+          "bank_statement_value": 8190000,
+          "variance_inr": -4410000
+        }
+      },
+      "expected_figures": {
+        "form_turnover_inr": 12600000,
+        "bank_turnover_inr": 8190000,
+        "form_loan_amount_inr": 400000,
+        "mandate_loan_amount_inr": 400000,
+        "form_tenure_months": 18,
+        "mandate_tenure_months": 18,
+        "form_gstin": "29SYNTH0007X1ZG",
+        "cert_gstin": "29SYNTH0007X1ZG",
+        "form_registration_id": "UDYAM-KA-BLR-2022-1119",
+        "doc_registration_id": "UDYAM-KA-BLR-2022-1119"
+      }
+    },
+    {
+      "application_id": "APP_008",
+      "merchant_alias": "SYNTH-MERCH-BLR-008",
+      "merchant_trade_name": "Bengaluru Mart",
+      "has_injected_error": false,
+      "error_tags": [],
+      "injected_details": {},
+      "expected_figures": {
+        "form_turnover_inr": 5800000,
+        "bank_turnover_inr": 5800000,
+        "form_loan_amount_inr": 800000,
+        "mandate_loan_amount_inr": 800000,
+        "form_tenure_months": 18,
+        "mandate_tenure_months": 18,
+        "form_gstin": "29SYNTH0008A1ZP",
+        "cert_gstin": "29SYNTH0008A1ZP",
+        "form_registration_id": "UDYAM-KA-BLR-2021-1136",
+        "doc_registration_id": "UDYAM-KA-BLR-2021-1136"
+      }
+    },
+    {
+      "application_id": "APP_009",
+      "merchant_alias": "SYNTH-MERCH-BLR-009",
+      "merchant_trade_name": "GardenCity Foods",
+      "has_injected_error": true,
+      "error_tags": [
+        "missing_address_proof",
+        "turnover_mismatch"
+      ],
+      "injected_details": {
+        "turnover_mismatch": {
+          "form_value": 3600000,
+          "bank_statement_value": 2340000,
+          "variance_inr": -1260000
+        },
+        "missing_address_proof": {
+          "field": "address_proof_attached",
+          "value": false
+        }
+      },
+      "expected_figures": {
+        "form_turnover_inr": 3600000,
+        "bank_turnover_inr": 2340000,
+        "form_loan_amount_inr": 600000,
+        "mandate_loan_amount_inr": 600000,
+        "form_tenure_months": 36,
+        "mandate_tenure_months": 36,
+        "form_gstin": "29SYNTH0009D1ZW",
+        "cert_gstin": "29SYNTH0009D1ZW",
+        "form_registration_id": "UDYAM-KA-BLR-2019-1153",
+        "doc_registration_id": "UDYAM-KA-BLR-2019-1153"
+      }
+    },
+    {
+      "application_id": "APP_010",
+      "merchant_alias": "SYNTH-MERCH-BLR-010",
+      "merchant_trade_name": "Silicon Distributors",
+      "has_injected_error": false,
+      "error_tags": [],
+      "injected_details": {},
+      "expected_figures": {
+        "form_turnover_inr": 13200000,
+        "bank_turnover_inr": 13200000,
+        "form_loan_amount_inr": 1500000,
+        "mandate_loan_amount_inr": 1500000,
+        "form_tenure_months": 48,
+        "mandate_tenure_months": 48,
+        "form_gstin": "29SYNTH0010G1ZD",
+        "cert_gstin": "29SYNTH0010G1ZD",
+        "form_registration_id": "UDYAM-KA-BLR-2021-1170",
+        "doc_registration_id": "UDYAM-KA-BLR-2021-1170"
+      }
+    },
+    {
+      "application_id": "APP_011",
+      "merchant_alias": "SYNTH-MERCH-BLR-011",
+      "merchant_trade_name": "Metro Supply Co",
+      "has_injected_error": true,
+      "error_tags": [
+        "loan_amount_mismatch"
+      ],
+      "injected_details": {
+        "loan_amount_mismatch": {
+          "form_value": 500000,
+          "mandate_value": 200000,
+          "variance_inr": -300000
+        }
+      },
+      "expected_figures": {
+        "form_turnover_inr": 12600000,
+        "bank_turnover_inr": 12600000,
+        "form_loan_amount_inr": 500000,
+        "mandate_loan_amount_inr": 200000,
+        "form_tenure_months": 36,
+        "mandate_tenure_months": 36,
+        "form_gstin": "29SYNTH0011K1ZL",
+        "cert_gstin": "29SYNTH0011K1ZL",
+        "form_registration_id": "UDYAM-KA-BLR-2023-1187",
+        "doc_registration_id": "UDYAM-KA-BLR-2023-1187"
+      }
+    },
+    {
+      "application_id": "APP_012",
+      "merchant_alias": "SYNTH-MERCH-BLR-012",
+      "merchant_trade_name": "Apex Mart",
+      "has_injected_error": false,
+      "error_tags": [],
+      "injected_details": {},
+      "expected_figures": {
+        "form_turnover_inr": 7200000,
+        "bank_turnover_inr": 7200000,
+        "form_loan_amount_inr": 600000,
+        "mandate_loan_amount_inr": 600000,
+        "form_tenure_months": 48,
+        "mandate_tenure_months": 48,
+        "form_gstin": "29SYNTH0012N1ZT",
+        "cert_gstin": "29SYNTH0012N1ZT",
+        "form_registration_id": "UDYAM-KA-BLR-2021-1204",
+        "doc_registration_id": "UDYAM-KA-BLR-2021-1204"
+      }
+    },
+    {
+      "application_id": "APP_013",
+      "merchant_alias": "SYNTH-MERCH-BLR-013",
+      "merchant_trade_name": "Namma Foods",
+      "has_injected_error": true,
+      "error_tags": [
+        "turnover_mismatch",
+        "missing_beneficial_owner"
+      ],
+      "injected_details": {
+        "turnover_mismatch": {
+          "form_value": 13000000,
+          "bank_statement_value": 9360000,
+          "variance_inr": -3640000
+        },
+        "missing_beneficial_owner": {
+          "field": "beneficial_owner_declared",
+          "value": null
+        }
+      },
+      "expected_figures": {
+        "form_turnover_inr": 13000000,
+        "bank_turnover_inr": 9360000,
+        "form_loan_amount_inr": 2400000,
+        "mandate_loan_amount_inr": 2400000,
+        "form_tenure_months": 48,
+        "mandate_tenure_months": 48,
+        "form_gstin": "29SYNTH0013R1ZA",
+        "cert_gstin": "29SYNTH0013R1ZA",
+        "form_registration_id": "UDYAM-KA-BLR-2021-1221",
+        "doc_registration_id": "UDYAM-KA-BLR-2021-1221"
+      }
+    },
+    {
+      "application_id": "APP_014",
+      "merchant_alias": "SYNTH-MERCH-BLR-014",
+      "merchant_trade_name": "Horizon Distributors",
+      "has_injected_error": false,
+      "error_tags": [],
+      "injected_details": {},
+      "expected_figures": {
+        "form_turnover_inr": 11400000,
+        "bank_turnover_inr": 11400000,
+        "form_loan_amount_inr": 600000,
+        "mandate_loan_amount_inr": 600000,
+        "form_tenure_months": 12,
+        "mandate_tenure_months": 12,
+        "form_gstin": "29SYNTH0014U1ZH",
+        "cert_gstin": "29SYNTH0014U1ZH",
+        "form_registration_id": "UDYAM-KA-BLR-2020-1238",
+        "doc_registration_id": "UDYAM-KA-BLR-2020-1238"
+      }
+    },
+    {
+      "application_id": "APP_015",
+      "merchant_alias": "SYNTH-MERCH-BLR-015",
+      "merchant_trade_name": "Swadeshi Supply Co",
+      "has_injected_error": true,
+      "error_tags": [
+        "gstin_mismatch"
+      ],
+      "injected_details": {
+        "gstin_mismatch": {
+          "form_value": "29SYNTH0015X1ZQ",
+          "gst_certificate_value": "29SYNTH0015X1Y9"
+        }
+      },
+      "expected_figures": {
+        "form_turnover_inr": 12200000,
+        "bank_turnover_inr": 12200000,
+        "form_loan_amount_inr": 1300000,
+        "mandate_loan_amount_inr": 1300000,
+        "form_tenure_months": 12,
+        "mandate_tenure_months": 12,
+        "form_gstin": "29SYNTH0015X1ZQ",
+        "cert_gstin": "29SYNTH0015X1Y9",
+        "form_registration_id": "UDYAM-KA-BLR-2020-1255",
+        "doc_registration_id": "UDYAM-KA-BLR-2020-1255"
+      }
+    },
+    {
+      "application_id": "APP_016",
+      "merchant_alias": "SYNTH-MERCH-BLR-016",
+      "merchant_trade_name": "Bharath Mart",
+      "has_injected_error": false,
+      "error_tags": [],
+      "injected_details": {},
+      "expected_figures": {
+        "form_turnover_inr": 13400000,
+        "bank_turnover_inr": 13400000,
+        "form_loan_amount_inr": 700000,
+        "mandate_loan_amount_inr": 700000,
+        "form_tenure_months": 36,
+        "mandate_tenure_months": 36,
+        "form_gstin": "29SYNTH0016A1ZX",
+        "cert_gstin": "29SYNTH0016A1ZX",
+        "form_registration_id": "UDYAM-KA-BLR-2021-1272",
+        "doc_registration_id": "UDYAM-KA-BLR-2021-1272"
+      }
+    },
+    {
+      "application_id": "APP_017",
+      "merchant_alias": "SYNTH-MERCH-BLR-017",
+      "merchant_trade_name": "Lotus Foods",
+      "has_injected_error": false,
+      "error_tags": [],
+      "injected_details": {},
+      "expected_figures": {
+        "form_turnover_inr": 8200000,
+        "bank_turnover_inr": 8200000,
+        "form_loan_amount_inr": 2400000,
+        "mandate_loan_amount_inr": 2400000,
+        "form_tenure_months": 24,
+        "mandate_tenure_months": 24,
+        "form_gstin": "29SYNTH0017D1ZE",
+        "cert_gstin": "29SYNTH0017D1ZE",
+        "form_registration_id": "UDYAM-KA-BLR-2020-1289",
+        "doc_registration_id": "UDYAM-KA-BLR-2020-1289"
+      }
+    },
+    {
+      "application_id": "APP_018",
+      "merchant_alias": "SYNTH-MERCH-BLR-018",
+      "merchant_trade_name": "Crescent Distributors",
+      "has_injected_error": true,
+      "error_tags": [
+        "null_tenure_field"
+      ],
+      "injected_details": {
+        "null_tenure_field": {
+          "field": "main_form.requested_tenure_months",
+          "expected_extracted_value": null
+        }
+      },
+      "expected_figures": {
+        "form_turnover_inr": 7000000,
+        "bank_turnover_inr": 7000000,
+        "form_loan_amount_inr": 1500000,
+        "mandate_loan_amount_inr": 1500000,
+        "form_tenure_months": null,
+        "mandate_tenure_months": 18,
+        "form_gstin": "29SYNTH0018G1ZM",
+        "cert_gstin": "29SYNTH0018G1ZM",
+        "form_registration_id": "UDYAM-KA-BLR-2021-1306",
+        "doc_registration_id": "UDYAM-KA-BLR-2021-1306"
+      }
+    },
+    {
+      "application_id": "APP_019",
+      "merchant_alias": "SYNTH-MERCH-BLR-019",
+      "merchant_trade_name": "Summit Supply Co",
+      "has_injected_error": false,
+      "error_tags": [],
+      "injected_details": {},
+      "expected_figures": {
+        "form_turnover_inr": 11200000,
+        "bank_turnover_inr": 11200000,
+        "form_loan_amount_inr": 2500000,
+        "mandate_loan_amount_inr": 2500000,
+        "form_tenure_months": 12,
+        "mandate_tenure_months": 12,
+        "form_gstin": "29SYNTH0019K1ZU",
+        "cert_gstin": "29SYNTH0019K1ZU",
+        "form_registration_id": "UDYAM-KA-BLR-2023-1323",
+        "doc_registration_id": "UDYAM-KA-BLR-2023-1323"
+      }
+    },
+    {
+      "application_id": "APP_020",
+      "merchant_alias": "SYNTH-MERCH-BLR-020",
+      "merchant_trade_name": "Prime Mart",
+      "has_injected_error": true,
+      "error_tags": [
+        "missing_cancelled_cheque",
+        "missing_address_proof"
+      ],
+      "injected_details": {
+        "missing_cancelled_cheque": {
+          "field": "cancelled_cheque_attached",
+          "value": false
+        },
+        "missing_address_proof": {
+          "field": "address_proof_attached",
+          "value": false
+        }
+      },
+      "expected_figures": {
+        "form_turnover_inr": 10400000,
+        "bank_turnover_inr": 10400000,
+        "form_loan_amount_inr": 900000,
+        "mandate_loan_amount_inr": 900000,
+        "form_tenure_months": 48,
+        "mandate_tenure_months": 48,
+        "form_gstin": "29SYNTH0020N1ZB",
+        "cert_gstin": "29SYNTH0020N1ZB",
+        "form_registration_id": "UDYAM-KA-BLR-2020-1340",
+        "doc_registration_id": "UDYAM-KA-BLR-2020-1340"
+      }
+    },
+    {
+      "application_id": "APP_021",
+      "merchant_alias": "SYNTH-MERCH-BLR-021",
+      "merchant_trade_name": "Kaveri Foods",
+      "has_injected_error": false,
+      "error_tags": [],
+      "injected_details": {},
+      "expected_figures": {
+        "form_turnover_inr": 4400000,
+        "bank_turnover_inr": 4400000,
+        "form_loan_amount_inr": 1800000,
+        "mandate_loan_amount_inr": 1800000,
+        "form_tenure_months": 36,
+        "mandate_tenure_months": 36,
+        "form_gstin": "29SYNTH0021R1ZJ",
+        "cert_gstin": "29SYNTH0021R1ZJ",
+        "form_registration_id": "UDYAM-KA-BLR-2021-1357",
+        "doc_registration_id": "UDYAM-KA-BLR-2021-1357"
+      }
+    },
+    {
+      "application_id": "APP_022",
+      "merchant_alias": "SYNTH-MERCH-BLR-022",
+      "merchant_trade_name": "Nandi Distributors",
+      "has_injected_error": true,
+      "error_tags": [
+        "turnover_mismatch"
+      ],
+      "injected_details": {
+        "turnover_mismatch": {
+          "form_value": 10400000,
+          "bank_statement_value": 6760000,
+          "variance_inr": -3640000
+        }
+      },
+      "expected_figures": {
+        "form_turnover_inr": 10400000,
+        "bank_turnover_inr": 6760000,
+        "form_loan_amount_inr": 2600000,
+        "mandate_loan_amount_inr": 2600000,
+        "form_tenure_months": 48,
+        "mandate_tenure_months": 48,
+        "form_gstin": "29SYNTH0022U1ZR",
+        "cert_gstin": "29SYNTH0022U1ZR",
+        "form_registration_id": "UDYAM-KA-BLR-2020-1374",
+        "doc_registration_id": "UDYAM-KA-BLR-2020-1374"
+      }
+    },
+    {
+      "application_id": "APP_023",
+      "merchant_alias": "SYNTH-MERCH-BLR-023",
+      "merchant_trade_name": "Deccan Supply Co",
+      "has_injected_error": false,
+      "error_tags": [],
+      "injected_details": {},
+      "expected_figures": {
+        "form_turnover_inr": 13000000,
+        "bank_turnover_inr": 13000000,
+        "form_loan_amount_inr": 2800000,
+        "mandate_loan_amount_inr": 2800000,
+        "form_tenure_months": 12,
+        "mandate_tenure_months": 12,
+        "form_gstin": "29SYNTH0023X1ZY",
+        "cert_gstin": "29SYNTH0023X1ZY",
+        "form_registration_id": "UDYAM-KA-BLR-2020-1391",
+        "doc_registration_id": "UDYAM-KA-BLR-2020-1391"
+      }
+    },
+    {
+      "application_id": "APP_024",
+      "merchant_alias": "SYNTH-MERCH-BLR-024",
+      "merchant_trade_name": "Malnad Mart",
+      "has_injected_error": false,
+      "error_tags": [],
+      "injected_details": {},
+      "expected_figures": {
+        "form_turnover_inr": 12800000,
+        "bank_turnover_inr": 12800000,
+        "form_loan_amount_inr": 500000,
+        "mandate_loan_amount_inr": 500000,
+        "form_tenure_months": 24,
+        "mandate_tenure_months": 24,
+        "form_gstin": "29SYNTH0024A1ZF",
+        "cert_gstin": "29SYNTH0024A1ZF",
+        "form_registration_id": "UDYAM-KA-BLR-2022-1408",
+        "doc_registration_id": "UDYAM-KA-BLR-2022-1408"
+      }
+    },
+    {
+      "application_id": "APP_025",
+      "merchant_alias": "SYNTH-MERCH-BLR-025",
+      "merchant_trade_name": "Sahyadri Foods",
+      "has_injected_error": true,
+      "error_tags": [
+        "tenure_mismatch"
+      ],
+      "injected_details": {
+        "tenure_mismatch": {
+          "form_value": 18,
+          "mandate_value": 36,
+          "variance_months": 18
+        }
+      },
+      "expected_figures": {
+        "form_turnover_inr": 5800000,
+        "bank_turnover_inr": 5800000,
+        "form_loan_amount_inr": 600000,
+        "mandate_loan_amount_inr": 600000,
+        "form_tenure_months": 18,
+        "mandate_tenure_months": 36,
+        "form_gstin": "29SYNTH0025D1ZN",
+        "cert_gstin": "29SYNTH0025D1ZN",
+        "form_registration_id": "UDYAM-KA-BLR-2023-1425",
+        "doc_registration_id": "UDYAM-KA-BLR-2023-1425"
+      }
+    },
+    {
+      "application_id": "APP_026",
+      "merchant_alias": "SYNTH-MERCH-BLR-026",
+      "merchant_trade_name": "Vijaya Distributors",
+      "has_injected_error": false,
+      "error_tags": [],
+      "injected_details": {},
+      "expected_figures": {
+        "form_turnover_inr": 5000000,
+        "bank_turnover_inr": 5000000,
+        "form_loan_amount_inr": 2400000,
+        "mandate_loan_amount_inr": 2400000,
+        "form_tenure_months": 36,
+        "mandate_tenure_months": 36,
+        "form_gstin": "29SYNTH0026G1ZV",
+        "cert_gstin": "29SYNTH0026G1ZV",
+        "form_registration_id": "UDYAM-KA-BLR-2022-1442",
+        "doc_registration_id": "UDYAM-KA-BLR-2022-1442"
+      }
+    },
+    {
+      "application_id": "APP_027",
+      "merchant_alias": "SYNTH-MERCH-BLR-027",
+      "merchant_trade_name": "Cauvery Supply Co",
+      "has_injected_error": false,
+      "error_tags": [],
+      "injected_details": {},
+      "expected_figures": {
+        "form_turnover_inr": 13600000,
+        "bank_turnover_inr": 13600000,
+        "form_loan_amount_inr": 2400000,
+        "mandate_loan_amount_inr": 2400000,
+        "form_tenure_months": 36,
+        "mandate_tenure_months": 36,
+        "form_gstin": "29SYNTH0027K1ZC",
+        "cert_gstin": "29SYNTH0027K1ZC",
+        "form_registration_id": "UDYAM-KA-BLR-2020-1459",
+        "doc_registration_id": "UDYAM-KA-BLR-2020-1459"
+      }
+    },
+    {
+      "application_id": "APP_028",
+      "merchant_alias": "SYNTH-MERCH-BLR-028",
+      "merchant_trade_name": "Bengaluru Mart",
+      "has_injected_error": true,
+      "error_tags": [
+        "reg_id_mismatch",
+        "loan_amount_mismatch"
+      ],
+      "injected_details": {
+        "loan_amount_mismatch": {
+          "form_value": 800000,
+          "mandate_value": 1200000,
+          "variance_inr": 400000
+        },
+        "reg_id_mismatch": {
+          "form_value": "UDYAM-KA-BLR-2023-1476",
+          "business_registration_value": "UDYAM-KA-BLR-2023-1467"
+        }
+      },
+      "expected_figures": {
+        "form_turnover_inr": 5600000,
+        "bank_turnover_inr": 5600000,
+        "form_loan_amount_inr": 800000,
+        "mandate_loan_amount_inr": 1200000,
+        "form_tenure_months": 18,
+        "mandate_tenure_months": 18,
+        "form_gstin": "29SYNTH0028N1ZK",
+        "cert_gstin": "29SYNTH0028N1ZK",
+        "form_registration_id": "UDYAM-KA-BLR-2023-1476",
+        "doc_registration_id": "UDYAM-KA-BLR-2023-1467"
+      }
+    },
+    {
+      "application_id": "APP_029",
+      "merchant_alias": "SYNTH-MERCH-BLR-029",
+      "merchant_trade_name": "GardenCity Foods",
+      "has_injected_error": false,
+      "error_tags": [],
+      "injected_details": {},
+      "expected_figures": {
+        "form_turnover_inr": 5600000,
+        "bank_turnover_inr": 5600000,
+        "form_loan_amount_inr": 2700000,
+        "mandate_loan_amount_inr": 2700000,
+        "form_tenure_months": 48,
+        "mandate_tenure_months": 48,
+        "form_gstin": "29SYNTH0029R1ZS",
+        "cert_gstin": "29SYNTH0029R1ZS",
+        "form_registration_id": "UDYAM-KA-BLR-2022-1493",
+        "doc_registration_id": "UDYAM-KA-BLR-2022-1493"
+      }
+    },
+    {
+      "application_id": "APP_030",
+      "merchant_alias": "SYNTH-MERCH-BLR-030",
+      "merchant_trade_name": "Silicon Distributors",
+      "has_injected_error": false,
+      "error_tags": [],
+      "injected_details": {},
+      "expected_figures": {
+        "form_turnover_inr": 13800000,
+        "bank_turnover_inr": 13800000,
+        "form_loan_amount_inr": 2200000,
+        "mandate_loan_amount_inr": 2200000,
+        "form_tenure_months": 36,
+        "mandate_tenure_months": 36,
+        "form_gstin": "29SYNTH0030U1ZZ",
+        "cert_gstin": "29SYNTH0030U1ZZ",
+        "form_registration_id": "UDYAM-KA-BLR-2021-1510",
+        "doc_registration_id": "UDYAM-KA-BLR-2021-1510"
+      }
+    },
+    {
+      "application_id": "APP_031",
+      "merchant_alias": "SYNTH-MERCH-BLR-031",
+      "merchant_trade_name": "Metro Supply Co",
+      "has_injected_error": true,
+      "error_tags": [
+        "turnover_mismatch"
+      ],
+      "injected_details": {
+        "turnover_mismatch": {
+          "form_value": 5200000,
+          "bank_statement_value": 4060000,
+          "variance_inr": -1140000
+        }
+      },
+      "expected_figures": {
+        "form_turnover_inr": 5200000,
+        "bank_turnover_inr": 4060000,
+        "form_loan_amount_inr": 800000,
+        "mandate_loan_amount_inr": 800000,
+        "form_tenure_months": 48,
+        "mandate_tenure_months": 48,
+        "form_gstin": "29SYNTH0031X1ZG",
+        "cert_gstin": "29SYNTH0031X1ZG",
+        "form_registration_id": "UDYAM-KA-BLR-2022-1527",
+        "doc_registration_id": "UDYAM-KA-BLR-2022-1527"
+      }
+    },
+    {
+      "application_id": "APP_032",
+      "merchant_alias": "SYNTH-MERCH-BLR-032",
+      "merchant_trade_name": "Apex Mart",
+      "has_injected_error": false,
+      "error_tags": [],
+      "injected_details": {},
+      "expected_figures": {
+        "form_turnover_inr": 12000000,
+        "bank_turnover_inr": 12000000,
+        "form_loan_amount_inr": 500000,
+        "mandate_loan_amount_inr": 500000,
+        "form_tenure_months": 12,
+        "mandate_tenure_months": 12,
+        "form_gstin": "29SYNTH0032A1ZP",
+        "cert_gstin": "29SYNTH0032A1ZP",
+        "form_registration_id": "UDYAM-KA-BLR-2020-1544",
+        "doc_registration_id": "UDYAM-KA-BLR-2020-1544"
+      }
+    },
+    {
+      "application_id": "APP_033",
+      "merchant_alias": "SYNTH-MERCH-BLR-033",
+      "merchant_trade_name": "Namma Foods",
+      "has_injected_error": false,
+      "error_tags": [],
+      "injected_details": {},
+      "expected_figures": {
+        "form_turnover_inr": 10400000,
+        "bank_turnover_inr": 10400000,
+        "form_loan_amount_inr": 900000,
+        "mandate_loan_amount_inr": 900000,
+        "form_tenure_months": 36,
+        "mandate_tenure_months": 36,
+        "form_gstin": "29SYNTH0033D1ZW",
+        "cert_gstin": "29SYNTH0033D1ZW",
+        "form_registration_id": "UDYAM-KA-BLR-2023-1561",
+        "doc_registration_id": "UDYAM-KA-BLR-2023-1561"
+      }
+    },
+    {
+      "application_id": "APP_034",
+      "merchant_alias": "SYNTH-MERCH-BLR-034",
+      "merchant_trade_name": "Horizon Distributors",
+      "has_injected_error": false,
+      "error_tags": [],
+      "injected_details": {},
+      "expected_figures": {
+        "form_turnover_inr": 3200000,
+        "bank_turnover_inr": 3200000,
+        "form_loan_amount_inr": 1600000,
+        "mandate_loan_amount_inr": 1600000,
+        "form_tenure_months": 36,
+        "mandate_tenure_months": 36,
+        "form_gstin": "29SYNTH0034G1ZD",
+        "cert_gstin": "29SYNTH0034G1ZD",
+        "form_registration_id": "UDYAM-KA-BLR-2023-1578",
+        "doc_registration_id": "UDYAM-KA-BLR-2023-1578"
+      }
+    },
+    {
+      "application_id": "APP_035",
+      "merchant_alias": "SYNTH-MERCH-BLR-035",
+      "merchant_trade_name": "Swadeshi Supply Co",
+      "has_injected_error": true,
+      "error_tags": [
+        "null_turnover_field",
+        "missing_cancelled_cheque"
+      ],
+      "injected_details": {
+        "null_turnover_field": {
+          "field": "main_form.declared_annual_turnover_inr",
+          "expected_extracted_value": null
+        },
+        "missing_cancelled_cheque": {
+          "field": "cancelled_cheque_attached",
+          "value": false
+        }
+      },
+      "expected_figures": {
+        "form_turnover_inr": null,
+        "bank_turnover_inr": 8200000,
+        "form_loan_amount_inr": 2000000,
+        "mandate_loan_amount_inr": 2000000,
+        "form_tenure_months": 24,
+        "mandate_tenure_months": 24,
+        "form_gstin": "29SYNTH0035K1ZL",
+        "cert_gstin": "29SYNTH0035K1ZL",
+        "form_registration_id": "UDYAM-KA-BLR-2023-1595",
+        "doc_registration_id": "UDYAM-KA-BLR-2023-1595"
+      }
+    },
+    {
+      "application_id": "APP_036",
+      "merchant_alias": "SYNTH-MERCH-BLR-036",
+      "merchant_trade_name": "Bharath Mart",
+      "has_injected_error": false,
+      "error_tags": [],
+      "injected_details": {},
+      "expected_figures": {
+        "form_turnover_inr": 13400000,
+        "bank_turnover_inr": 13400000,
+        "form_loan_amount_inr": 400000,
+        "mandate_loan_amount_inr": 400000,
+        "form_tenure_months": 12,
+        "mandate_tenure_months": 12,
+        "form_gstin": "29SYNTH0036N1ZT",
+        "cert_gstin": "29SYNTH0036N1ZT",
+        "form_registration_id": "UDYAM-KA-BLR-2023-1612",
+        "doc_registration_id": "UDYAM-KA-BLR-2023-1612"
+      }
+    },
+    {
+      "application_id": "APP_037",
+      "merchant_alias": "SYNTH-MERCH-BLR-037",
+      "merchant_trade_name": "Lotus Foods",
+      "has_injected_error": false,
+      "error_tags": [],
+      "injected_details": {},
+      "expected_figures": {
+        "form_turnover_inr": 12000000,
+        "bank_turnover_inr": 12000000,
+        "form_loan_amount_inr": 1200000,
+        "mandate_loan_amount_inr": 1200000,
+        "form_tenure_months": 24,
+        "mandate_tenure_months": 24,
+        "form_gstin": "29SYNTH0037R1ZA",
+        "cert_gstin": "29SYNTH0037R1ZA",
+        "form_registration_id": "UDYAM-KA-BLR-2019-1629",
+        "doc_registration_id": "UDYAM-KA-BLR-2019-1629"
+      }
+    },
+    {
+      "application_id": "APP_038",
+      "merchant_alias": "SYNTH-MERCH-BLR-038",
+      "merchant_trade_name": "Crescent Distributors",
+      "has_injected_error": false,
+      "error_tags": [],
+      "injected_details": {},
+      "expected_figures": {
+        "form_turnover_inr": 6000000,
+        "bank_turnover_inr": 6000000,
+        "form_loan_amount_inr": 1700000,
+        "mandate_loan_amount_inr": 1700000,
+        "form_tenure_months": 18,
+        "mandate_tenure_months": 18,
+        "form_gstin": "29SYNTH0038U1ZH",
+        "cert_gstin": "29SYNTH0038U1ZH",
+        "form_registration_id": "UDYAM-KA-BLR-2022-1646",
+        "doc_registration_id": "UDYAM-KA-BLR-2022-1646"
+      }
+    },
+    {
+      "application_id": "APP_039",
+      "merchant_alias": "SYNTH-MERCH-BLR-039",
+      "merchant_trade_name": "Summit Supply Co",
+      "has_injected_error": true,
+      "error_tags": [
+        "loan_amount_mismatch",
+        "turnover_mismatch"
+      ],
+      "injected_details": {
+        "turnover_mismatch": {
+          "form_value": 2400000,
+          "bank_statement_value": 1730000,
+          "variance_inr": -670000
+        },
+        "loan_amount_mismatch": {
+          "form_value": 2700000,
+          "mandate_value": 3100000,
+          "variance_inr": 400000
+        }
+      },
+      "expected_figures": {
+        "form_turnover_inr": 2400000,
+        "bank_turnover_inr": 1730000,
+        "form_loan_amount_inr": 2700000,
+        "mandate_loan_amount_inr": 3100000,
+        "form_tenure_months": 24,
+        "mandate_tenure_months": 24,
+        "form_gstin": "29SYNTH0039X1ZQ",
+        "cert_gstin": "29SYNTH0039X1ZQ",
+        "form_registration_id": "UDYAM-KA-BLR-2023-1663",
+        "doc_registration_id": "UDYAM-KA-BLR-2023-1663"
+      }
+    },
+    {
+      "application_id": "APP_040",
+      "merchant_alias": "SYNTH-MERCH-BLR-040",
+      "merchant_trade_name": "Prime Mart",
+      "has_injected_error": false,
+      "error_tags": [],
+      "injected_details": {},
+      "expected_figures": {
+        "form_turnover_inr": 3600000,
+        "bank_turnover_inr": 3600000,
+        "form_loan_amount_inr": 2400000,
+        "mandate_loan_amount_inr": 2400000,
+        "form_tenure_months": 24,
+        "mandate_tenure_months": 24,
+        "form_gstin": "29SYNTH0040A1ZX",
+        "cert_gstin": "29SYNTH0040A1ZX",
+        "form_registration_id": "UDYAM-KA-BLR-2023-1680",
+        "doc_registration_id": "UDYAM-KA-BLR-2023-1680"
+      }
+    },
+    {
+      "application_id": "APP_041",
+      "merchant_alias": "SYNTH-MERCH-BLR-041",
+      "merchant_trade_name": "Kaveri Foods",
+      "has_injected_error": false,
+      "error_tags": [],
+      "injected_details": {},
+      "expected_figures": {
+        "form_turnover_inr": 10000000,
+        "bank_turnover_inr": 10000000,
+        "form_loan_amount_inr": 1000000,
+        "mandate_loan_amount_inr": 1000000,
+        "form_tenure_months": 18,
+        "mandate_tenure_months": 18,
+        "form_gstin": "29SYNTH0041D1ZE",
+        "cert_gstin": "29SYNTH0041D1ZE",
+        "form_registration_id": "UDYAM-KA-BLR-2021-1697",
+        "doc_registration_id": "UDYAM-KA-BLR-2021-1697"
+      }
+    },
+    {
+      "application_id": "APP_042",
+      "merchant_alias": "SYNTH-MERCH-BLR-042",
+      "merchant_trade_name": "Nandi Distributors",
+      "has_injected_error": false,
+      "error_tags": [],
+      "injected_details": {},
+      "expected_figures": {
+        "form_turnover_inr": 12000000,
+        "bank_turnover_inr": 12000000,
+        "form_loan_amount_inr": 900000,
+        "mandate_loan_amount_inr": 900000,
+        "form_tenure_months": 48,
+        "mandate_tenure_months": 48,
+        "form_gstin": "29SYNTH0042G1ZM",
+        "cert_gstin": "29SYNTH0042G1ZM",
+        "form_registration_id": "UDYAM-KA-BLR-2023-1714",
+        "doc_registration_id": "UDYAM-KA-BLR-2023-1714"
+      }
+    },
+    {
+      "application_id": "APP_043",
+      "merchant_alias": "SYNTH-MERCH-BLR-043",
+      "merchant_trade_name": "Deccan Supply Co",
+      "has_injected_error": true,
+      "error_tags": [
+        "gstin_mismatch"
+      ],
+      "injected_details": {
+        "gstin_mismatch": {
+          "form_value": "29SYNTH0043K1ZU",
+          "gst_certificate_value": "29SYNTH0043K1Y9"
+        }
+      },
+      "expected_figures": {
+        "form_turnover_inr": 2400000,
+        "bank_turnover_inr": 2400000,
+        "form_loan_amount_inr": 2300000,
+        "mandate_loan_amount_inr": 2300000,
+        "form_tenure_months": 24,
+        "mandate_tenure_months": 24,
+        "form_gstin": "29SYNTH0043K1ZU",
+        "cert_gstin": "29SYNTH0043K1Y9",
+        "form_registration_id": "UDYAM-KA-BLR-2022-1731",
+        "doc_registration_id": "UDYAM-KA-BLR-2022-1731"
+      }
+    },
+    {
+      "application_id": "APP_044",
+      "merchant_alias": "SYNTH-MERCH-BLR-044",
+      "merchant_trade_name": "Malnad Mart",
+      "has_injected_error": false,
+      "error_tags": [],
+      "injected_details": {},
+      "expected_figures": {
+        "form_turnover_inr": 2600000,
+        "bank_turnover_inr": 2600000,
+        "form_loan_amount_inr": 700000,
+        "mandate_loan_amount_inr": 700000,
+        "form_tenure_months": 24,
+        "mandate_tenure_months": 24,
+        "form_gstin": "29SYNTH0044N1ZB",
+        "cert_gstin": "29SYNTH0044N1ZB",
+        "form_registration_id": "UDYAM-KA-BLR-2021-1748",
+        "doc_registration_id": "UDYAM-KA-BLR-2021-1748"
+      }
+    },
+    {
+      "application_id": "APP_045",
+      "merchant_alias": "SYNTH-MERCH-BLR-045",
+      "merchant_trade_name": "Sahyadri Foods",
+      "has_injected_error": false,
+      "error_tags": [],
+      "injected_details": {},
+      "expected_figures": {
+        "form_turnover_inr": 5400000,
+        "bank_turnover_inr": 5400000,
+        "form_loan_amount_inr": 500000,
+        "mandate_loan_amount_inr": 500000,
+        "form_tenure_months": 18,
+        "mandate_tenure_months": 18,
+        "form_gstin": "29SYNTH0045R1ZJ",
+        "cert_gstin": "29SYNTH0045R1ZJ",
+        "form_registration_id": "UDYAM-KA-BLR-2023-1765",
+        "doc_registration_id": "UDYAM-KA-BLR-2023-1765"
+      }
+    },
+    {
+      "application_id": "APP_046",
+      "merchant_alias": "SYNTH-MERCH-BLR-046",
+      "merchant_trade_name": "Vijaya Distributors",
+      "has_injected_error": false,
+      "error_tags": [],
+      "injected_details": {},
+      "expected_figures": {
+        "form_turnover_inr": 3400000,
+        "bank_turnover_inr": 3400000,
+        "form_loan_amount_inr": 600000,
+        "mandate_loan_amount_inr": 600000,
+        "form_tenure_months": 36,
+        "mandate_tenure_months": 36,
+        "form_gstin": "29SYNTH0046U1ZR",
+        "cert_gstin": "29SYNTH0046U1ZR",
+        "form_registration_id": "UDYAM-KA-BLR-2019-1782",
+        "doc_registration_id": "UDYAM-KA-BLR-2019-1782"
+      }
+    },
+    {
+      "application_id": "APP_047",
+      "merchant_alias": "SYNTH-MERCH-BLR-047",
+      "merchant_trade_name": "Cauvery Supply Co",
+      "has_injected_error": true,
+      "error_tags": [
+        "turnover_mismatch",
+        "tenure_mismatch"
+      ],
+      "injected_details": {
+        "turnover_mismatch": {
+          "form_value": 12000000,
+          "bank_statement_value": 7200000,
+          "variance_inr": -4800000
+        },
+        "tenure_mismatch": {
+          "form_value": 18,
+          "mandate_value": 24,
+          "variance_months": 6
+        }
+      },
+      "expected_figures": {
+        "form_turnover_inr": 12000000,
+        "bank_turnover_inr": 7200000,
+        "form_loan_amount_inr": 2100000,
+        "mandate_loan_amount_inr": 2100000,
+        "form_tenure_months": 18,
+        "mandate_tenure_months": 24,
+        "form_gstin": "29SYNTH0047X1ZY",
+        "cert_gstin": "29SYNTH0047X1ZY",
+        "form_registration_id": "UDYAM-KA-BLR-2020-1799",
+        "doc_registration_id": "UDYAM-KA-BLR-2020-1799"
+      }
+    },
+    {
+      "application_id": "APP_048",
+      "merchant_alias": "SYNTH-MERCH-BLR-048",
+      "merchant_trade_name": "Bengaluru Mart",
+      "has_injected_error": false,
+      "error_tags": [],
+      "injected_details": {},
+      "expected_figures": {
+        "form_turnover_inr": 5600000,
+        "bank_turnover_inr": 5600000,
+        "form_loan_amount_inr": 2000000,
+        "mandate_loan_amount_inr": 2000000,
+        "form_tenure_months": 48,
+        "mandate_tenure_months": 48,
+        "form_gstin": "29SYNTH0048A1ZF",
+        "cert_gstin": "29SYNTH0048A1ZF",
+        "form_registration_id": "UDYAM-KA-BLR-2022-1816",
+        "doc_registration_id": "UDYAM-KA-BLR-2022-1816"
+      }
+    },
+    {
+      "application_id": "APP_049",
+      "merchant_alias": "SYNTH-MERCH-BLR-049",
+      "merchant_trade_name": "GardenCity Foods",
+      "has_injected_error": false,
+      "error_tags": [],
+      "injected_details": {},
+      "expected_figures": {
+        "form_turnover_inr": 5000000,
+        "bank_turnover_inr": 5000000,
+        "form_loan_amount_inr": 2100000,
+        "mandate_loan_amount_inr": 2100000,
+        "form_tenure_months": 18,
+        "mandate_tenure_months": 18,
+        "form_gstin": "29SYNTH0049D1ZN",
+        "cert_gstin": "29SYNTH0049D1ZN",
+        "form_registration_id": "UDYAM-KA-BLR-2021-1833",
+        "doc_registration_id": "UDYAM-KA-BLR-2021-1833"
+      }
+    },
+    {
+      "application_id": "APP_050",
+      "merchant_alias": "SYNTH-MERCH-BLR-050",
+      "merchant_trade_name": "Silicon Distributors",
+      "has_injected_error": false,
+      "error_tags": [],
+      "injected_details": {},
+      "expected_figures": {
+        "form_turnover_inr": 7400000,
+        "bank_turnover_inr": 7400000,
+        "form_loan_amount_inr": 2500000,
+        "mandate_loan_amount_inr": 2500000,
+        "form_tenure_months": 24,
+        "mandate_tenure_months": 24,
+        "form_gstin": "29SYNTH0050G1ZV",
+        "cert_gstin": "29SYNTH0050G1ZV",
+        "form_registration_id": "UDYAM-KA-BLR-2022-1850",
+        "doc_registration_id": "UDYAM-KA-BLR-2022-1850"
+      }
+    }
+  ]
+}

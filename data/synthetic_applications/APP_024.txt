@@ -1,0 +1,45 @@
+====================================================================
+PAYSPHERE MERCHANT ONBOARDING & LOAN PACKET — APP_024
+Synthetic Merchant Alias : SYNTH-MERCH-BLR-024
+Submission Date          : 2026-11-25
+City / Hub               : Bengaluru, Karnataka
+====================================================================
+
+[SECTION 1: MAIN APPLICATION FORM]
+Applicant Contact Name   : Vedant Mann (SYNTHETIC)
+Applicant Email          : synth.merchant024@example.invalid
+Applicant Phone          : +91-90000-10024
+Applicant Tax Ref (Mask) : SYNTH0024X
+Merchant Trade Name      : Malnad Mart
+Business Locality        : Marathahalli, Bengaluru
+Business Category        : Hardware & Electrical Supply
+Declared Annual Turnover : INR 12,800,000
+Requested Loan Amount    : INR 500,000
+Requested Loan Tenure    : 24 months
+Declared GSTIN           : 29SYNTH0024A1ZF
+Declared Registration ID : UDYAM-KA-BLR-2022-1408
+Beneficial Owner Declared: YES
+Cancelled Cheque Attached: YES
+Address Proof Attached   : YES
+KYC Declaration Signed   : YES
+
+[SECTION 2: ATTACHMENT — GST CERTIFICATE]
+Certificate GSTIN        : 29SYNTH0024A1ZF
+Legal Trade Name         : Malnad Mart
+GST Reported Turnover    : INR 12,800,000
+Registration Status      : ACTIVE
+
+[SECTION 3: ATTACHMENT — BANK STATEMENT SUMMARY & NACH MANDATE]
+Bank Reference           : Kotak Mahindra (Synth) (Acct XXXX-4124)
+12M Verified Credits     : INR 12,800,000
+Mandate Loan Amount      : INR 500,000
+Mandate Loan Tenure      : 24 months
+Cancelled Cheque Verified: YES
+
+[SECTION 4: ATTACHMENT — BUSINESS REGISTRATION DOCUMENT]
+Registration ID          : UDYAM-KA-BLR-2022-1408
+Entity Type              : LLP
+Registered City          : Bengaluru (Marathahalli)
+Address Proof Verified   : YES
+Beneficial Owner Verified: YES
+====================================================================

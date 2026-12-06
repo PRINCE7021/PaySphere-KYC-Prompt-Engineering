@@ -1,0 +1,52 @@
+{
+  "application_id": "APP_047",
+  "merchant_alias": "SYNTH-MERCH-BLR-047",
+  "submission_date": "2026-11-20",
+  "raw_synthetic_contact": {
+    "owner_name": "Yashodhara Tak (SYNTHETIC)",
+    "email": "synth.merchant047@example.invalid",
+    "phone": "+91-90000-10047",
+    "masked_pan": "SYNTH0047X"
+  },
+  "main_form": {
+    "merchant_trade_name": "Cauvery Supply Co",
+    "city": "Bengaluru",
+    "locality": "Yelahanka",
+    "business_category": "Specialty Coffee & Bakery",
+    "declared_annual_turnover_inr": 12000000,
+    "requested_loan_amount_inr": 2100000,
+    "requested_tenure_months": 18,
+    "declared_gstin": "29SYNTH0047X1ZY",
+    "declared_registration_id": "UDYAM-KA-BLR-2020-1799",
+    "kyc_fields": {
+      "beneficial_owner_declared": true,
+      "cancelled_cheque_attached": true,
+      "address_proof_attached": true,
+      "kyc_declaration_signed": true
+    }
+  },
+  "attachments": {
+    "gst_certificate": {
+      "gstin": "29SYNTH0047X1ZY",
+      "legal_business_name": "Cauvery Supply Co",
+      "gst_reported_turnover_inr": 12000000,
+      "gst_status": "ACTIVE"
+    },
+    "bank_statement_summary": {
+      "bank_name": "ICICI Bank (Synth)",
+      "masked_account": "XXXX-4147",
+      "verified_annual_credit_inr": 7200000,
+      "mandate_loan_amount_inr": 2100000,
+      "mandate_tenure_months": 24,
+      "cancelled_cheque_verified": true
+    },
+    "business_registration": {
+      "registration_id": "UDYAM-KA-BLR-2020-1799",
+      "entity_type": "Private Limited",
+      "registered_city": "Bengaluru",
+      "registered_locality": "Yelahanka",
+      "address_proof_verified": true,
+      "beneficial_owner_verified": true
+    }
+  }
+}

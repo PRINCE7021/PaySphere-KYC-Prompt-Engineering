@@ -1,0 +1,52 @@
+{
+  "application_id": "APP_007",
+  "merchant_alias": "SYNTH-MERCH-BLR-007",
+  "submission_date": "2026-11-08",
+  "raw_synthetic_contact": {
+    "owner_name": "Tejas Kaul (SYNTHETIC)",
+    "email": "synth.merchant007@example.invalid",
+    "phone": "+91-90000-10007",
+    "masked_pan": "SYNTH0007X"
+  },
+  "main_form": {
+    "merchant_trade_name": "Cauvery Supply Co",
+    "city": "Bengaluru",
+    "locality": "Electronic City",
+    "business_category": "Specialty Coffee & Bakery",
+    "declared_annual_turnover_inr": 12600000,
+    "requested_loan_amount_inr": 400000,
+    "requested_tenure_months": 18,
+    "declared_gstin": "29SYNTH0007X1ZG",
+    "declared_registration_id": "UDYAM-KA-BLR-2022-1119",
+    "kyc_fields": {
+      "beneficial_owner_declared": true,
+      "cancelled_cheque_attached": true,
+      "address_proof_attached": true,
+      "kyc_declaration_signed": true
+    }
+  },
+  "attachments": {
+    "gst_certificate": {
+      "gstin": "29SYNTH0007X1ZG",
+      "legal_business_name": "Cauvery Supply Co",
+      "gst_reported_turnover_inr": 12600000,
+      "gst_status": "ACTIVE"
+    },
+    "bank_statement_summary": {
+      "bank_name": "ICICI Bank (Synth)",
+      "masked_account": "XXXX-4107",
+      "verified_annual_credit_inr": 8190000,
+      "mandate_loan_amount_inr": 400000,
+      "mandate_tenure_months": 18,
+      "cancelled_cheque_verified": true
+    },
+    "business_registration": {
+      "registration_id": "UDYAM-KA-BLR-2022-1119",
+      "entity_type": "Private Limited",
+      "registered_city": "Bengaluru",
+      "registered_locality": "Electronic City",
+      "address_proof_verified": true,
+      "beneficial_owner_verified": true
+    }
+  }
+}

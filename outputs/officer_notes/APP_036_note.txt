@@ -1,0 +1,29 @@
+========================================================================
+PAYSPHERE OFFICER KYC & LOAN REVIEW NOTE — APP_036
+========================================================================
+Merchant Alias     : SYNTH-MERCH-BLR-036
+Trade Name         : Bharath Mart (Marathahalli, Bengaluru)
+Business Category  : Apparel & Textile Trading
+Verification Status: ALL_CHECKS_PASSED
+Risk Rating        : LOW
+Approval Lock      : PENDING_OFFICER_SIGN_OFF (AI Auto-Decision Prohibited)
+------------------------------------------------------------------------
+EXTRACTED & CROSS-CHECKED FIGURES (MAIN FORM vs. ATTACHMENTS)
+------------------------------------------------------------------------
+1. Annual Turnover : MATCH | Form=13400000 | Bank=13400000 | Var=0
+2. Loan Amount     : MATCH | Form=400000 | Mandate=400000 | Var=0
+3. Loan Tenure     : MATCH | Form=12 | Mandate=12 | Var=0
+4. GSTIN           : MATCH | Form=29SYNTH0036N1ZT | Cert=29SYNTH0036N1ZT
+5. Registration ID : MATCH | Form=UDYAM-KA-BLR-2023-1612 | RegDoc=UDYAM-KA-BLR-2023-1612
+------------------------------------------------------------------------
+COMPLETENESS CHECK : COMPLETE (Missing: None)
+------------------------------------------------------------------------
+EXECUTIVE SUMMARY:
+Merchant Bharath Mart (SYNTH-MERCH-BLR-036, Marathahalli, Bengaluru) submitted a loan request of INR 400,000 over 12 months against declared annual turnover of INR 13,400,000. Automated Stage 3 checks returned ALL_CHECKS_PASSED (0 cross-document discrepancy/ies, 0 missing KYC field(s)). Final credit decision remains strictly locked for human officer review.
+
+OFFICER ACTION ITEMS:
+  1. Confirm synthetic check pass and complete human credit officer sign-off.
+------------------------------------------------------------------------
+Pipeline Audit Gates: S1=PASS | S2=PASS | S3=PASS | S4=PASS | Prompt=v1.2
+Officer Sign-Off    : ___________________________   Date: ____________
+========================================================================

@@ -1,0 +1,45 @@
+====================================================================
+PAYSPHERE MERCHANT ONBOARDING & LOAN PACKET — APP_017
+Synthetic Merchant Alias : SYNTH-MERCH-BLR-017
+Submission Date          : 2026-11-18
+City / Hub               : Bengaluru, Karnataka
+====================================================================
+
+[SECTION 1: MAIN APPLICATION FORM]
+Applicant Contact Name   : Gunbir Parmer (SYNTHETIC)
+Applicant Email          : synth.merchant017@example.invalid
+Applicant Phone          : +91-90000-10017
+Applicant Tax Ref (Mask) : SYNTH0017X
+Merchant Trade Name      : Lotus Foods
+Business Locality        : HSR Layout, Bengaluru
+Business Category        : Retail Grocery & Kirana
+Declared Annual Turnover : INR 8,200,000
+Requested Loan Amount    : INR 2,400,000
+Requested Loan Tenure    : 24 months
+Declared GSTIN           : 29SYNTH0017D1ZE
+Declared Registration ID : UDYAM-KA-BLR-2020-1289
+Beneficial Owner Declared: YES
+Cancelled Cheque Attached: YES
+Address Proof Attached   : YES
+KYC Declaration Signed   : YES
+
+[SECTION 2: ATTACHMENT — GST CERTIFICATE]
+Certificate GSTIN        : 29SYNTH0017D1ZE
+Legal Trade Name         : Lotus Foods
+GST Reported Turnover    : INR 8,200,000
+Registration Status      : ACTIVE
+
+[SECTION 3: ATTACHMENT — BANK STATEMENT SUMMARY & NACH MANDATE]
+Bank Reference           : ICICI Bank (Synth) (Acct XXXX-4117)
+12M Verified Credits     : INR 8,200,000
+Mandate Loan Amount      : INR 2,400,000
+Mandate Loan Tenure      : 24 months
+Cancelled Cheque Verified: YES
+
+[SECTION 4: ATTACHMENT — BUSINESS REGISTRATION DOCUMENT]
+Registration ID          : UDYAM-KA-BLR-2020-1289
+Entity Type              : Sole Proprietorship
+Registered City          : Bengaluru (HSR Layout)
+Address Proof Verified   : YES
+Beneficial Owner Verified: YES
+====================================================================

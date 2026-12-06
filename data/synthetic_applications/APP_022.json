@@ -1,0 +1,52 @@
+{
+  "application_id": "APP_022",
+  "merchant_alias": "SYNTH-MERCH-BLR-022",
+  "submission_date": "2026-11-23",
+  "raw_synthetic_contact": {
+    "owner_name": "Janaki Handa (SYNTHETIC)",
+    "email": "synth.merchant022@example.invalid",
+    "phone": "+91-90000-10022",
+    "masked_pan": "SYNTH0022X"
+  },
+  "main_form": {
+    "merchant_trade_name": "Nandi Distributors",
+    "city": "Bengaluru",
+    "locality": "Rajajinagar",
+    "business_category": "B2B Packaging & Logistics",
+    "declared_annual_turnover_inr": 10400000,
+    "requested_loan_amount_inr": 2600000,
+    "requested_tenure_months": 48,
+    "declared_gstin": "29SYNTH0022U1ZR",
+    "declared_registration_id": "UDYAM-KA-BLR-2020-1374",
+    "kyc_fields": {
+      "beneficial_owner_declared": true,
+      "cancelled_cheque_attached": true,
+      "address_proof_attached": true,
+      "kyc_declaration_signed": true
+    }
+  },
+  "attachments": {
+    "gst_certificate": {
+      "gstin": "29SYNTH0022U1ZR",
+      "legal_business_name": "Nandi Distributors",
+      "gst_reported_turnover_inr": 10400000,
+      "gst_status": "ACTIVE"
+    },
+    "bank_statement_summary": {
+      "bank_name": "ICICI Bank (Synth)",
+      "masked_account": "XXXX-4122",
+      "verified_annual_credit_inr": 6760000,
+      "mandate_loan_amount_inr": 2600000,
+      "mandate_tenure_months": 48,
+      "cancelled_cheque_verified": true
+    },
+    "business_registration": {
+      "registration_id": "UDYAM-KA-BLR-2020-1374",
+      "entity_type": "Partnership Firm",
+      "registered_city": "Bengaluru",
+      "registered_locality": "Rajajinagar",
+      "address_proof_verified": true,
+      "beneficial_owner_verified": true
+    }
+  }
+}

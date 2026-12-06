@@ -1,0 +1,52 @@
+{
+  "application_id": "APP_009",
+  "merchant_alias": "SYNTH-MERCH-BLR-009",
+  "submission_date": "2026-11-10",
+  "raw_synthetic_contact": {
+    "owner_name": "Rushil Saini (SYNTHETIC)",
+    "email": "synth.merchant009@example.invalid",
+    "phone": "+91-90000-10009",
+    "masked_pan": "SYNTH0009X"
+  },
+  "main_form": {
+    "merchant_trade_name": "GardenCity Foods",
+    "city": "Bengaluru",
+    "locality": "JP Nagar",
+    "business_category": "Retail Grocery & Kirana",
+    "declared_annual_turnover_inr": 3600000,
+    "requested_loan_amount_inr": 600000,
+    "requested_tenure_months": 36,
+    "declared_gstin": "29SYNTH0009D1ZW",
+    "declared_registration_id": "UDYAM-KA-BLR-2019-1153",
+    "kyc_fields": {
+      "beneficial_owner_declared": true,
+      "cancelled_cheque_attached": true,
+      "address_proof_attached": false,
+      "kyc_declaration_signed": true
+    }
+  },
+  "attachments": {
+    "gst_certificate": {
+      "gstin": "29SYNTH0009D1ZW",
+      "legal_business_name": "GardenCity Foods",
+      "gst_reported_turnover_inr": 3600000,
+      "gst_status": "ACTIVE"
+    },
+    "bank_statement_summary": {
+      "bank_name": "Kotak Mahindra (Synth)",
+      "masked_account": "XXXX-4109",
+      "verified_annual_credit_inr": 2340000,
+      "mandate_loan_amount_inr": 600000,
+      "mandate_tenure_months": 36,
+      "cancelled_cheque_verified": true
+    },
+    "business_registration": {
+      "registration_id": "UDYAM-KA-BLR-2019-1153",
+      "entity_type": "Sole Proprietorship",
+      "registered_city": "Bengaluru",
+      "registered_locality": "JP Nagar",
+      "address_proof_verified": false,
+      "beneficial_owner_verified": true
+    }
+  }
+}

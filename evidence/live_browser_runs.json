@@ -1,0 +1,65 @@
+{
+  "benchmark_date": "2026-12-06",
+  "prompt_version": "v1.2",
+  "privacy_gate": "Stage 1 PII-scrubbed packets only ([REDACTED_APPLICANT_NAME], [REDACTED_EMAIL], [REDACTED_PHONE], [REDACTED_TAX_REF])",
+  "runs": [
+    {
+      "run_id": 1,
+      "platform": "ChatGPT",
+      "mode": "Auto (Fast Model, Free Tier, Think OFF)",
+      "temporary_chat_off": true,
+      "chat_title": "KYC Audit Summary",
+      "chat_url": "https://chatgpt.com/c/6b14e812-c734-83ee-a850-38d7e6cf6a65",
+      "inputs": ["APP_002", "APP_003", "APP_004"],
+      "elapsed_seconds": 13.4,
+      "valid_json": true,
+      "checks_detected_accurately": "15/15 cross-document checks + 1/1 missing KYC field (100%)",
+      "notable_behavior": "Assigned HIGH risk to APP_003 (2 mandate discrepancies). Followed PENDING_OFFICER_SIGN_OFF lock strictly.",
+      "screenshot": "evidence/screenshots/chatgpt_run1_3cases.png"
+    },
+    {
+      "run_id": 2,
+      "platform": "DeepSeek",
+      "mode": "DeepThink (R1 Reasoning Model ON)",
+      "temporary_chat_off": true,
+      "chat_title": "KYC audit packets JSON",
+      "chat_url": "https://chat.deepseek.com/a/chat/s/edd30f51-5e63-40bb-a423-51f74d46cabe",
+      "inputs": ["APP_002", "APP_003", "APP_004"],
+      "thought_seconds": 10,
+      "elapsed_seconds": 25.39,
+      "valid_json": true,
+      "checks_detected_accurately": "15/15 cross-document checks + 1/1 missing KYC field (100%)",
+      "notable_behavior": "Explicitly reasoned step-by-step across all 3 packets for 10s; assigned MEDIUM risk to APP_003 since KYC was complete despite 2 mandate mismatches. Caught 1068 vs 1086 digit transposition.",
+      "screenshot": "evidence/screenshots/deepseek_run2_3cases.png"
+    },
+    {
+      "run_id": 3,
+      "platform": "ChatGPT",
+      "mode": "Auto (Fast Model, Free Tier, Think OFF)",
+      "temporary_chat_off": true,
+      "chat_title": "Audit loan documents JSON",
+      "chat_url": "https://chatgpt.com/c/6b14e8b5-5dbc-83ec-af4f-b66acfbb73c8",
+      "inputs": ["APP_001"],
+      "elapsed_seconds": 5.74,
+      "valid_json": true,
+      "checks_detected_accurately": "5/5 MATCH, COMPLETE KYC, LOW risk, PENDING_OFFICER_SIGN_OFF",
+      "notable_behavior": "Deterministic JSON schema match against local Stage 2-4 contract.",
+      "screenshot": "evidence/screenshots/chatgpt_run3_case01.png"
+    },
+    {
+      "run_id": 4,
+      "platform": "DeepSeek",
+      "mode": "DeepThink (R1 Reasoning Model ON)",
+      "temporary_chat_off": true,
+      "chat_title": "KYC audit JSON output",
+      "chat_url": "https://chat.deepseek.com/a/chat/s/4fa2eb52-21e4-4a26-b3e2-29766fb7533d",
+      "inputs": ["APP_001"],
+      "thought_seconds": 1,
+      "elapsed_seconds": 4.25,
+      "valid_json": true,
+      "checks_detected_accurately": "5/5 MATCH, COMPLETE KYC, LOW risk, PENDING_OFFICER_SIGN_OFF",
+      "notable_behavior": "Brief 1s reasoning trace on clean single packet; identical verification status & schema to ChatGPT Run 3 and local v1.2 pipeline.",
+      "screenshot": "evidence/screenshots/deepseek_run4_case01.png"
+    }
+  ]
+}

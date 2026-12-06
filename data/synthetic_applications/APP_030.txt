@@ -1,0 +1,45 @@
+====================================================================
+PAYSPHERE MERCHANT ONBOARDING & LOAN PACKET — APP_030
+Synthetic Merchant Alias : SYNTH-MERCH-BLR-030
+Submission Date          : 2026-11-03
+City / Hub               : Bengaluru, Karnataka
+====================================================================
+
+[SECTION 1: MAIN APPLICATION FORM]
+Applicant Contact Name   : Shaurya Loke (SYNTHETIC)
+Applicant Email          : synth.merchant030@example.invalid
+Applicant Phone          : +91-90000-10030
+Applicant Tax Ref (Mask) : SYNTH0030X
+Merchant Trade Name      : Silicon Distributors
+Business Locality        : Malleshwaram, Bengaluru
+Business Category        : B2B Packaging & Logistics
+Declared Annual Turnover : INR 13,800,000
+Requested Loan Amount    : INR 2,200,000
+Requested Loan Tenure    : 36 months
+Declared GSTIN           : 29SYNTH0030U1ZZ
+Declared Registration ID : UDYAM-KA-BLR-2021-1510
+Beneficial Owner Declared: YES
+Cancelled Cheque Attached: YES
+Address Proof Attached   : YES
+KYC Declaration Signed   : YES
+
+[SECTION 2: ATTACHMENT — GST CERTIFICATE]
+Certificate GSTIN        : 29SYNTH0030U1ZZ
+Legal Trade Name         : Silicon Distributors
+GST Reported Turnover    : INR 13,800,000
+Registration Status      : ACTIVE
+
+[SECTION 3: ATTACHMENT — BANK STATEMENT SUMMARY & NACH MANDATE]
+Bank Reference           : SBI (Synth) (Acct XXXX-4130)
+12M Verified Credits     : INR 13,800,000
+Mandate Loan Amount      : INR 2,200,000
+Mandate Loan Tenure      : 36 months
+Cancelled Cheque Verified: YES
+
+[SECTION 4: ATTACHMENT — BUSINESS REGISTRATION DOCUMENT]
+Registration ID          : UDYAM-KA-BLR-2021-1510
+Entity Type              : Partnership Firm
+Registered City          : Bengaluru (Malleshwaram)
+Address Proof Verified   : YES
+Beneficial Owner Verified: YES
+====================================================================

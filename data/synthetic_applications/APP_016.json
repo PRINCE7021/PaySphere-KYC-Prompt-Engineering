@@ -1,0 +1,52 @@
+{
+  "application_id": "APP_016",
+  "merchant_alias": "SYNTH-MERCH-BLR-016",
+  "submission_date": "2026-11-17",
+  "raw_synthetic_contact": {
+    "owner_name": "George Rai (SYNTHETIC)",
+    "email": "synth.merchant016@example.invalid",
+    "phone": "+91-90000-10016",
+    "masked_pan": "SYNTH0016X"
+  },
+  "main_form": {
+    "merchant_trade_name": "Bharath Mart",
+    "city": "Bengaluru",
+    "locality": "Jayanagar",
+    "business_category": "Hardware & Electrical Supply",
+    "declared_annual_turnover_inr": 13400000,
+    "requested_loan_amount_inr": 700000,
+    "requested_tenure_months": 36,
+    "declared_gstin": "29SYNTH0016A1ZX",
+    "declared_registration_id": "UDYAM-KA-BLR-2021-1272",
+    "kyc_fields": {
+      "beneficial_owner_declared": true,
+      "cancelled_cheque_attached": true,
+      "address_proof_attached": true,
+      "kyc_declaration_signed": true
+    }
+  },
+  "attachments": {
+    "gst_certificate": {
+      "gstin": "29SYNTH0016A1ZX",
+      "legal_business_name": "Bharath Mart",
+      "gst_reported_turnover_inr": 13400000,
+      "gst_status": "ACTIVE"
+    },
+    "bank_statement_summary": {
+      "bank_name": "HDFC Bank (Synth)",
+      "masked_account": "XXXX-4116",
+      "verified_annual_credit_inr": 13400000,
+      "mandate_loan_amount_inr": 700000,
+      "mandate_tenure_months": 36,
+      "cancelled_cheque_verified": true
+    },
+    "business_registration": {
+      "registration_id": "UDYAM-KA-BLR-2021-1272",
+      "entity_type": "LLP",
+      "registered_city": "Bengaluru",
+      "registered_locality": "Jayanagar",
+      "address_proof_verified": true,
+      "beneficial_owner_verified": true
+    }
+  }
+}

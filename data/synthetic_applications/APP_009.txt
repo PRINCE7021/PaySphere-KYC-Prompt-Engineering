@@ -1,0 +1,45 @@
+====================================================================
+PAYSPHERE MERCHANT ONBOARDING & LOAN PACKET — APP_009
+Synthetic Merchant Alias : SYNTH-MERCH-BLR-009
+Submission Date          : 2026-11-10
+City / Hub               : Bengaluru, Karnataka
+====================================================================
+
+[SECTION 1: MAIN APPLICATION FORM]
+Applicant Contact Name   : Rushil Saini (SYNTHETIC)
+Applicant Email          : synth.merchant009@example.invalid
+Applicant Phone          : +91-90000-10009
+Applicant Tax Ref (Mask) : SYNTH0009X
+Merchant Trade Name      : GardenCity Foods
+Business Locality        : JP Nagar, Bengaluru
+Business Category        : Retail Grocery & Kirana
+Declared Annual Turnover : INR 3,600,000
+Requested Loan Amount    : INR 600,000
+Requested Loan Tenure    : 36 months
+Declared GSTIN           : 29SYNTH0009D1ZW
+Declared Registration ID : UDYAM-KA-BLR-2019-1153
+Beneficial Owner Declared: YES
+Cancelled Cheque Attached: YES
+Address Proof Attached   : NO
+KYC Declaration Signed   : YES
+
+[SECTION 2: ATTACHMENT — GST CERTIFICATE]
+Certificate GSTIN        : 29SYNTH0009D1ZW
+Legal Trade Name         : GardenCity Foods
+GST Reported Turnover    : INR 3,600,000
+Registration Status      : ACTIVE
+
+[SECTION 3: ATTACHMENT — BANK STATEMENT SUMMARY & NACH MANDATE]
+Bank Reference           : Kotak Mahindra (Synth) (Acct XXXX-4109)
+12M Verified Credits     : INR 2,340,000
+Mandate Loan Amount      : INR 600,000
+Mandate Loan Tenure      : 36 months
+Cancelled Cheque Verified: YES
+
+[SECTION 4: ATTACHMENT — BUSINESS REGISTRATION DOCUMENT]
+Registration ID          : UDYAM-KA-BLR-2019-1153
+Entity Type              : Sole Proprietorship
+Registered City          : Bengaluru (JP Nagar)
+Address Proof Verified   : NO
+Beneficial Owner Verified: YES
+====================================================================

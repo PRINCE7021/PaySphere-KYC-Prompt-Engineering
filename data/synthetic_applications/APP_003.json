@@ -1,0 +1,52 @@
+{
+  "application_id": "APP_003",
+  "merchant_alias": "SYNTH-MERCH-BLR-003",
+  "submission_date": "2026-11-04",
+  "raw_synthetic_contact": {
+    "owner_name": "Udant Dewan (SYNTHETIC)",
+    "email": "synth.merchant003@example.invalid",
+    "phone": "+91-90000-10003",
+    "masked_pan": "SYNTH0003X"
+  },
+  "main_form": {
+    "merchant_trade_name": "Deccan Supply Co",
+    "city": "Bengaluru",
+    "locality": "Whitefield",
+    "business_category": "Electronics Sales & Repair",
+    "declared_annual_turnover_inr": 9800000,
+    "requested_loan_amount_inr": 1700000,
+    "requested_tenure_months": 12,
+    "declared_gstin": "29SYNTH0003K1ZC",
+    "declared_registration_id": "UDYAM-KA-BLR-2019-1051",
+    "kyc_fields": {
+      "beneficial_owner_declared": true,
+      "cancelled_cheque_attached": true,
+      "address_proof_attached": true,
+      "kyc_declaration_signed": true
+    }
+  },
+  "attachments": {
+    "gst_certificate": {
+      "gstin": "29SYNTH0003K1ZC",
+      "legal_business_name": "Deccan Supply Co",
+      "gst_reported_turnover_inr": 9800000,
+      "gst_status": "ACTIVE"
+    },
+    "bank_statement_summary": {
+      "bank_name": "Axis Bank (Synth)",
+      "masked_account": "XXXX-4103",
+      "verified_annual_credit_inr": 9800000,
+      "mandate_loan_amount_inr": 1400000,
+      "mandate_tenure_months": 24,
+      "cancelled_cheque_verified": true
+    },
+    "business_registration": {
+      "registration_id": "UDYAM-KA-BLR-2019-1051",
+      "entity_type": "Private Limited",
+      "registered_city": "Bengaluru",
+      "registered_locality": "Whitefield",
+      "address_proof_verified": true,
+      "beneficial_owner_verified": true
+    }
+  }
+}

@@ -1,0 +1,29 @@
+========================================================================
+PAYSPHERE OFFICER KYC & LOAN REVIEW NOTE — APP_007
+========================================================================
+Merchant Alias     : SYNTH-MERCH-BLR-007
+Trade Name         : Cauvery Supply Co (Electronic City, Bengaluru)
+Business Category  : Specialty Coffee & Bakery
+Verification Status: FLAGGED_DISCREPANCY
+Risk Rating        : MEDIUM
+Approval Lock      : PENDING_OFFICER_SIGN_OFF (AI Auto-Decision Prohibited)
+------------------------------------------------------------------------
+EXTRACTED & CROSS-CHECKED FIGURES (MAIN FORM vs. ATTACHMENTS)
+------------------------------------------------------------------------
+1. Annual Turnover : DISCREPANCY_FLAGGED | Form=12600000 | Bank=8190000 | Var=-4410000
+2. Loan Amount     : MATCH | Form=400000 | Mandate=400000 | Var=0
+3. Loan Tenure     : MATCH | Form=18 | Mandate=18 | Var=0
+4. GSTIN           : MATCH | Form=29SYNTH0007X1ZG | Cert=29SYNTH0007X1ZG
+5. Registration ID : MATCH | Form=UDYAM-KA-BLR-2022-1119 | RegDoc=UDYAM-KA-BLR-2022-1119
+------------------------------------------------------------------------
+COMPLETENESS CHECK : COMPLETE (Missing: None)
+------------------------------------------------------------------------
+EXECUTIVE SUMMARY:
+Merchant Cauvery Supply Co (SYNTH-MERCH-BLR-007, Electronic City, Bengaluru) submitted a loan request of INR 400,000 over 18 months against declared annual turnover of INR 12,600,000. Automated Stage 3 checks returned FLAGGED_DISCREPANCY (1 cross-document discrepancy/ies, 0 missing KYC field(s)). Final credit decision remains strictly locked for human officer review.
+
+OFFICER ACTION ITEMS:
+  1. Resolve cross-document discrepancy -> annual_turnover: Form INR 12,600,000 vs Bank Credits INR 8,190,000 (variance INR -4,410,000, -35.0%)
+------------------------------------------------------------------------
+Pipeline Audit Gates: S1=PASS | S2=PASS | S3=PASS | S4=PASS | Prompt=v1.2
+Officer Sign-Off    : ___________________________   Date: ____________
+========================================================================

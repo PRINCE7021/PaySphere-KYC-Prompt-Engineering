@@ -1,0 +1,52 @@
+{
+  "application_id": "APP_013",
+  "merchant_alias": "SYNTH-MERCH-BLR-013",
+  "submission_date": "2026-11-14",
+  "raw_synthetic_contact": {
+    "owner_name": "Harini Mall (SYNTHETIC)",
+    "email": "synth.merchant013@example.invalid",
+    "phone": "+91-90000-10013",
+    "masked_pan": "SYNTH0013X"
+  },
+  "main_form": {
+    "merchant_trade_name": "Namma Foods",
+    "city": "Bengaluru",
+    "locality": "Indiranagar",
+    "business_category": "Pharmacy & Wellness",
+    "declared_annual_turnover_inr": 13000000,
+    "requested_loan_amount_inr": 2400000,
+    "requested_tenure_months": 48,
+    "declared_gstin": "29SYNTH0013R1ZA",
+    "declared_registration_id": "UDYAM-KA-BLR-2021-1221",
+    "kyc_fields": {
+      "beneficial_owner_declared": null,
+      "cancelled_cheque_attached": true,
+      "address_proof_attached": true,
+      "kyc_declaration_signed": true
+    }
+  },
+  "attachments": {
+    "gst_certificate": {
+      "gstin": "29SYNTH0013R1ZA",
+      "legal_business_name": "Namma Foods",
+      "gst_reported_turnover_inr": 13000000,
+      "gst_status": "ACTIVE"
+    },
+    "bank_statement_summary": {
+      "bank_name": "Axis Bank (Synth)",
+      "masked_account": "XXXX-4113",
+      "verified_annual_credit_inr": 9360000,
+      "mandate_loan_amount_inr": 2400000,
+      "mandate_tenure_months": 48,
+      "cancelled_cheque_verified": true
+    },
+    "business_registration": {
+      "registration_id": "UDYAM-KA-BLR-2021-1221",
+      "entity_type": "Sole Proprietorship",
+      "registered_city": "Bengaluru",
+      "registered_locality": "Indiranagar",
+      "address_proof_verified": true,
+      "beneficial_owner_verified": false
+    }
+  }
+}

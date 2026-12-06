@@ -1,0 +1,45 @@
+====================================================================
+PAYSPHERE MERCHANT ONBOARDING & LOAN PACKET — APP_028
+Synthetic Merchant Alias : SYNTH-MERCH-BLR-028
+Submission Date          : 2026-11-01
+City / Hub               : Bengaluru, Karnataka
+====================================================================
+
+[SECTION 1: MAIN APPLICATION FORM]
+Applicant Contact Name   : Janya Gaba (SYNTHETIC)
+Applicant Email          : synth.merchant028@example.invalid
+Applicant Phone          : +91-90000-10028
+Applicant Tax Ref (Mask) : SYNTH0028X
+Merchant Trade Name      : Bengaluru Mart
+Business Locality        : Jayanagar, Bengaluru
+Business Category        : Apparel & Textile Trading
+Declared Annual Turnover : INR 5,600,000
+Requested Loan Amount    : INR 800,000
+Requested Loan Tenure    : 18 months
+Declared GSTIN           : 29SYNTH0028N1ZK
+Declared Registration ID : UDYAM-KA-BLR-2023-1476
+Beneficial Owner Declared: YES
+Cancelled Cheque Attached: YES
+Address Proof Attached   : YES
+KYC Declaration Signed   : YES
+
+[SECTION 2: ATTACHMENT — GST CERTIFICATE]
+Certificate GSTIN        : 29SYNTH0028N1ZK
+Legal Trade Name         : Bengaluru Mart
+GST Reported Turnover    : INR 5,600,000
+Registration Status      : ACTIVE
+
+[SECTION 3: ATTACHMENT — BANK STATEMENT SUMMARY & NACH MANDATE]
+Bank Reference           : Axis Bank (Synth) (Acct XXXX-4128)
+12M Verified Credits     : INR 5,600,000
+Mandate Loan Amount      : INR 1,200,000
+Mandate Loan Tenure      : 18 months
+Cancelled Cheque Verified: YES
+
+[SECTION 4: ATTACHMENT — BUSINESS REGISTRATION DOCUMENT]
+Registration ID          : UDYAM-KA-BLR-2023-1467
+Entity Type              : LLP
+Registered City          : Bengaluru (Jayanagar)
+Address Proof Verified   : YES
+Beneficial Owner Verified: YES
+====================================================================

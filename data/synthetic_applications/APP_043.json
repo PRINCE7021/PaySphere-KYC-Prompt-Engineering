@@ -1,0 +1,52 @@
+{
+  "application_id": "APP_043",
+  "merchant_alias": "SYNTH-MERCH-BLR-043",
+  "submission_date": "2026-11-16",
+  "raw_synthetic_contact": {
+    "owner_name": "Liam Koshy (SYNTHETIC)",
+    "email": "synth.merchant043@example.invalid",
+    "phone": "+91-90000-10043",
+    "masked_pan": "SYNTH0043X"
+  },
+  "main_form": {
+    "merchant_trade_name": "Deccan Supply Co",
+    "city": "Bengaluru",
+    "locality": "Electronic City",
+    "business_category": "Electronics Sales & Repair",
+    "declared_annual_turnover_inr": 2400000,
+    "requested_loan_amount_inr": 2300000,
+    "requested_tenure_months": 24,
+    "declared_gstin": "29SYNTH0043K1ZU",
+    "declared_registration_id": "UDYAM-KA-BLR-2022-1731",
+    "kyc_fields": {
+      "beneficial_owner_declared": true,
+      "cancelled_cheque_attached": true,
+      "address_proof_attached": true,
+      "kyc_declaration_signed": true
+    }
+  },
+  "attachments": {
+    "gst_certificate": {
+      "gstin": "29SYNTH0043K1Y9",
+      "legal_business_name": "Deccan Supply Co",
+      "gst_reported_turnover_inr": 2400000,
+      "gst_status": "ACTIVE"
+    },
+    "bank_statement_summary": {
+      "bank_name": "Axis Bank (Synth)",
+      "masked_account": "XXXX-4143",
+      "verified_annual_credit_inr": 2400000,
+      "mandate_loan_amount_inr": 2300000,
+      "mandate_tenure_months": 24,
+      "cancelled_cheque_verified": true
+    },
+    "business_registration": {
+      "registration_id": "UDYAM-KA-BLR-2022-1731",
+      "entity_type": "Private Limited",
+      "registered_city": "Bengaluru",
+      "registered_locality": "Electronic City",
+      "address_proof_verified": true,
+      "beneficial_owner_verified": true
+    }
+  }
+}

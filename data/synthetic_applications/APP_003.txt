@@ -1,0 +1,45 @@
+====================================================================
+PAYSPHERE MERCHANT ONBOARDING & LOAN PACKET — APP_003
+Synthetic Merchant Alias : SYNTH-MERCH-BLR-003
+Submission Date          : 2026-11-04
+City / Hub               : Bengaluru, Karnataka
+====================================================================
+
+[SECTION 1: MAIN APPLICATION FORM]
+Applicant Contact Name   : Udant Dewan (SYNTHETIC)
+Applicant Email          : synth.merchant003@example.invalid
+Applicant Phone          : +91-90000-10003
+Applicant Tax Ref (Mask) : SYNTH0003X
+Merchant Trade Name      : Deccan Supply Co
+Business Locality        : Whitefield, Bengaluru
+Business Category        : Electronics Sales & Repair
+Declared Annual Turnover : INR 9,800,000
+Requested Loan Amount    : INR 1,700,000
+Requested Loan Tenure    : 12 months
+Declared GSTIN           : 29SYNTH0003K1ZC
+Declared Registration ID : UDYAM-KA-BLR-2019-1051
+Beneficial Owner Declared: YES
+Cancelled Cheque Attached: YES
+Address Proof Attached   : YES
+KYC Declaration Signed   : YES
+
+[SECTION 2: ATTACHMENT — GST CERTIFICATE]
+Certificate GSTIN        : 29SYNTH0003K1ZC
+Legal Trade Name         : Deccan Supply Co
+GST Reported Turnover    : INR 9,800,000
+Registration Status      : ACTIVE
+
+[SECTION 3: ATTACHMENT — BANK STATEMENT SUMMARY & NACH MANDATE]
+Bank Reference           : Axis Bank (Synth) (Acct XXXX-4103)
+12M Verified Credits     : INR 9,800,000
+Mandate Loan Amount      : INR 1,400,000
+Mandate Loan Tenure      : 24 months
+Cancelled Cheque Verified: YES
+
+[SECTION 4: ATTACHMENT — BUSINESS REGISTRATION DOCUMENT]
+Registration ID          : UDYAM-KA-BLR-2019-1051
+Entity Type              : Private Limited
+Registered City          : Bengaluru (Whitefield)
+Address Proof Verified   : YES
+Beneficial Owner Verified: YES
+====================================================================

@@ -1,0 +1,45 @@
+====================================================================
+PAYSPHERE MERCHANT ONBOARDING & LOAN PACKET — APP_020
+Synthetic Merchant Alias : SYNTH-MERCH-BLR-020
+Submission Date          : 2026-11-21
+City / Hub               : Bengaluru, Karnataka
+====================================================================
+
+[SECTION 1: MAIN APPLICATION FORM]
+Applicant Contact Name   : Jeet Radhakrishnan (SYNTHETIC)
+Applicant Email          : synth.merchant020@example.invalid
+Applicant Phone          : +91-90000-10020
+Applicant Tax Ref (Mask) : SYNTH0020X
+Merchant Trade Name      : Prime Mart
+Business Locality        : BTM Layout, Bengaluru
+Business Category        : Apparel & Textile Trading
+Declared Annual Turnover : INR 10,400,000
+Requested Loan Amount    : INR 900,000
+Requested Loan Tenure    : 48 months
+Declared GSTIN           : 29SYNTH0020N1ZB
+Declared Registration ID : UDYAM-KA-BLR-2020-1340
+Beneficial Owner Declared: YES
+Cancelled Cheque Attached: NO
+Address Proof Attached   : NO
+KYC Declaration Signed   : YES
+
+[SECTION 2: ATTACHMENT — GST CERTIFICATE]
+Certificate GSTIN        : 29SYNTH0020N1ZB
+Legal Trade Name         : Prime Mart
+GST Reported Turnover    : INR 10,400,000
+Registration Status      : ACTIVE
+
+[SECTION 3: ATTACHMENT — BANK STATEMENT SUMMARY & NACH MANDATE]
+Bank Reference           : SBI (Synth) (Acct XXXX-4120)
+12M Verified Credits     : INR 10,400,000
+Mandate Loan Amount      : INR 900,000
+Mandate Loan Tenure      : 48 months
+Cancelled Cheque Verified: NO
+
+[SECTION 4: ATTACHMENT — BUSINESS REGISTRATION DOCUMENT]
+Registration ID          : UDYAM-KA-BLR-2020-1340
+Entity Type              : LLP
+Registered City          : Bengaluru (BTM Layout)
+Address Proof Verified   : NO
+Beneficial Owner Verified: YES
+====================================================================

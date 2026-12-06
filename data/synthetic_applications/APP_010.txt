@@ -1,0 +1,45 @@
+====================================================================
+PAYSPHERE MERCHANT ONBOARDING & LOAN PACKET — APP_010
+Synthetic Merchant Alias : SYNTH-MERCH-BLR-010
+Submission Date          : 2026-11-11
+City / Hub               : Bengaluru, Karnataka
+====================================================================
+
+[SECTION 1: MAIN APPLICATION FORM]
+Applicant Contact Name   : Thomas Sen (SYNTHETIC)
+Applicant Email          : synth.merchant010@example.invalid
+Applicant Phone          : +91-90000-10010
+Applicant Tax Ref (Mask) : SYNTH0010X
+Merchant Trade Name      : Silicon Distributors
+Business Locality        : Rajajinagar, Bengaluru
+Business Category        : Cloud Kitchen & QSR
+Declared Annual Turnover : INR 13,200,000
+Requested Loan Amount    : INR 1,500,000
+Requested Loan Tenure    : 48 months
+Declared GSTIN           : 29SYNTH0010G1ZD
+Declared Registration ID : UDYAM-KA-BLR-2021-1170
+Beneficial Owner Declared: YES
+Cancelled Cheque Attached: YES
+Address Proof Attached   : YES
+KYC Declaration Signed   : YES
+
+[SECTION 2: ATTACHMENT — GST CERTIFICATE]
+Certificate GSTIN        : 29SYNTH0010G1ZD
+Legal Trade Name         : Silicon Distributors
+GST Reported Turnover    : INR 13,200,000
+Registration Status      : ACTIVE
+
+[SECTION 3: ATTACHMENT — BANK STATEMENT SUMMARY & NACH MANDATE]
+Bank Reference           : SBI (Synth) (Acct XXXX-4110)
+12M Verified Credits     : INR 13,200,000
+Mandate Loan Amount      : INR 1,500,000
+Mandate Loan Tenure      : 48 months
+Cancelled Cheque Verified: YES
+
+[SECTION 4: ATTACHMENT — BUSINESS REGISTRATION DOCUMENT]
+Registration ID          : UDYAM-KA-BLR-2021-1170
+Entity Type              : Partnership Firm
+Registered City          : Bengaluru (Rajajinagar)
+Address Proof Verified   : YES
+Beneficial Owner Verified: YES
+====================================================================

@@ -1,0 +1,29 @@
+========================================================================
+PAYSPHERE OFFICER KYC & LOAN REVIEW NOTE — APP_026
+========================================================================
+Merchant Alias     : SYNTH-MERCH-BLR-026
+Trade Name         : Vijaya Distributors (Koramangala, Bengaluru)
+Business Category  : Cloud Kitchen & QSR
+Verification Status: ALL_CHECKS_PASSED
+Risk Rating        : LOW
+Approval Lock      : PENDING_OFFICER_SIGN_OFF (AI Auto-Decision Prohibited)
+------------------------------------------------------------------------
+EXTRACTED & CROSS-CHECKED FIGURES (MAIN FORM vs. ATTACHMENTS)
+------------------------------------------------------------------------
+1. Annual Turnover : MATCH | Form=5000000 | Bank=5000000 | Var=0
+2. Loan Amount     : MATCH | Form=2400000 | Mandate=2400000 | Var=0
+3. Loan Tenure     : MATCH | Form=36 | Mandate=36 | Var=0
+4. GSTIN           : MATCH | Form=29SYNTH0026G1ZV | Cert=29SYNTH0026G1ZV
+5. Registration ID : MATCH | Form=UDYAM-KA-BLR-2022-1442 | RegDoc=UDYAM-KA-BLR-2022-1442
+------------------------------------------------------------------------
+COMPLETENESS CHECK : COMPLETE (Missing: None)
+------------------------------------------------------------------------
+EXECUTIVE SUMMARY:
+Merchant Vijaya Distributors (SYNTH-MERCH-BLR-026, Koramangala, Bengaluru) submitted a loan request of INR 2,400,000 over 36 months against declared annual turnover of INR 5,000,000. Automated Stage 3 checks returned ALL_CHECKS_PASSED (0 cross-document discrepancy/ies, 0 missing KYC field(s)). Final credit decision remains strictly locked for human officer review.
+
+OFFICER ACTION ITEMS:
+  1. Confirm synthetic check pass and complete human credit officer sign-off.
+------------------------------------------------------------------------
+Pipeline Audit Gates: S1=PASS | S2=PASS | S3=PASS | S4=PASS | Prompt=v1.2
+Officer Sign-Off    : ___________________________   Date: ____________
+========================================================================

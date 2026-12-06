@@ -1,0 +1,45 @@
+====================================================================
+PAYSPHERE MERCHANT ONBOARDING & LOAN PACKET — APP_013
+Synthetic Merchant Alias : SYNTH-MERCH-BLR-013
+Submission Date          : 2026-11-14
+City / Hub               : Bengaluru, Karnataka
+====================================================================
+
+[SECTION 1: MAIN APPLICATION FORM]
+Applicant Contact Name   : Harini Mall (SYNTHETIC)
+Applicant Email          : synth.merchant013@example.invalid
+Applicant Phone          : +91-90000-10013
+Applicant Tax Ref (Mask) : SYNTH0013X
+Merchant Trade Name      : Namma Foods
+Business Locality        : Indiranagar, Bengaluru
+Business Category        : Pharmacy & Wellness
+Declared Annual Turnover : INR 13,000,000
+Requested Loan Amount    : INR 2,400,000
+Requested Loan Tenure    : 48 months
+Declared GSTIN           : 29SYNTH0013R1ZA
+Declared Registration ID : UDYAM-KA-BLR-2021-1221
+Beneficial Owner Declared: [NOT PROVIDED]
+Cancelled Cheque Attached: YES
+Address Proof Attached   : YES
+KYC Declaration Signed   : YES
+
+[SECTION 2: ATTACHMENT — GST CERTIFICATE]
+Certificate GSTIN        : 29SYNTH0013R1ZA
+Legal Trade Name         : Namma Foods
+GST Reported Turnover    : INR 13,000,000
+Registration Status      : ACTIVE
+
+[SECTION 3: ATTACHMENT — BANK STATEMENT SUMMARY & NACH MANDATE]
+Bank Reference           : Axis Bank (Synth) (Acct XXXX-4113)
+12M Verified Credits     : INR 9,360,000
+Mandate Loan Amount      : INR 2,400,000
+Mandate Loan Tenure      : 48 months
+Cancelled Cheque Verified: YES
+
+[SECTION 4: ATTACHMENT — BUSINESS REGISTRATION DOCUMENT]
+Registration ID          : UDYAM-KA-BLR-2021-1221
+Entity Type              : Sole Proprietorship
+Registered City          : Bengaluru (Indiranagar)
+Address Proof Verified   : YES
+Beneficial Owner Verified: NO
+====================================================================

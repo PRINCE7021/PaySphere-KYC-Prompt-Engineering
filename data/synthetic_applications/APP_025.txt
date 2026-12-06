@@ -1,0 +1,45 @@
+====================================================================
+PAYSPHERE MERCHANT ONBOARDING & LOAN PACKET — APP_025
+Synthetic Merchant Alias : SYNTH-MERCH-BLR-025
+Submission Date          : 2026-11-26
+City / Hub               : Bengaluru, Karnataka
+====================================================================
+
+[SECTION 1: MAIN APPLICATION FORM]
+Applicant Contact Name   : Fariq Kaul (SYNTHETIC)
+Applicant Email          : synth.merchant025@example.invalid
+Applicant Phone          : +91-90000-10025
+Applicant Tax Ref (Mask) : SYNTH0025X
+Merchant Trade Name      : Sahyadri Foods
+Business Locality        : Indiranagar, Bengaluru
+Business Category        : Retail Grocery & Kirana
+Declared Annual Turnover : INR 5,800,000
+Requested Loan Amount    : INR 600,000
+Requested Loan Tenure    : 18 months
+Declared GSTIN           : 29SYNTH0025D1ZN
+Declared Registration ID : UDYAM-KA-BLR-2023-1425
+Beneficial Owner Declared: YES
+Cancelled Cheque Attached: YES
+Address Proof Attached   : YES
+KYC Declaration Signed   : YES
+
+[SECTION 2: ATTACHMENT — GST CERTIFICATE]
+Certificate GSTIN        : 29SYNTH0025D1ZN
+Legal Trade Name         : Sahyadri Foods
+GST Reported Turnover    : INR 5,800,000
+Registration Status      : ACTIVE
+
+[SECTION 3: ATTACHMENT — BANK STATEMENT SUMMARY & NACH MANDATE]
+Bank Reference           : SBI (Synth) (Acct XXXX-4125)
+12M Verified Credits     : INR 5,800,000
+Mandate Loan Amount      : INR 600,000
+Mandate Loan Tenure      : 36 months
+Cancelled Cheque Verified: YES
+
+[SECTION 4: ATTACHMENT — BUSINESS REGISTRATION DOCUMENT]
+Registration ID          : UDYAM-KA-BLR-2023-1425
+Entity Type              : Sole Proprietorship
+Registered City          : Bengaluru (Indiranagar)
+Address Proof Verified   : YES
+Beneficial Owner Verified: YES
+====================================================================

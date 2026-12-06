@@ -1,0 +1,30 @@
+========================================================================
+PAYSPHERE OFFICER KYC & LOAN REVIEW NOTE — APP_020
+========================================================================
+Merchant Alias     : SYNTH-MERCH-BLR-020
+Trade Name         : Prime Mart (BTM Layout, Bengaluru)
+Business Category  : Apparel & Textile Trading
+Verification Status: INCOMPLETE_KYC
+Risk Rating        : HIGH
+Approval Lock      : PENDING_OFFICER_SIGN_OFF (AI Auto-Decision Prohibited)
+------------------------------------------------------------------------
+EXTRACTED & CROSS-CHECKED FIGURES (MAIN FORM vs. ATTACHMENTS)
+------------------------------------------------------------------------
+1. Annual Turnover : MATCH | Form=10400000 | Bank=10400000 | Var=0
+2. Loan Amount     : MATCH | Form=900000 | Mandate=900000 | Var=0
+3. Loan Tenure     : MATCH | Form=48 | Mandate=48 | Var=0
+4. GSTIN           : MATCH | Form=29SYNTH0020N1ZB | Cert=29SYNTH0020N1ZB
+5. Registration ID : MATCH | Form=UDYAM-KA-BLR-2020-1340 | RegDoc=UDYAM-KA-BLR-2020-1340
+------------------------------------------------------------------------
+COMPLETENESS CHECK : INCOMPLETE (Missing: ['kyc.cancelled_cheque', 'kyc.address_proof'])
+------------------------------------------------------------------------
+EXECUTIVE SUMMARY:
+Merchant Prime Mart (SYNTH-MERCH-BLR-020, BTM Layout, Bengaluru) submitted a loan request of INR 900,000 over 48 months against declared annual turnover of INR 10,400,000. Automated Stage 3 checks returned INCOMPLETE_KYC (0 cross-document discrepancy/ies, 2 missing KYC field(s)). Final credit decision remains strictly locked for human officer review.
+
+OFFICER ACTION ITEMS:
+  1. Obtain missing mandatory KYC item -> kyc.cancelled_cheque
+  2. Obtain missing mandatory KYC item -> kyc.address_proof
+------------------------------------------------------------------------
+Pipeline Audit Gates: S1=PASS | S2=PASS | S3=PASS | S4=PASS | Prompt=v1.2
+Officer Sign-Off    : ___________________________   Date: ____________
+========================================================================

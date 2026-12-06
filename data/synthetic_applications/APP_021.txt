@@ -1,0 +1,45 @@
+====================================================================
+PAYSPHERE MERCHANT ONBOARDING & LOAN PACKET — APP_021
+Synthetic Merchant Alias : SYNTH-MERCH-BLR-021
+Submission Date          : 2026-11-22
+City / Hub               : Bengaluru, Karnataka
+====================================================================
+
+[SECTION 1: MAIN APPLICATION FORM]
+Applicant Contact Name   : Farhan Memon (SYNTHETIC)
+Applicant Email          : synth.merchant021@example.invalid
+Applicant Phone          : +91-90000-10021
+Applicant Tax Ref (Mask) : SYNTH0021X
+Merchant Trade Name      : Kaveri Foods
+Business Locality        : JP Nagar, Bengaluru
+Business Category        : Pharmacy & Wellness
+Declared Annual Turnover : INR 4,400,000
+Requested Loan Amount    : INR 1,800,000
+Requested Loan Tenure    : 36 months
+Declared GSTIN           : 29SYNTH0021R1ZJ
+Declared Registration ID : UDYAM-KA-BLR-2021-1357
+Beneficial Owner Declared: YES
+Cancelled Cheque Attached: YES
+Address Proof Attached   : YES
+KYC Declaration Signed   : YES
+
+[SECTION 2: ATTACHMENT — GST CERTIFICATE]
+Certificate GSTIN        : 29SYNTH0021R1ZJ
+Legal Trade Name         : Kaveri Foods
+GST Reported Turnover    : INR 4,400,000
+Registration Status      : ACTIVE
+
+[SECTION 3: ATTACHMENT — BANK STATEMENT SUMMARY & NACH MANDATE]
+Bank Reference           : HDFC Bank (Synth) (Acct XXXX-4121)
+12M Verified Credits     : INR 4,400,000
+Mandate Loan Amount      : INR 1,800,000
+Mandate Loan Tenure      : 36 months
+Cancelled Cheque Verified: YES
+
+[SECTION 4: ATTACHMENT — BUSINESS REGISTRATION DOCUMENT]
+Registration ID          : UDYAM-KA-BLR-2021-1357
+Entity Type              : Sole Proprietorship
+Registered City          : Bengaluru (JP Nagar)
+Address Proof Verified   : YES
+Beneficial Owner Verified: YES
+====================================================================

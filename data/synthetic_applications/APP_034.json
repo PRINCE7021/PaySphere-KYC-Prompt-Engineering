@@ -1,0 +1,52 @@
+{
+  "application_id": "APP_034",
+  "merchant_alias": "SYNTH-MERCH-BLR-034",
+  "submission_date": "2026-11-07",
+  "raw_synthetic_contact": {
+    "owner_name": "Anamika Kanda (SYNTHETIC)",
+    "email": "synth.merchant034@example.invalid",
+    "phone": "+91-90000-10034",
+    "masked_pan": "SYNTH0034X"
+  },
+  "main_form": {
+    "merchant_trade_name": "Horizon Distributors",
+    "city": "Bengaluru",
+    "locality": "Rajajinagar",
+    "business_category": "Cloud Kitchen & QSR",
+    "declared_annual_turnover_inr": 3200000,
+    "requested_loan_amount_inr": 1600000,
+    "requested_tenure_months": 36,
+    "declared_gstin": "29SYNTH0034G1ZD",
+    "declared_registration_id": "UDYAM-KA-BLR-2023-1578",
+    "kyc_fields": {
+      "beneficial_owner_declared": true,
+      "cancelled_cheque_attached": true,
+      "address_proof_attached": true,
+      "kyc_declaration_signed": true
+    }
+  },
+  "attachments": {
+    "gst_certificate": {
+      "gstin": "29SYNTH0034G1ZD",
+      "legal_business_name": "Horizon Distributors",
+      "gst_reported_turnover_inr": 3200000,
+      "gst_status": "ACTIVE"
+    },
+    "bank_statement_summary": {
+      "bank_name": "Kotak Mahindra (Synth)",
+      "masked_account": "XXXX-4134",
+      "verified_annual_credit_inr": 3200000,
+      "mandate_loan_amount_inr": 1600000,
+      "mandate_tenure_months": 36,
+      "cancelled_cheque_verified": true
+    },
+    "business_registration": {
+      "registration_id": "UDYAM-KA-BLR-2023-1578",
+      "entity_type": "Partnership Firm",
+      "registered_city": "Bengaluru",
+      "registered_locality": "Rajajinagar",
+      "address_proof_verified": true,
+      "beneficial_owner_verified": true
+    }
+  }
+}

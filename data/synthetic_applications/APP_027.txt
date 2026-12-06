@@ -1,0 +1,45 @@
+====================================================================
+PAYSPHERE MERCHANT ONBOARDING & LOAN PACKET — APP_027
+Synthetic Merchant Alias : SYNTH-MERCH-BLR-027
+Submission Date          : 2026-11-28
+City / Hub               : Bengaluru, Karnataka
+====================================================================
+
+[SECTION 1: MAIN APPLICATION FORM]
+Applicant Contact Name   : Arunima Setty (SYNTHETIC)
+Applicant Email          : synth.merchant027@example.invalid
+Applicant Phone          : +91-90000-10027
+Applicant Tax Ref (Mask) : SYNTH0027X
+Merchant Trade Name      : Cauvery Supply Co
+Business Locality        : Whitefield, Bengaluru
+Business Category        : Electronics Sales & Repair
+Declared Annual Turnover : INR 13,600,000
+Requested Loan Amount    : INR 2,400,000
+Requested Loan Tenure    : 36 months
+Declared GSTIN           : 29SYNTH0027K1ZC
+Declared Registration ID : UDYAM-KA-BLR-2020-1459
+Beneficial Owner Declared: YES
+Cancelled Cheque Attached: YES
+Address Proof Attached   : YES
+KYC Declaration Signed   : YES
+
+[SECTION 2: ATTACHMENT — GST CERTIFICATE]
+Certificate GSTIN        : 29SYNTH0027K1ZC
+Legal Trade Name         : Cauvery Supply Co
+GST Reported Turnover    : INR 13,600,000
+Registration Status      : ACTIVE
+
+[SECTION 3: ATTACHMENT — BANK STATEMENT SUMMARY & NACH MANDATE]
+Bank Reference           : ICICI Bank (Synth) (Acct XXXX-4127)
+12M Verified Credits     : INR 13,600,000
+Mandate Loan Amount      : INR 2,400,000
+Mandate Loan Tenure      : 36 months
+Cancelled Cheque Verified: YES
+
+[SECTION 4: ATTACHMENT — BUSINESS REGISTRATION DOCUMENT]
+Registration ID          : UDYAM-KA-BLR-2020-1459
+Entity Type              : Private Limited
+Registered City          : Bengaluru (Whitefield)
+Address Proof Verified   : YES
+Beneficial Owner Verified: YES
+====================================================================

@@ -1,0 +1,45 @@
+====================================================================
+PAYSPHERE MERCHANT ONBOARDING & LOAN PACKET — APP_040
+Synthetic Merchant Alias : SYNTH-MERCH-BLR-040
+Submission Date          : 2026-11-13
+City / Hub               : Bengaluru, Karnataka
+====================================================================
+
+[SECTION 1: MAIN APPLICATION FORM]
+Applicant Contact Name   : Simon Tata (SYNTHETIC)
+Applicant Email          : synth.merchant040@example.invalid
+Applicant Phone          : +91-90000-10040
+Applicant Tax Ref (Mask) : SYNTH0040X
+Merchant Trade Name      : Prime Mart
+Business Locality        : Jayanagar, Bengaluru
+Business Category        : Hardware & Electrical Supply
+Declared Annual Turnover : INR 3,600,000
+Requested Loan Amount    : INR 2,400,000
+Requested Loan Tenure    : 24 months
+Declared GSTIN           : 29SYNTH0040A1ZX
+Declared Registration ID : UDYAM-KA-BLR-2023-1680
+Beneficial Owner Declared: YES
+Cancelled Cheque Attached: YES
+Address Proof Attached   : YES
+KYC Declaration Signed   : YES
+
+[SECTION 2: ATTACHMENT — GST CERTIFICATE]
+Certificate GSTIN        : 29SYNTH0040A1ZX
+Legal Trade Name         : Prime Mart
+GST Reported Turnover    : INR 3,600,000
+Registration Status      : ACTIVE
+
+[SECTION 3: ATTACHMENT — BANK STATEMENT SUMMARY & NACH MANDATE]
+Bank Reference           : SBI (Synth) (Acct XXXX-4140)
+12M Verified Credits     : INR 3,600,000
+Mandate Loan Amount      : INR 2,400,000
+Mandate Loan Tenure      : 24 months
+Cancelled Cheque Verified: YES
+
+[SECTION 4: ATTACHMENT — BUSINESS REGISTRATION DOCUMENT]
+Registration ID          : UDYAM-KA-BLR-2023-1680
+Entity Type              : LLP
+Registered City          : Bengaluru (Jayanagar)
+Address Proof Verified   : YES
+Beneficial Owner Verified: YES
+====================================================================

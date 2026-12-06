@@ -1,0 +1,52 @@
+{
+  "application_id": "APP_024",
+  "merchant_alias": "SYNTH-MERCH-BLR-024",
+  "submission_date": "2026-11-25",
+  "raw_synthetic_contact": {
+    "owner_name": "Vedant Mann (SYNTHETIC)",
+    "email": "synth.merchant024@example.invalid",
+    "phone": "+91-90000-10024",
+    "masked_pan": "SYNTH0024X"
+  },
+  "main_form": {
+    "merchant_trade_name": "Malnad Mart",
+    "city": "Bengaluru",
+    "locality": "Marathahalli",
+    "business_category": "Hardware & Electrical Supply",
+    "declared_annual_turnover_inr": 12800000,
+    "requested_loan_amount_inr": 500000,
+    "requested_tenure_months": 24,
+    "declared_gstin": "29SYNTH0024A1ZF",
+    "declared_registration_id": "UDYAM-KA-BLR-2022-1408",
+    "kyc_fields": {
+      "beneficial_owner_declared": true,
+      "cancelled_cheque_attached": true,
+      "address_proof_attached": true,
+      "kyc_declaration_signed": true
+    }
+  },
+  "attachments": {
+    "gst_certificate": {
+      "gstin": "29SYNTH0024A1ZF",
+      "legal_business_name": "Malnad Mart",
+      "gst_reported_turnover_inr": 12800000,
+      "gst_status": "ACTIVE"
+    },
+    "bank_statement_summary": {
+      "bank_name": "Kotak Mahindra (Synth)",
+      "masked_account": "XXXX-4124",
+      "verified_annual_credit_inr": 12800000,
+      "mandate_loan_amount_inr": 500000,
+      "mandate_tenure_months": 24,
+      "cancelled_cheque_verified": true
+    },
+    "business_registration": {
+      "registration_id": "UDYAM-KA-BLR-2022-1408",
+      "entity_type": "LLP",
+      "registered_city": "Bengaluru",
+      "registered_locality": "Marathahalli",
+      "address_proof_verified": true,
+      "beneficial_owner_verified": true
+    }
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "application_id": "APP_005",
+  "merchant_alias": "SYNTH-MERCH-BLR-005",
+  "submission_date": "2026-11-06",
+  "raw_synthetic_contact": {
+    "owner_name": "Pahal Balay (SYNTHETIC)",
+    "email": "synth.merchant005@example.invalid",
+    "phone": "+91-90000-10005",
+    "masked_pan": "SYNTH0005X"
+  },
+  "main_form": {
+    "merchant_trade_name": "Sahyadri Foods",
+    "city": "Bengaluru",
+    "locality": "HSR Layout",
+    "business_category": "Pharmacy & Wellness",
+    "declared_annual_turnover_inr": 11400000,
+    "requested_loan_amount_inr": 2400000,
+    "requested_tenure_months": 48,
+    "declared_gstin": "29SYNTH0005R1ZS",
+    "declared_registration_id": "UDYAM-KA-BLR-2022-1085",
+    "kyc_fields": {
+      "beneficial_owner_declared": true,
+      "cancelled_cheque_attached": true,
+      "address_proof_attached": true,
+      "kyc_declaration_signed": true
+    }
+  },
+  "attachments": {
+    "gst_certificate": {
+      "gstin": "29SYNTH0005R1ZS",
+      "legal_business_name": "Sahyadri Foods",
+      "gst_reported_turnover_inr": 11400000,
+      "gst_status": "ACTIVE"
+    },
+    "bank_statement_summary": {
+      "bank_name": "SBI (Synth)",
+      "masked_account": "XXXX-4105",
+      "verified_annual_credit_inr": 11400000,
+      "mandate_loan_amount_inr": 2400000,
+      "mandate_tenure_months": 48,
+      "cancelled_cheque_verified": true
+    },
+    "business_registration": {
+      "registration_id": "UDYAM-KA-BLR-2022-1085",
+      "entity_type": "Sole Proprietorship",
+      "registered_city": "Bengaluru",
+      "registered_locality": "HSR Layout",
+      "address_proof_verified": true,
+      "beneficial_owner_verified": true
+    }
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "application_id": "APP_033",
+  "merchant_alias": "SYNTH-MERCH-BLR-033",
+  "submission_date": "2026-11-06",
+  "raw_synthetic_contact": {
+    "owner_name": "Turvi Raghavan (SYNTHETIC)",
+    "email": "synth.merchant033@example.invalid",
+    "phone": "+91-90000-10033",
+    "masked_pan": "SYNTH0033X"
+  },
+  "main_form": {
+    "merchant_trade_name": "Namma Foods",
+    "city": "Bengaluru",
+    "locality": "JP Nagar",
+    "business_category": "Retail Grocery & Kirana",
+    "declared_annual_turnover_inr": 10400000,
+    "requested_loan_amount_inr": 900000,
+    "requested_tenure_months": 36,
+    "declared_gstin": "29SYNTH0033D1ZW",
+    "declared_registration_id": "UDYAM-KA-BLR-2023-1561",
+    "kyc_fields": {
+      "beneficial_owner_declared": true,
+      "cancelled_cheque_attached": true,
+      "address_proof_attached": true,
+      "kyc_declaration_signed": true
+    }
+  },
+  "attachments": {
+    "gst_certificate": {
+      "gstin": "29SYNTH0033D1ZW",
+      "legal_business_name": "Namma Foods",
+      "gst_reported_turnover_inr": 10400000,
+      "gst_status": "ACTIVE"
+    },
+    "bank_statement_summary": {
+      "bank_name": "Axis Bank (Synth)",
+      "masked_account": "XXXX-4133",
+      "verified_annual_credit_inr": 10400000,
+      "mandate_loan_amount_inr": 900000,
+      "mandate_tenure_months": 36,
+      "cancelled_cheque_verified": true
+    },
+    "business_registration": {
+      "registration_id": "UDYAM-KA-BLR-2023-1561",
+      "entity_type": "Sole Proprietorship",
+      "registered_city": "Bengaluru",
+      "registered_locality": "JP Nagar",
+      "address_proof_verified": true,
+      "beneficial_owner_verified": true
+    }
+  }
+}

@@ -1,0 +1,45 @@
+====================================================================
+PAYSPHERE MERCHANT ONBOARDING & LOAN PACKET — APP_043
+Synthetic Merchant Alias : SYNTH-MERCH-BLR-043
+Submission Date          : 2026-11-16
+City / Hub               : Bengaluru, Karnataka
+====================================================================
+
+[SECTION 1: MAIN APPLICATION FORM]
+Applicant Contact Name   : Liam Koshy (SYNTHETIC)
+Applicant Email          : synth.merchant043@example.invalid
+Applicant Phone          : +91-90000-10043
+Applicant Tax Ref (Mask) : SYNTH0043X
+Merchant Trade Name      : Deccan Supply Co
+Business Locality        : Electronic City, Bengaluru
+Business Category        : Electronics Sales & Repair
+Declared Annual Turnover : INR 2,400,000
+Requested Loan Amount    : INR 2,300,000
+Requested Loan Tenure    : 24 months
+Declared GSTIN           : 29SYNTH0043K1ZU
+Declared Registration ID : UDYAM-KA-BLR-2022-1731
+Beneficial Owner Declared: YES
+Cancelled Cheque Attached: YES
+Address Proof Attached   : YES
+KYC Declaration Signed   : YES
+
+[SECTION 2: ATTACHMENT — GST CERTIFICATE]
+Certificate GSTIN        : 29SYNTH0043K1Y9
+Legal Trade Name         : Deccan Supply Co
+GST Reported Turnover    : INR 2,400,000
+Registration Status      : ACTIVE
+
+[SECTION 3: ATTACHMENT — BANK STATEMENT SUMMARY & NACH MANDATE]
+Bank Reference           : Axis Bank (Synth) (Acct XXXX-4143)
+12M Verified Credits     : INR 2,400,000
+Mandate Loan Amount      : INR 2,300,000
+Mandate Loan Tenure      : 24 months
+Cancelled Cheque Verified: YES
+
+[SECTION 4: ATTACHMENT — BUSINESS REGISTRATION DOCUMENT]
+Registration ID          : UDYAM-KA-BLR-2022-1731
+Entity Type              : Private Limited
+Registered City          : Bengaluru (Electronic City)
+Address Proof Verified   : YES
+Beneficial Owner Verified: YES
+====================================================================

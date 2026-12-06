@@ -1,0 +1,45 @@
+====================================================================
+PAYSPHERE MERCHANT ONBOARDING & LOAN PACKET — APP_004
+Synthetic Merchant Alias : SYNTH-MERCH-BLR-004
+Submission Date          : 2026-11-05
+City / Hub               : Bengaluru, Karnataka
+====================================================================
+
+[SECTION 1: MAIN APPLICATION FORM]
+Applicant Contact Name   : Harsh Chahal (SYNTHETIC)
+Applicant Email          : synth.merchant004@example.invalid
+Applicant Phone          : +91-90000-10004
+Applicant Tax Ref (Mask) : SYNTH0004X
+Merchant Trade Name      : Malnad Mart
+Business Locality        : Jayanagar, Bengaluru
+Business Category        : Apparel & Textile Trading
+Declared Annual Turnover : INR 5,200,000
+Requested Loan Amount    : INR 2,000,000
+Requested Loan Tenure    : 48 months
+Declared GSTIN           : 29SYNTH0004N1ZK
+Declared Registration ID : UDYAM-KA-BLR-2019-1068
+Beneficial Owner Declared: YES
+Cancelled Cheque Attached: YES
+Address Proof Attached   : YES
+KYC Declaration Signed   : YES
+
+[SECTION 2: ATTACHMENT — GST CERTIFICATE]
+Certificate GSTIN        : 29SYNTH0004N1ZK
+Legal Trade Name         : Malnad Mart
+GST Reported Turnover    : INR 5,200,000
+Registration Status      : ACTIVE
+
+[SECTION 3: ATTACHMENT — BANK STATEMENT SUMMARY & NACH MANDATE]
+Bank Reference           : Kotak Mahindra (Synth) (Acct XXXX-4104)
+12M Verified Credits     : INR 3,740,000
+Mandate Loan Amount      : INR 2,000,000
+Mandate Loan Tenure      : 48 months
+Cancelled Cheque Verified: YES
+
+[SECTION 4: ATTACHMENT — BUSINESS REGISTRATION DOCUMENT]
+Registration ID          : UDYAM-KA-BLR-2019-1086
+Entity Type              : LLP
+Registered City          : Bengaluru (Jayanagar)
+Address Proof Verified   : YES
+Beneficial Owner Verified: YES
+====================================================================

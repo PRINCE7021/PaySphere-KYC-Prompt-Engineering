@@ -1,0 +1,52 @@
+{
+  "application_id": "APP_021",
+  "merchant_alias": "SYNTH-MERCH-BLR-021",
+  "submission_date": "2026-11-22",
+  "raw_synthetic_contact": {
+    "owner_name": "Farhan Memon (SYNTHETIC)",
+    "email": "synth.merchant021@example.invalid",
+    "phone": "+91-90000-10021",
+    "masked_pan": "SYNTH0021X"
+  },
+  "main_form": {
+    "merchant_trade_name": "Kaveri Foods",
+    "city": "Bengaluru",
+    "locality": "JP Nagar",
+    "business_category": "Pharmacy & Wellness",
+    "declared_annual_turnover_inr": 4400000,
+    "requested_loan_amount_inr": 1800000,
+    "requested_tenure_months": 36,
+    "declared_gstin": "29SYNTH0021R1ZJ",
+    "declared_registration_id": "UDYAM-KA-BLR-2021-1357",
+    "kyc_fields": {
+      "beneficial_owner_declared": true,
+      "cancelled_cheque_attached": true,
+      "address_proof_attached": true,
+      "kyc_declaration_signed": true
+    }
+  },
+  "attachments": {
+    "gst_certificate": {
+      "gstin": "29SYNTH0021R1ZJ",
+      "legal_business_name": "Kaveri Foods",
+      "gst_reported_turnover_inr": 4400000,
+      "gst_status": "ACTIVE"
+    },
+    "bank_statement_summary": {
+      "bank_name": "HDFC Bank (Synth)",
+      "masked_account": "XXXX-4121",
+      "verified_annual_credit_inr": 4400000,
+      "mandate_loan_amount_inr": 1800000,
+      "mandate_tenure_months": 36,
+      "cancelled_cheque_verified": true
+    },
+    "business_registration": {
+      "registration_id": "UDYAM-KA-BLR-2021-1357",
+      "entity_type": "Sole Proprietorship",
+      "registered_city": "Bengaluru",
+      "registered_locality": "JP Nagar",
+      "address_proof_verified": true,
+      "beneficial_owner_verified": true
+    }
+  }
+}

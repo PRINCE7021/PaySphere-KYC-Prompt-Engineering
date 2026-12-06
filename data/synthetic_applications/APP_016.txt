@@ -1,0 +1,45 @@
+====================================================================
+PAYSPHERE MERCHANT ONBOARDING & LOAN PACKET — APP_016
+Synthetic Merchant Alias : SYNTH-MERCH-BLR-016
+Submission Date          : 2026-11-17
+City / Hub               : Bengaluru, Karnataka
+====================================================================
+
+[SECTION 1: MAIN APPLICATION FORM]
+Applicant Contact Name   : George Rai (SYNTHETIC)
+Applicant Email          : synth.merchant016@example.invalid
+Applicant Phone          : +91-90000-10016
+Applicant Tax Ref (Mask) : SYNTH0016X
+Merchant Trade Name      : Bharath Mart
+Business Locality        : Jayanagar, Bengaluru
+Business Category        : Hardware & Electrical Supply
+Declared Annual Turnover : INR 13,400,000
+Requested Loan Amount    : INR 700,000
+Requested Loan Tenure    : 36 months
+Declared GSTIN           : 29SYNTH0016A1ZX
+Declared Registration ID : UDYAM-KA-BLR-2021-1272
+Beneficial Owner Declared: YES
+Cancelled Cheque Attached: YES
+Address Proof Attached   : YES
+KYC Declaration Signed   : YES
+
+[SECTION 2: ATTACHMENT — GST CERTIFICATE]
+Certificate GSTIN        : 29SYNTH0016A1ZX
+Legal Trade Name         : Bharath Mart
+GST Reported Turnover    : INR 13,400,000
+Registration Status      : ACTIVE
+
+[SECTION 3: ATTACHMENT — BANK STATEMENT SUMMARY & NACH MANDATE]
+Bank Reference           : HDFC Bank (Synth) (Acct XXXX-4116)
+12M Verified Credits     : INR 13,400,000
+Mandate Loan Amount      : INR 700,000
+Mandate Loan Tenure      : 36 months
+Cancelled Cheque Verified: YES
+
+[SECTION 4: ATTACHMENT — BUSINESS REGISTRATION DOCUMENT]
+Registration ID          : UDYAM-KA-BLR-2021-1272
+Entity Type              : LLP
+Registered City          : Bengaluru (Jayanagar)
+Address Proof Verified   : YES
+Beneficial Owner Verified: YES
+====================================================================

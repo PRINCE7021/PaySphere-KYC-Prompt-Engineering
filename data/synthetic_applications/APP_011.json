@@ -1,0 +1,52 @@
+{
+  "application_id": "APP_011",
+  "merchant_alias": "SYNTH-MERCH-BLR-011",
+  "submission_date": "2026-11-12",
+  "raw_synthetic_contact": {
+    "owner_name": "Arunima Ahuja (SYNTHETIC)",
+    "email": "synth.merchant011@example.invalid",
+    "phone": "+91-90000-10011",
+    "masked_pan": "SYNTH0011X"
+  },
+  "main_form": {
+    "merchant_trade_name": "Metro Supply Co",
+    "city": "Bengaluru",
+    "locality": "Yelahanka",
+    "business_category": "Electronics Sales & Repair",
+    "declared_annual_turnover_inr": 12600000,
+    "requested_loan_amount_inr": 500000,
+    "requested_tenure_months": 36,
+    "declared_gstin": "29SYNTH0011K1ZL",
+    "declared_registration_id": "UDYAM-KA-BLR-2023-1187",
+    "kyc_fields": {
+      "beneficial_owner_declared": true,
+      "cancelled_cheque_attached": true,
+      "address_proof_attached": true,
+      "kyc_declaration_signed": true
+    }
+  },
+  "attachments": {
+    "gst_certificate": {
+      "gstin": "29SYNTH0011K1ZL",
+      "legal_business_name": "Metro Supply Co",
+      "gst_reported_turnover_inr": 12600000,
+      "gst_status": "ACTIVE"
+    },
+    "bank_statement_summary": {
+      "bank_name": "HDFC Bank (Synth)",
+      "masked_account": "XXXX-4111",
+      "verified_annual_credit_inr": 12600000,
+      "mandate_loan_amount_inr": 200000,
+      "mandate_tenure_months": 36,
+      "cancelled_cheque_verified": true
+    },
+    "business_registration": {
+      "registration_id": "UDYAM-KA-BLR-2023-1187",
+      "entity_type": "Private Limited",
+      "registered_city": "Bengaluru",
+      "registered_locality": "Yelahanka",
+      "address_proof_verified": true,
+      "beneficial_owner_verified": true
+    }
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "application_id": "APP_018",
+  "merchant_alias": "SYNTH-MERCH-BLR-018",
+  "submission_date": "2026-11-19",
+  "raw_synthetic_contact": {
+    "owner_name": "Hemangini Lalla (SYNTHETIC)",
+    "email": "synth.merchant018@example.invalid",
+    "phone": "+91-90000-10018",
+    "masked_pan": "SYNTH0018X"
+  },
+  "main_form": {
+    "merchant_trade_name": "Crescent Distributors",
+    "city": "Bengaluru",
+    "locality": "Malleshwaram",
+    "business_category": "Cloud Kitchen & QSR",
+    "declared_annual_turnover_inr": 7000000,
+    "requested_loan_amount_inr": 1500000,
+    "requested_tenure_months": null,
+    "declared_gstin": "29SYNTH0018G1ZM",
+    "declared_registration_id": "UDYAM-KA-BLR-2021-1306",
+    "kyc_fields": {
+      "beneficial_owner_declared": true,
+      "cancelled_cheque_attached": true,
+      "address_proof_attached": true,
+      "kyc_declaration_signed": true
+    }
+  },
+  "attachments": {
+    "gst_certificate": {
+      "gstin": "29SYNTH0018G1ZM",
+      "legal_business_name": "Crescent Distributors",
+      "gst_reported_turnover_inr": 7000000,
+      "gst_status": "ACTIVE"
+    },
+    "bank_statement_summary": {
+      "bank_name": "Axis Bank (Synth)",
+      "masked_account": "XXXX-4118",
+      "verified_annual_credit_inr": 7000000,
+      "mandate_loan_amount_inr": 1500000,
+      "mandate_tenure_months": 18,
+      "cancelled_cheque_verified": true
+    },
+    "business_registration": {
+      "registration_id": "UDYAM-KA-BLR-2021-1306",
+      "entity_type": "Partnership Firm",
+      "registered_city": "Bengaluru",
+      "registered_locality": "Malleshwaram",
+      "address_proof_verified": true,
+      "beneficial_owner_verified": true
+    }
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "application_id": "APP_037",
+  "merchant_alias": "SYNTH-MERCH-BLR-037",
+  "submission_date": "2026-11-10",
+  "raw_synthetic_contact": {
+    "owner_name": "Diya Rattan (SYNTHETIC)",
+    "email": "synth.merchant037@example.invalid",
+    "phone": "+91-90000-10037",
+    "masked_pan": "SYNTH0037X"
+  },
+  "main_form": {
+    "merchant_trade_name": "Lotus Foods",
+    "city": "Bengaluru",
+    "locality": "Indiranagar",
+    "business_category": "Pharmacy & Wellness",
+    "declared_annual_turnover_inr": 12000000,
+    "requested_loan_amount_inr": 1200000,
+    "requested_tenure_months": 24,
+    "declared_gstin": "29SYNTH0037R1ZA",
+    "declared_registration_id": "UDYAM-KA-BLR-2019-1629",
+    "kyc_fields": {
+      "beneficial_owner_declared": true,
+      "cancelled_cheque_attached": true,
+      "address_proof_attached": true,
+      "kyc_declaration_signed": true
+    }
+  },
+  "attachments": {
+    "gst_certificate": {
+      "gstin": "29SYNTH0037R1ZA",
+      "legal_business_name": "Lotus Foods",
+      "gst_reported_turnover_inr": 12000000,
+      "gst_status": "ACTIVE"
+    },
+    "bank_statement_summary": {
+      "bank_name": "ICICI Bank (Synth)",
+      "masked_account": "XXXX-4137",
+      "verified_annual_credit_inr": 12000000,
+      "mandate_loan_amount_inr": 1200000,
+      "mandate_tenure_months": 24,
+      "cancelled_cheque_verified": true
+    },
+    "business_registration": {
+      "registration_id": "UDYAM-KA-BLR-2019-1629",
+      "entity_type": "Sole Proprietorship",
+      "registered_city": "Bengaluru",
+      "registered_locality": "Indiranagar",
+      "address_proof_verified": true,
+      "beneficial_owner_verified": true
+    }
+  }
+}

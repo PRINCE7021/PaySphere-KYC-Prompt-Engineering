@@ -1,0 +1,52 @@
+{
+  "application_id": "APP_012",
+  "merchant_alias": "SYNTH-MERCH-BLR-012",
+  "submission_date": "2026-11-13",
+  "raw_synthetic_contact": {
+    "owner_name": "Nathaniel Sami (SYNTHETIC)",
+    "email": "synth.merchant012@example.invalid",
+    "phone": "+91-90000-10012",
+    "masked_pan": "SYNTH0012X"
+  },
+  "main_form": {
+    "merchant_trade_name": "Apex Mart",
+    "city": "Bengaluru",
+    "locality": "Marathahalli",
+    "business_category": "Apparel & Textile Trading",
+    "declared_annual_turnover_inr": 7200000,
+    "requested_loan_amount_inr": 600000,
+    "requested_tenure_months": 48,
+    "declared_gstin": "29SYNTH0012N1ZT",
+    "declared_registration_id": "UDYAM-KA-BLR-2021-1204",
+    "kyc_fields": {
+      "beneficial_owner_declared": true,
+      "cancelled_cheque_attached": true,
+      "address_proof_attached": true,
+      "kyc_declaration_signed": true
+    }
+  },
+  "attachments": {
+    "gst_certificate": {
+      "gstin": "29SYNTH0012N1ZT",
+      "legal_business_name": "Apex Mart",
+      "gst_reported_turnover_inr": 7200000,
+      "gst_status": "ACTIVE"
+    },
+    "bank_statement_summary": {
+      "bank_name": "ICICI Bank (Synth)",
+      "masked_account": "XXXX-4112",
+      "verified_annual_credit_inr": 7200000,
+      "mandate_loan_amount_inr": 600000,
+      "mandate_tenure_months": 48,
+      "cancelled_cheque_verified": true
+    },
+    "business_registration": {
+      "registration_id": "UDYAM-KA-BLR-2021-1204",
+      "entity_type": "LLP",
+      "registered_city": "Bengaluru",
+      "registered_locality": "Marathahalli",
+      "address_proof_verified": true,
+      "beneficial_owner_verified": true
+    }
+  }
+}

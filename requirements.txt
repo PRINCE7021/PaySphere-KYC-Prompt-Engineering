@@ -1,0 +1,5 @@
+faker>=37.0.0
+reportlab>=4.2.0
+pypdf>=6.0.0
+pandas>=2.0.0
+jsonschema>=4.0.0

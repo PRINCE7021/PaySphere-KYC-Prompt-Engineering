@@ -1,0 +1,52 @@
+{
+  "application_id": "APP_014",
+  "merchant_alias": "SYNTH-MERCH-BLR-014",
+  "submission_date": "2026-11-15",
+  "raw_synthetic_contact": {
+    "owner_name": "Nachiket Kale (SYNTHETIC)",
+    "email": "synth.merchant014@example.invalid",
+    "phone": "+91-90000-10014",
+    "masked_pan": "SYNTH0014X"
+  },
+  "main_form": {
+    "merchant_trade_name": "Horizon Distributors",
+    "city": "Bengaluru",
+    "locality": "Koramangala",
+    "business_category": "B2B Packaging & Logistics",
+    "declared_annual_turnover_inr": 11400000,
+    "requested_loan_amount_inr": 600000,
+    "requested_tenure_months": 12,
+    "declared_gstin": "29SYNTH0014U1ZH",
+    "declared_registration_id": "UDYAM-KA-BLR-2020-1238",
+    "kyc_fields": {
+      "beneficial_owner_declared": true,
+      "cancelled_cheque_attached": true,
+      "address_proof_attached": true,
+      "kyc_declaration_signed": true
+    }
+  },
+  "attachments": {
+    "gst_certificate": {
+      "gstin": "29SYNTH0014U1ZH",
+      "legal_business_name": "Horizon Distributors",
+      "gst_reported_turnover_inr": 11400000,
+      "gst_status": "ACTIVE"
+    },
+    "bank_statement_summary": {
+      "bank_name": "Kotak Mahindra (Synth)",
+      "masked_account": "XXXX-4114",
+      "verified_annual_credit_inr": 11400000,
+      "mandate_loan_amount_inr": 600000,
+      "mandate_tenure_months": 12,
+      "cancelled_cheque_verified": true
+    },
+    "business_registration": {
+      "registration_id": "UDYAM-KA-BLR-2020-1238",
+      "entity_type": "Partnership Firm",
+      "registered_city": "Bengaluru",
+      "registered_locality": "Koramangala",
+      "address_proof_verified": true,
+      "beneficial_owner_verified": true
+    }
+  }
+}

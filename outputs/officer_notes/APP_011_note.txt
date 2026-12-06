@@ -1,0 +1,29 @@
+========================================================================
+PAYSPHERE OFFICER KYC & LOAN REVIEW NOTE — APP_011
+========================================================================
+Merchant Alias     : SYNTH-MERCH-BLR-011
+Trade Name         : Metro Supply Co (Yelahanka, Bengaluru)
+Business Category  : Electronics Sales & Repair
+Verification Status: FLAGGED_DISCREPANCY
+Risk Rating        : MEDIUM
+Approval Lock      : PENDING_OFFICER_SIGN_OFF (AI Auto-Decision Prohibited)
+------------------------------------------------------------------------
+EXTRACTED & CROSS-CHECKED FIGURES (MAIN FORM vs. ATTACHMENTS)
+------------------------------------------------------------------------
+1. Annual Turnover : MATCH | Form=12600000 | Bank=12600000 | Var=0
+2. Loan Amount     : DISCREPANCY_FLAGGED | Form=500000 | Mandate=200000 | Var=-300000
+3. Loan Tenure     : MATCH | Form=36 | Mandate=36 | Var=0
+4. GSTIN           : MATCH | Form=29SYNTH0011K1ZL | Cert=29SYNTH0011K1ZL
+5. Registration ID : MATCH | Form=UDYAM-KA-BLR-2023-1187 | RegDoc=UDYAM-KA-BLR-2023-1187
+------------------------------------------------------------------------
+COMPLETENESS CHECK : COMPLETE (Missing: None)
+------------------------------------------------------------------------
+EXECUTIVE SUMMARY:
+Merchant Metro Supply Co (SYNTH-MERCH-BLR-011, Yelahanka, Bengaluru) submitted a loan request of INR 500,000 over 36 months against declared annual turnover of INR 12,600,000. Automated Stage 3 checks returned FLAGGED_DISCREPANCY (1 cross-document discrepancy/ies, 0 missing KYC field(s)). Final credit decision remains strictly locked for human officer review.
+
+OFFICER ACTION ITEMS:
+  1. Resolve cross-document discrepancy -> loan_amount: Form INR 500,000 vs Bank Mandate INR 200,000 (variance INR -300,000, -60.0%)
+------------------------------------------------------------------------
+Pipeline Audit Gates: S1=PASS | S2=PASS | S3=PASS | S4=PASS | Prompt=v1.2
+Officer Sign-Off    : ___________________________   Date: ____________
+========================================================================

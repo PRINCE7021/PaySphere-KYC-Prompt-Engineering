@@ -1,0 +1,45 @@
+====================================================================
+PAYSPHERE MERCHANT ONBOARDING & LOAN PACKET — APP_044
+Synthetic Merchant Alias : SYNTH-MERCH-BLR-044
+Submission Date          : 2026-11-17
+City / Hub               : Bengaluru, Karnataka
+====================================================================
+
+[SECTION 1: MAIN APPLICATION FORM]
+Applicant Contact Name   : Adya Sangha (SYNTHETIC)
+Applicant Email          : synth.merchant044@example.invalid
+Applicant Phone          : +91-90000-10044
+Applicant Tax Ref (Mask) : SYNTH0044X
+Merchant Trade Name      : Malnad Mart
+Business Locality        : BTM Layout, Bengaluru
+Business Category        : Apparel & Textile Trading
+Declared Annual Turnover : INR 2,600,000
+Requested Loan Amount    : INR 700,000
+Requested Loan Tenure    : 24 months
+Declared GSTIN           : 29SYNTH0044N1ZB
+Declared Registration ID : UDYAM-KA-BLR-2021-1748
+Beneficial Owner Declared: YES
+Cancelled Cheque Attached: YES
+Address Proof Attached   : YES
+KYC Declaration Signed   : YES
+
+[SECTION 2: ATTACHMENT — GST CERTIFICATE]
+Certificate GSTIN        : 29SYNTH0044N1ZB
+Legal Trade Name         : Malnad Mart
+GST Reported Turnover    : INR 2,600,000
+Registration Status      : ACTIVE
+
+[SECTION 3: ATTACHMENT — BANK STATEMENT SUMMARY & NACH MANDATE]
+Bank Reference           : Kotak Mahindra (Synth) (Acct XXXX-4144)
+12M Verified Credits     : INR 2,600,000
+Mandate Loan Amount      : INR 700,000
+Mandate Loan Tenure      : 24 months
+Cancelled Cheque Verified: YES
+
+[SECTION 4: ATTACHMENT — BUSINESS REGISTRATION DOCUMENT]
+Registration ID          : UDYAM-KA-BLR-2021-1748
+Entity Type              : LLP
+Registered City          : Bengaluru (BTM Layout)
+Address Proof Verified   : YES
+Beneficial Owner Verified: YES
+====================================================================

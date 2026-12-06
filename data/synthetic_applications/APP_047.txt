@@ -1,0 +1,45 @@
+====================================================================
+PAYSPHERE MERCHANT ONBOARDING & LOAN PACKET — APP_047
+Synthetic Merchant Alias : SYNTH-MERCH-BLR-047
+Submission Date          : 2026-11-20
+City / Hub               : Bengaluru, Karnataka
+====================================================================
+
+[SECTION 1: MAIN APPLICATION FORM]
+Applicant Contact Name   : Yashodhara Tak (SYNTHETIC)
+Applicant Email          : synth.merchant047@example.invalid
+Applicant Phone          : +91-90000-10047
+Applicant Tax Ref (Mask) : SYNTH0047X
+Merchant Trade Name      : Cauvery Supply Co
+Business Locality        : Yelahanka, Bengaluru
+Business Category        : Specialty Coffee & Bakery
+Declared Annual Turnover : INR 12,000,000
+Requested Loan Amount    : INR 2,100,000
+Requested Loan Tenure    : 18 months
+Declared GSTIN           : 29SYNTH0047X1ZY
+Declared Registration ID : UDYAM-KA-BLR-2020-1799
+Beneficial Owner Declared: YES
+Cancelled Cheque Attached: YES
+Address Proof Attached   : YES
+KYC Declaration Signed   : YES
+
+[SECTION 2: ATTACHMENT — GST CERTIFICATE]
+Certificate GSTIN        : 29SYNTH0047X1ZY
+Legal Trade Name         : Cauvery Supply Co
+GST Reported Turnover    : INR 12,000,000
+Registration Status      : ACTIVE
+
+[SECTION 3: ATTACHMENT — BANK STATEMENT SUMMARY & NACH MANDATE]
+Bank Reference           : ICICI Bank (Synth) (Acct XXXX-4147)
+12M Verified Credits     : INR 7,200,000
+Mandate Loan Amount      : INR 2,100,000
+Mandate Loan Tenure      : 24 months
+Cancelled Cheque Verified: YES
+
+[SECTION 4: ATTACHMENT — BUSINESS REGISTRATION DOCUMENT]
+Registration ID          : UDYAM-KA-BLR-2020-1799
+Entity Type              : Private Limited
+Registered City          : Bengaluru (Yelahanka)
+Address Proof Verified   : YES
+Beneficial Owner Verified: YES
+====================================================================

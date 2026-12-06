@@ -1,0 +1,52 @@
+{
+  "application_id": "APP_050",
+  "merchant_alias": "SYNTH-MERCH-BLR-050",
+  "submission_date": "2026-11-23",
+  "raw_synthetic_contact": {
+    "owner_name": "Nathaniel Sami (SYNTHETIC)",
+    "email": "synth.merchant050@example.invalid",
+    "phone": "+91-90000-10050",
+    "masked_pan": "SYNTH0050X"
+  },
+  "main_form": {
+    "merchant_trade_name": "Silicon Distributors",
+    "city": "Bengaluru",
+    "locality": "Koramangala",
+    "business_category": "Cloud Kitchen & QSR",
+    "declared_annual_turnover_inr": 7400000,
+    "requested_loan_amount_inr": 2500000,
+    "requested_tenure_months": 24,
+    "declared_gstin": "29SYNTH0050G1ZV",
+    "declared_registration_id": "UDYAM-KA-BLR-2022-1850",
+    "kyc_fields": {
+      "beneficial_owner_declared": true,
+      "cancelled_cheque_attached": true,
+      "address_proof_attached": true,
+      "kyc_declaration_signed": true
+    }
+  },
+  "attachments": {
+    "gst_certificate": {
+      "gstin": "29SYNTH0050G1ZV",
+      "legal_business_name": "Silicon Distributors",
+      "gst_reported_turnover_inr": 7400000,
+      "gst_status": "ACTIVE"
+    },
+    "bank_statement_summary": {
+      "bank_name": "SBI (Synth)",
+      "masked_account": "XXXX-4150",
+      "verified_annual_credit_inr": 7400000,
+      "mandate_loan_amount_inr": 2500000,
+      "mandate_tenure_months": 24,
+      "cancelled_cheque_verified": true
+    },
+    "business_registration": {
+      "registration_id": "UDYAM-KA-BLR-2022-1850",
+      "entity_type": "Partnership Firm",
+      "registered_city": "Bengaluru",
+      "registered_locality": "Koramangala",
+      "address_proof_verified": true,
+      "beneficial_owner_verified": true
+    }
+  }
+}
