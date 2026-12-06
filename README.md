@@ -153,7 +153,8 @@ PaySphere-KYC-Prompt-Engineering/
 │   ├── 02_validation_and_benchmark.md         # 30-case table, 10-run log, comparison & reflection
 │   └── 03_responsible_ai_review.md            # Bias, privacy, HITL justification, Go/No-Go, disclosure
 ├── notes/
-│   └── AI_Prompt_Engineering_Master_Notes.md  # Complete AI & Prompt Engineering study guide & viva Q&A
+│   ├── AI_Prompt_Engineering_Master_Notes.md          # Complete AI & Prompt Engineering study guide
+│   └── COMPLETE_PROJECT_WALKTHROUGH_AND_VIVA_GUIDE.md # Start-to-end technical walkthrough & viva prep guide
 └── report/
     ├── PaySphere_CaseStudy67_Report.md        # 3-page narrative report source
     └── PaySphere_CaseStudy67_Report.pdf       # Monochrome 3-page narrative report
@@ -183,6 +184,10 @@ python3 src/viva_demo.py --app APP_002 --tolerance 0
 python3 src/viva_demo.py --app APP_003 --tolerance 20
 python3 src/viva_demo.py --app APP_004 --tolerance 0
 ```
+
+### Documentation, Study Notes & Viva Prep
+- **Start-to-End Walkthrough & Top 12 Viva Q&As:** [notes/COMPLETE_PROJECT_WALKTHROUGH_AND_VIVA_GUIDE.md](notes/COMPLETE_PROJECT_WALKTHROUGH_AND_VIVA_GUIDE.md)
+- **AI & Prompt Engineering Master Study Notes:** [notes/AI_Prompt_Engineering_Master_Notes.md](notes/AI_Prompt_Engineering_Master_Notes.md)
 
 ---
 
