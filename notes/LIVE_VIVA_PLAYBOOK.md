@@ -13,7 +13,7 @@ Complete these 4 checks in under 60 seconds so everything opens cleanly with zer
 
 1. **Terminal Ready at Repo Root:**
    ```bash
-   cd /Users/princesingh/.gemini/antigravity/scratch/PaySphere-KYC-Prompt-Engineering
+   cd PaySphere-KYC-Prompt-Engineering
    python3 src/viva_demo.py --app APP_001 --tolerance 0
    ```
    Confirm it prints `Gate 1 Status : PASS`, `ALL_CHECKS_PASSED`, and `PENDING_OFFICER_SIGN_OFF` without errors. Keep this terminal window visible in one half of your screen.

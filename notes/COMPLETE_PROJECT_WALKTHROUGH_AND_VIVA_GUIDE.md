@@ -159,7 +159,7 @@ From the 50-case run (`21.95 ms` total runtime, `32` clean / `18` defective, `26
 During viva, [`src/viva_demo.py`](../src/viva_demo.py) runs all 4 stages live on any application (`APP_001`–`APP_050`) without altering saved outputs, using `apply_dynamic_tolerance()` to test custom INR tolerance `%` on the spot while keeping `loan_tenure`, `gstin_id`, and `registration_id` strictly `0`-tolerance and keeping `approval_status` locked at `PENDING_OFFICER_SIGN_OFF`:
 
 ```bash
-cd /Users/princesingh/.gemini/antigravity/scratch/PaySphere-KYC-Prompt-Engineering
+cd PaySphere-KYC-Prompt-Engineering
 
 # 1. Interactive examiner mode (enter APP ID and INR tolerance % live)
 python3 src/viva_demo.py

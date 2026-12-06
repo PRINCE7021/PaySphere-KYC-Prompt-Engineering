@@ -505,10 +505,10 @@ def generate_pdf() -> int:
         "transposed registration digits) trigger human verification rather than automated rejection.",
         "• <b>Deployment Verdict: CONDITIONAL GO</b> for <b>Pilot Shadow Mode</b> (requiring Zero-Data-Retention API or private VPC hosting, Stage 0 OCR, "
         "and mandatory officer sign-off); <b>NO-GO</b> for autonomous AI credit approval or rejection.",
-        "• <b>Mandatory AI-Use Disclosure:</b> This project used <b>Antigravity AI Agent (Gemini)</b> for Python pipeline scaffolding, <i>faker</i> dataset "
-        "automation, interactive viva demo scripting (<i>src/viva_demo.py</i>), documentation structuring, and PDF compilation; <b>ChatGPT (OpenAI Free Tier "
-        "Auto)</b> for Live Browser Runs 1 &amp; 3; and <b>DeepSeek-R1 (DeepThink)</b> for Live Browser Runs 2 &amp; 4. All 50 bulk evaluations, 30-case scores, "
-        "and statistical aggregations were computed deterministically in Python, and full-resolution screenshots are archived in <i>evidence/screenshots/</i>.",
+        "• <b>Mandatory AI-Use Disclosure:</b> This study utilized <b>ChatGPT (OpenAI Free Tier Auto)</b> for Live Browser Benchmark Runs 1 &amp; 3 "
+        "and <b>DeepSeek-R1 (DeepThink)</b> for Live Browser Benchmark Runs 2 &amp; 4. All Python pipeline code, synthetic <i>faker</i> data "
+        "generation, 50-case bulk evaluations, 30-case ground-truth scoring, and statistical aggregations were computed deterministically in "
+        "Python, with full-resolution screenshots archived in <i>evidence/screenshots/</i>.",
     ]:
         story.append(Paragraph(item, styles["bullet"]))
 

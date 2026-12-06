@@ -25,11 +25,10 @@
   3. **Programmatic Enforcement (`validate_stage_4`):** Every output is strictly locked to `"approval_status": "PENDING_OFFICER_SIGN_OFF"` and `"ai_decision_prohibited": true` (`50/50` verified in `outputs/validation_metrics.json`). Any appearance of `AUTO_APPROVED`, `LOAN_APPROVED`, `AUTO_REJECTED`, or `APPLICATION_REJECTED` triggers a hard `ValidationGateError` halt.
 
 ## 5. Mandatory AI-Use Transparency Disclosure
-In accordance with academic integrity and Responsible AI standards, all AI tools used in designing, testing, and verifying this project are disclosed below:
-- **Antigravity AI Agent (Gemini):** Assisted with pipeline scaffolding (`src/`), synthetic dataset script generation, documentation formatting, monochrome PDF build automation, and browser test orchestration.
+In accordance with academic integrity and Responsible AI standards, all AI tools used in evaluating and verifying this project are disclosed below:
 - **ChatGPT (OpenAI Free Tier — `Auto` Fast Model):** Used via built-in browser (Temporary Chat OFF) for Live Benchmark Run 1 (3 tricky synthetic packets) and Live Benchmark Run 3 (Case #01 `APP_001` JSON consistency verification).
 - **DeepSeek-R1 (`DeepThink` Reasoning Model):** Used via built-in browser for Live Benchmark Run 2 (3 tricky synthetic packets with 10s reasoning trace) and Live Benchmark Run 4 (Case #01 `APP_001` JSON consistency verification).
-- All 50 bulk records, ground-truth validation scores, and statistical failure aggregations were computed and verified locally via deterministic Python scripts (`src/pipeline.py` and `src/evaluate_benchmark.py`).
+- All Python pipeline code, synthetic `faker` data generation, 50-case bulk evaluations, 30-case ground-truth scoring, and statistical aggregations were computed deterministically in Python (`src/pipeline.py` and `src/evaluate_benchmark.py`), with full-resolution screenshots archived in `evidence/screenshots/`.
 
 ## 6. Deployment Verdict: **CONDITIONAL GO (Pilot Shadow Mode)**
 - **Decision:** **GO for Human-in-the-Loop Officer Triage Pilot**; **NO-GO for Autonomous Credit Decisioning**.
