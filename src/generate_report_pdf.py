@@ -245,178 +245,146 @@ def generate_pdf() -> int:
     story = []
 
     # =========================================================================
-    # PAGE 1 — WHAT THE PROJECT IS & HOW WE BUILT IT
+    # PAGE 1 — CASE STUDY SCOPE, PROBLEM CANVAS & END-TO-END BUILD JOURNEY
     # =========================================================================
     story.append(Paragraph("PaySphere (Bengaluru) — KYC &amp; Loan Document Summary Assistant", styles["title"]))
     story.append(
         Paragraph(
             "<b>Student Name:</b> Prince Singh &nbsp;|&nbsp; <b>Roll No:</b> 150096725168 &nbsp;|&nbsp; "
             "<b>Institution:</b> ITM Skills University<br/>"
-            "<b>Course:</b> B.Tech CSE — AI and Prompt Engineering (Case Study No. 67, Variant B) &nbsp;|&nbsp; "
+            "<b>Course:</b> B.Tech CSE (2025–29) — AI and Prompt Engineering (Case Study No. 67, Variant B) &nbsp;|&nbsp; "
             "<b>Date:</b> December 6, 2026",
             styles["subtitle"],
         )
     )
-    story.append(HRFlowable(width="100%", thickness=1.0, color=BLACK, spaceBefore=2, spaceAfter=6))
+    story.append(HRFlowable(width="100%", thickness=1.0, color=BLACK, spaceBefore=2, spaceAfter=5))
 
-    story.append(Paragraph("1. Introduction &amp; Business Problem (What &amp; Why)", styles["h1"]))
+    story.append(Paragraph("1. Understanding Case Study No. 67 (Variant B) &amp; Problem Canvas", styles["h1"]))
     story.append(
         Paragraph(
-            "PaySphere is a digital lending and merchant payments platform in Bengaluru onboarding approximately "
-            "<b>500 merchant loan applications per month</b>. Each packet contains four distinct documents: a "
-            "<b>Main Application Form</b>, a <b>GST Certificate</b>, a <b>Bank Statement Summary &amp; NACH Mandate</b>, "
-            "and a <b>Business Registration Document</b> (Udyam / Karnataka Shops &amp; Establishment). Today, officers inspect "
-            "these multi-section packets manually by hand, creating three operational bottlenecks: (1) inconsistent review notes "
-            "and slow 12–15 minute triage per packet; (2) silent numeric discrepancies between the Main Form and attachments "
-            "(such as overstated turnover vs. verified bank credits, NACH mandate loan/tenure drift, or transposed registration IDs); "
-            "and (3) no verifiable audit log proving how an AI summary was checked or safeguarded against PII exposure.",
+            "PaySphere is a Bengaluru-based digital lending and merchant payments platform onboarding roughly "
+            "<b>500 merchant loan packets per month</b>. Every packet contains four documents: a <b>Main Application Form</b>, "
+            "a <b>GST Certificate</b>, a <b>Bank Statement Summary &amp; NACH Mandate</b>, and a <b>Business Registration Document</b> "
+            "(Udyam / Karnataka Shops &amp; Est.). Manual inspection creates three pain points: (1) slow <b>12–15 min/packet</b> reviews "
+            "with ad-hoc notes; (2) silent Main Form vs. Attachment discrepancies (inflated turnover vs. verified bank credits, NACH "
+            "loan/tenure drift, or 2-digit registration transpositions); and (3) zero privacy safeguards or audit trail when unstructured "
+            "packets are pasted into cloud AI tools. Management's core question is: <b>\"Which onboarding checks fail most often?\"</b>",
             styles["body"],
         )
     )
-    story.append(
-        Paragraph(
-            "To solve this safely without replacing human credit officers, we built a <b>privacy-first, 4-stage chained KYC &amp; Loan "
-            "Document Summary Assistant</b>. The system scrubs personal identifiers before inference, separates form vs. attachment figures "
-            "into strict JSON contracts, flags missing KYC fields and cross-document variances down to the exact rupee and percentage, and "
-            "generates standardized officer briefs locked strictly for human sign-off.",
-            styles["body"],
-        )
-    )
+    canvas_rows = [
+        [Paragraph("Canvas Dimension", styles["th"]), Paragraph("PaySphere Bengaluru Specification (Case Study No. 67, Variant B)", styles["th"])],
+        [Paragraph("<b>User &amp; Monthly Scale</b>", styles["td"]), Paragraph("Bengaluru KYC &amp; Credit Onboarding Officers reviewing ~500 merchant onboarding packets/month.", styles["td"])],
+        [Paragraph("<b>Input Documents (4/pkt)</b>", styles["td"]), Paragraph("50 synthetic Faker packets: Main Application Form, GST Certificate, Bank Statement &amp; NACH Mandate, Business Reg Doc.", styles["td"])],
+        [Paragraph("<b>Automated Outputs</b>", styles["td"]), Paragraph("Stage-gated JSON (<i>all_50_summaries.json</i>), completeness &amp; failure CSVs, and 50 HITL-locked officer briefs.", styles["td"])],
+        [Paragraph("<b>Success Criteria</b>", styles["td"]), Paragraph("100% 5-pair discrepancy &amp; missing-KYC flagging, null-safe JSON extraction, and 0 AI auto-approvals/rejections.", styles["td"])],
+        [Paragraph("<b>Primary Operational Risks</b>", styles["td"]), Paragraph("Cloud PII leakage, null-to-zero coercion (v1.0 bug), missed 2-digit ID swaps (1068/1086), and officer automation bias.", styles["td"])],
+    ]
+    story.append(make_table(canvas_rows, [usable_w * 0.24, usable_w * 0.76]))
+    story.append(Spacer(1, 3))
 
-    story.append(Paragraph("2. End-to-End Methodology (How We Built It — Step-by-Step)", styles["h1"]))
-    story.append(Paragraph("Phase A — Synthetic Data &amp; Ground Truth Creation (src/generate_synthetic_data.py)", styles["h2"]))
-    story.append(
-        Paragraph(
-            "Because real customer PII, PAN/Aadhaar numbers, or API secrets must never enter cloud LLMs or Git repositories, we used Python "
-            "<i>faker</i> (<i>en_IN</i> locale, <i>seed=42</i>) to synthesize <b>50 realistic Bengaluru merchant packets</b> in both <i>.json</i> "
-            "and <i>.txt</i> formats alongside <i>data/ground_truth_manifest.json</i>. Exactly <b>32 packets (64.0%)</b> are clean, while "
-            "<b>18 packets (36.0%)</b> contain injected audit errors: inflated Form turnover vs. Bank Credits, loan amount/tenure drift against "
-            "the NACH mandate, trailing GSTIN mismatches, two-digit Udyam ID transpositions (e.g., <i>1068</i> vs. <i>1086</i>), missing KYC "
-            "proofs, and omitted <i>[NOT PROVIDED]</i> fields (<i>APP_018</i>, <i>APP_035</i>).",
-            styles["body"],
-        )
-    )
+    story.append(Paragraph("2. How We Worked Start-to-End (Chronological Phases 1 to 4)", styles["h1"]))
+    for step_text in [
+        "• <b>Step 1 — Privacy-Safe Synthetic Corpus (src/generate_synthetic_data.py):</b> Using Python <i>faker</i> (<i>en_IN</i>, <i>seed=42</i>), "
+        "we generated <b>50 fictional Bengaluru merchant packets</b> (.json/.txt) plus <i>data/ground_truth_manifest.json</i> with zero real PII "
+        "(<i>@example.invalid</i>, <i>+91-90000-*</i>, <i>29SYNTH*</i>): <b>32 clean (64.0%)</b> and <b>18 defective (36.0%)</b> holding "
+        "<b>26 seeded check failures</b> (turnover inflation, mandate drift, GSTIN mismatches, Udyam 1068/1086 swaps, missing KYC, and [NOT PROVIDED] fields).",
+        "• <b>Step 2 — Modular 4-Stage Chained Pipeline &amp; Gates (src/pipeline.py &amp; Modules):</b> Rather than using one monolithic prompt that "
+        "leaks PII or miscalculates percentages, we split auditing into four sequential stages guarded by strict Python validation gates:",
+    ]:
+        story.append(Paragraph(step_text, styles["bullet"]))
 
-    story.append(Paragraph("Phase B — Modular 4-Stage Chained Pipeline (src/pipeline.py &amp; Modules)", styles["h2"]))
-    story.append(
-        Paragraph(
-            "Rather than trusting one monolithic prompt, verification uses modular stages (<i>src/pii_scrubber.py</i>, <i>src/llm_client.py</i>, "
-            "<i>src/fact_extraction.py</i>, <i>src/validation.py</i>) with per-field provenance and programmatic gates (<i>verify_pii_gate</i>, "
-            "<i>validate_stage_2</i>–<i>4</i>):",
-            styles["body"],
-        )
-    )
     workflow_ascii = (
-        "[Raw Packet] --> Stage 1: PII Scrubbing    --> Gate 1 (Multi-format PII masked; 4 sections)\n"
-        "             --> Stage 2: Fact Extraction  --> Gate 2 (26-field provenance + evidence check)\n"
-        "             --> Stage 3: KYC & 5-Pair Audit --> Gate 3 (INR, pct, month variance check)\n"
-        "             --> Stage 4: Officer Brief    --> Gate 4 (PENDING_OFFICER_SIGN_OFF) --> [Officer]"
+        "[Raw Packet] --> Stage 1: PII Scrubbing    --> Gate 1 (Verify zero raw email/phone/PAN/Aadhaar/UPI & 4 sections)\n"
+        "             --> Stage 2: Fact Extraction  --> Gate 2 (Separated main_form/attachments JSON + 26-field provenance)\n"
+        "             --> Stage 3: KYC & 5-Pair Audit --> Gate 3 (Completeness check + exact INR, %, month, ID comparisons)\n"
+        "             --> Stage 4: Officer Brief    --> Gate 4 (Hard Lock: PENDING_OFFICER_SIGN_OFF) --> [Human Officer]"
     )
     story.append(make_boxed_diagram(workflow_ascii, usable_w, styles))
-    story.append(Spacer(1, 3))
-
-    story.append(Paragraph("Phase C — Prompt Library Loader &amp; Evolution (prompts/prompt_library.md)", styles["h2"]))
-    story.append(
-        Paragraph(
-            "Prompts use tagged Markdown blocks parsed at runtime by <i>PromptLibraryLoader</i> with all <b>six building blocks</b> (<i>Role, Context, "
-            "Task, Constraints, Examples, Format</i>). Single-variable iterations (<i>v1.0 -&gt; v1.1 -&gt; v1.2</i>) added null-preservation, "
-            "<i>main_form</i> vs. <i>attachments</i> separation, strict Gate 2 provenance grounding, and <i>auto | llm | deterministic</i> modes.",
-            styles["body"],
-        )
-    )
-
-    story.append(Paragraph("Problem Canvas Summary (Variant B)", styles["h2"]))
-    canvas_rows = [
-        [Paragraph("Dimension", styles["th"]), Paragraph("PaySphere Bengaluru Specification (Case Study No. 67, Variant B)", styles["th"])],
-        [Paragraph("<b>User &amp; Scale</b>", styles["td"]), Paragraph("Bengaluru KYC &amp; Credit Onboarding Officers reviewing ~500 merchant loan packets/month.", styles["td"])],
-        [Paragraph("<b>Input &amp; Docs</b>", styles["td"]), Paragraph("50 synthetic Faker packets: Main Application Form, GST Certificate, Bank Statement &amp; Mandate, Business Reg Doc.", styles["td"])],
-        [Paragraph("<b>Output</b>", styles["td"]), Paragraph("Stage-gated JSON (<i>all_50_summaries.json</i>), completeness CSV report, and 50 HITL-locked officer review notes.", styles["td"])],
-        [Paragraph("<b>Pain Point</b>", styles["td"]), Paragraph("Slow manual reading (12–15 min/packet), ad-hoc summaries, missed KYC proofs, silent Form-vs-Attachment drift.", styles["td"])],
-        [Paragraph("<b>Success Metric</b>", styles["td"]), Paragraph("100% mismatch flagging across all 5 pairs, 100% JSON schema determinism, and 0 AI auto-decisions.", styles["td"])],
-        [Paragraph("<b>Key Risks</b>", styles["td"]), Paragraph("Cloud PII leakage, null-to-zero hallucinations (v1.0), missed 2-digit registration transpositions, automation bias.", styles["td"])],
-    ]
-    story.append(make_table(canvas_rows, [usable_w * 0.21, usable_w * 0.79]))
+    story.append(Spacer(1, 2))
+    for step_text in [
+        "• <b>Step 3 — 6-Block Prompt Library &amp; Iterative Tuning (prompts/prompt_library.md):</b> Built tagged templates loaded at runtime by "
+        "<i>PromptLibraryLoader</i> using all six blocks (Role, Context, Task, Constraints, Examples, Format), <i>[placeholders]</i>, 9 sub-components, "
+        "and paired sample inputs/outputs. Evolved prompts one variable at a time (<i>v1.0 -&gt; v1.1 -&gt; v1.2</i>) to stop <i>0</i>-coercion and split schemas.",
+        "• <b>Step 4 — Live Testing (ChatGPT &amp; DeepSeek-R1) + Transparent Execution Modes:</b> After Stage 1 scrubbing, we ran controlled live web "
+        "evaluations in <b>ChatGPT</b> and <b>DeepSeek-R1</b> (10 fresh ChatGPT reliability runs on <i>APP_001</i>; all 30 cases <i>APP_001–APP_030</i> "
+        "audited live on DeepSeek-R1). Locally, <i>auto | llm | deterministic</i> execution verifies provenance against sanitized text and logs "
+        "<i>deterministic_python_fallback</i> (with API scripts reporting <i>NOT_EXECUTED_API_UNAVAILABLE</i> offline without paid <i>.env</i> keys).",
+    ]:
+        story.append(Paragraph(step_text, styles["bullet"]))
 
     # =========================================================================
-    # PAGE 2 — LIVE MULTI-MODEL TESTING & CORE BUSINESS FINDINGS
+    # PAGE 2 — TOOL COMPARISON (CHATGPT VS DEEPSEEK-R1) & BUSINESS FINDINGS
     # =========================================================================
     story.append(PageBreak())
-    story.append(Paragraph("PAGE 2 — LIVE MULTI-MODEL TESTING &amp; CORE BUSINESS FINDINGS", styles["page_banner"]))
+    story.append(Paragraph("PAGE 2 — TOOL COMPARISON (CHATGPT VS. DEEPSEEK-R1) &amp; BUSINESS FINDINGS", styles["page_banner"]))
     story.append(HRFlowable(width="100%", thickness=0.8, color=BLACK, spaceBefore=0, spaceAfter=5))
 
-    story.append(Paragraph("3. Live Web Browser Evaluation &amp; API Comparison Framework (src/model_comparison.py)", styles["h1"]))
+    story.append(Paragraph("3. Live Fast vs. Reasoning Model Comparison (evidence/live_browser_runs.json)", styles["h1"]))
     story.append(
         Paragraph(
-            "After Stage 1 PII scrubbing, we ran <b>controlled live browser benchmarks</b> with persistent chat history (<i>evidence/screenshots/</i>) "
-            "and built <i>src/model_comparison.py</i> for automated <i>.env</i> API comparisons (logged <i>NOT_EXECUTED_API_UNAVAILABLE</i> offline):",
+            "Using identical Stage 1 PII-scrubbed <i>v1.2</i> prompts (Temporary Chat OFF, persistent history saved), we tested <b>ChatGPT (Auto, "
+            "Fast Model, Think OFF)</b> head-to-head against <b>DeepSeek-R1 (DeepThink ON)</b> on tricky packets (<i>APP_002–004</i>) and <i>APP_001</i>, "
+            "then ran <b>10 fresh persistent ChatGPT sessions</b> on <i>APP_001</i> and audited <b>all 30 cases (APP_001–APP_030) live on DeepSeek-R1</b>:",
             styles["body"],
         )
     )
-    for item in [
-        "• <b>Paired Comparison &amp; 10-Run ChatGPT Reliability:</b> ChatGPT (Auto, Think OFF) vs. DeepSeek-R1 (DeepThink ON) audited <i>APP_002–004</i> &amp; "
-        "<i>APP_001</i> (Runs 1–4), and ChatGPT completed <b>10 fresh persistent conversations on APP_001</b> (11.64 s avg, 5.74–15.66 s, 10/10 consistent).",
-        "• <b>Full 30-Case Live DeepSeek-R1 Audit:</b> DeepSeek-R1 audited all <b>30 cases (APP_001–APP_030)</b> live across Run 4, Run 2, and Batches 1–5 "
-        "(13.43–25.39 s/batch), matching 30/30 extraction, <i>null</i> preservation (APP_018), and verification statuses (25/30 risk-tier match).",
-    ]:
-        story.append(Paragraph(item, styles["bullet"]))
 
-    story.append(Spacer(1, 3))
     cmp_rows = [
         [
-            Paragraph("Criterion", styles["th"]),
+            Paragraph("Evaluation Criterion", styles["th"]),
             Paragraph("Fast Model: ChatGPT (Auto, Free Tier, Think OFF)", styles["th"]),
             Paragraph("Reasoning Model: DeepSeek-R1 (DeepThink ON)", styles["th"]),
         ],
         [
-            Paragraph("<b>Accuracy</b>", styles["td"]),
-            Paragraph("<b>100%</b> paired check accuracy (15/15 on APP_002–004; 5/5 on APP_001) + <b>10/10 APP_001 reliability runs</b>.", styles["td"]),
-            Paragraph("<b>100% check &amp; status accuracy across all 30/30 live cases</b> (APP_001–030), including 1476/1467, GSTIN &amp; APP_018 null.", styles["td"]),
+            Paragraph("<b>Accuracy &amp; Coverage</b>", styles["td"]),
+            Paragraph("<b>100%</b> paired check accuracy (15/15 on APP_002–004; 5/5 on APP_001) + <b>10/10 consistent APP_001 reliability runs</b>.", styles["td"]),
+            Paragraph("<b>100% extraction, null &amp; status accuracy across all 30/30 live cases</b> (APP_001–030), flagging 1068/1086, 1476/1467, GSTIN &amp; APP_018 null.", styles["td"]),
         ],
         [
             Paragraph("<b>Context Window</b>", styles["td"]),
-            Paragraph("~32K–128K tokens (Free web tier routing); cleanly accommodated the ~9.3 KB 3-packet batch.", styles["td"]),
-            Paragraph("~64K–128K tokens; comfortably fits 5–6 packet batches plus multi-step chain-of-thought reasoning traces.", styles["td"]),
+            Paragraph("~32K–128K tokens (Free web tier); fits multi-packet audit prompts without truncation.", styles["td"]),
+            Paragraph("~64K–128K tokens; comfortably handles 5–6 packet batches (Batches 1–5) plus chain-of-thought reasoning traces.", styles["td"]),
         ],
         [
             Paragraph("<b>Measured Speed</b>", styles["td"]),
-            Paragraph("<b>Run 1 (3 cases): 13.4 s</b> (1.9x faster)<br/><b>10-Run APP_001 Avg: 11.64 s</b> (5.74–15.66 s)", styles["td"]),
-            Paragraph("<b>Run 2 (3 cases): 25.39 s</b> (10s think); <b>Run 4: 4.25 s</b><br/><b>Batches 1–5 (APP_005–030): 13.43–23.0 s</b>", styles["td"]),
+            Paragraph("<b>Batch (3 cases): 13.4 s</b> (1.9x faster)<br/><b>10-Run APP_001 Avg: 11.64 s</b> (5.74–15.66 s)", styles["td"]),
+            Paragraph("<b>Batch (3 cases): 25.39 s</b> (10s think) | <b>APP_001: 4.25 s</b><br/><b>Batches 1–5 (5–6 cases): 13.43–23.0 s</b> (7–13s think)", styles["td"]),
         ],
         [
             Paragraph("<b>Cost</b>", styles["td"]),
-            Paragraph("Lower token footprint with no hidden multi-step reasoning-token output multiplier.", styles["td"]),
-            Paragraph("Higher output token latency/cost when DeepThink generates extended reasoning traces.", styles["td"]),
+            Paragraph("Free web tier / lower API token footprint with no hidden multi-step reasoning-token output multiplier.", styles["td"]),
+            Paragraph("Free web tier / higher output token latency and cost overhead when DeepThink emits long reasoning blocks.", styles["td"]),
         ],
         [
             Paragraph("<b>Privacy</b>", styles["td"]),
-            Paragraph("Cloud inference; safe here due to Stage 1 scrubbing (requires Zero-Data-Retention API in production).", styles["td"]),
-            Paragraph("Cloud UI needs Stage 1 scrubbing; open-weights R1 supports private self-hosted VPC deployment.", styles["td"]),
+            Paragraph("Cloud inference; safe here solely via Stage 1 scrubbing (production requires Zero-Data-Retention API).", styles["td"]),
+            Paragraph("Cloud UI needs Stage 1 scrubbing; open-weights R1 allows private VPC self-hosting inside PaySphere infrastructure.", styles["td"]),
         ],
         [
-            Paragraph("<b>Integration</b>", styles["td"]),
-            Paragraph("Strict JSON; APP_003: HIGH risk; 10/10 identical APP_001 verdicts.", styles["td"]),
-            Paragraph("Strict JSON; 25/30 Python risk-tier match with 5 subjective divergences (APP_003/007/011/015/022).", styles["td"]),
+            Paragraph("<b>Integration &amp; Risk Rules</b>", styles["td"]),
+            Paragraph("Strict JSON without prose; 10/10 identical APP_001 verdicts; assigned APP_003 HIGH risk.", styles["td"]),
+            Paragraph("Strict JSON across 30/30 cases; matched Python risk on 25/30 cases with <b>5 subjective risk divergences</b> (APP_003/007/011/015/022).", styles["td"]),
         ],
     ]
-    story.append(make_table(cmp_rows, [usable_w * 0.16, usable_w * 0.42, usable_w * 0.42]))
-    story.append(Spacer(1, 4))
+    story.append(make_table(cmp_rows, [usable_w * 0.17, usable_w * 0.415, usable_w * 0.415]))
+    story.append(Spacer(1, 3))
     story.append(
         Paragraph(
-            "<b>Justified Hybrid Architecture Selection:</b> ChatGPT Fast matched DeepSeek-R1 accuracy at <b>1.9x faster</b> batch speed "
-            "(13.4 s vs. 25.39 s) with 10/10 fresh-chat repeatability, while DeepSeek-R1's 30-case audit showed subjective risk-tier drift "
-            "(5/30 cases). Therefore, deterministic Python enforces Stage 1 PII scrubbing, variance math, risk rules, and Gate 4 HITL lock, "
-            "while Fast LLM handles extraction—escalating ambiguous edge cases to Reasoning R1.",
+            "<b>Justified Final Model &amp; Architecture Choice:</b> We selected a <b>Hybrid Deterministic Python + Fast LLM Architecture</b>, escalating "
+            "only ambiguous multi-document anomalies to DeepSeek-R1. ChatGPT Fast matched DeepSeek-R1 accuracy at <b>1.9x faster batch speed</b> (13.4 s "
+            "vs. 25.39 s) and scored <b>10/10 fresh-chat consistency</b>, while DeepSeek-R1's 30-case run exposed <b>5/30 subjective risk-tier differences</b> "
+            "(<i>APP_003</i> rated MEDIUM vs. HIGH; single severe mismatches rated HIGH vs. MEDIUM)—proving Python must own Stage 3 math, Stage 4 risk rules, and Gate 4 lock.",
             styles["body"],
         )
     )
 
-    story.append(Paragraph("4. Core Business Question &amp; 50-Case Execution Results", styles["h1"]))
+    story.append(Paragraph("4. Core Business Findings Across All 50 Packets (\"Which checks fail most often?\")", styles["h1"]))
     story.append(
         Paragraph(
-            f"Executing <i>src/pipeline.py --mode auto --prompt-version v1.2</i> across all 50 synthetic packets finished in <b>{v12_ms:.2f} ms</b> "
-            f"(~{v12_per_pkt_ms:.2f} ms/packet in <i>deterministic_python_fallback</i>), classifying <b>32 clean packets (64.0%)</b> as <i>ALL_CHECKS_PASSED</i> and "
-            "flagging <b>18 defective packets (36.0%)</b> containing <b>26 individual check failures</b>, with <b>50/50</b> locked at "
-            "<i>PENDING_OFFICER_SIGN_OFF</i>. Answering PaySphere's core business question — <b>\"Which onboarding checks fail most often?\"</b>:",
+            f"Executing the complete 50-packet workflow in <i>deterministic_python_fallback</i> finished in <b>{v12_ms:.2f} ms</b> "
+            f"(~{v12_per_pkt_ms:.2f} ms/packet), cleanly classifying <b>32 clean packets (64.0%)</b> and isolating <b>18 defective packets (36.0%)</b> "
+            "containing <b>26 individual onboarding failures</b> (3 flagged-&amp;-incomplete, 12 discrepant, 3 incomplete KYC):",
             styles["body"],
         )
     )
@@ -427,94 +395,82 @@ def generate_pdf() -> int:
             Paragraph("Failed", styles["th_center"]),
             Paragraph("% of 50", styles["th_center"]),
             Paragraph("Share of 26", styles["th_center"]),
-            Paragraph("Observed Discrepancy Pattern in Dataset", styles["th"]),
+            Paragraph("Observed Evidence &amp; Root Cause in Dataset", styles["th"]),
         ],
-        [Paragraph("1", styles["td_center"]), Paragraph("<b>Annual Turnover Mismatch (Form vs Bank)</b>", styles["td"]), Paragraph("<b>9</b>", styles["td_center"]), Paragraph("<b>18.0%</b>", styles["td_center"]), Paragraph("<b>34.6%</b>", styles["td_center"]), Paragraph("Form declared turnover +22% to +40% above 12M verified bank credits.", styles["td"])],
-        [Paragraph("2", styles["td_center"]), Paragraph("<b>Missing Mandatory KYC / Form Fields</b>", styles["td"]), Paragraph("<b>6</b>", styles["td_center"]), Paragraph("<b>12.0%</b>", styles["td_center"]), Paragraph("<b>23.1%</b>", styles["td_center"]), Paragraph("8 missing fields: cancelled cheque (3), address proof (2), BO (1), tenure/turnover (2).", styles["td"])],
-        [Paragraph("3", styles["td_center"]), Paragraph("Loan Amount Mismatch (Form vs Mandate)", styles["td"]), Paragraph("4", styles["td_center"]), Paragraph("8.0%", styles["td_center"]), Paragraph("15.4%", styles["td_center"]), Paragraph("NACH mandate loan amount differed by INR 200,000–400,000 from Form.", styles["td"])],
-        [Paragraph("4", styles["td_center"]), Paragraph("Loan Tenure Mismatch (Form vs Mandate)", styles["td"]), Paragraph("3", styles["td_center"]), Paragraph("6.0%", styles["td_center"]), Paragraph("11.5%", styles["td_center"]), Paragraph("Mandate tenure diverged by 12–18 months from Main Application Form.", styles["td"])],
-        [Paragraph("5", styles["td_center"]), Paragraph("Business Reg ID Mismatch (Form vs Reg Doc)", styles["td"]), Paragraph("2", styles["td_center"]), Paragraph("4.0%", styles["td_center"]), Paragraph("7.7%", styles["td_center"]), Paragraph("Trailing 2-digit transpositions (e.g., UDYAM-KA-BLR-2019-1068 vs 1086).", styles["td"])],
-        [Paragraph("6", styles["td_center"]), Paragraph("GSTIN Mismatch (Form vs GST Certificate)", styles["td"]), Paragraph("2", styles["td_center"]), Paragraph("4.0%", styles["td_center"]), Paragraph("7.7%", styles["td_center"]), Paragraph("Trailing 2-character discrepancy between Form GSTIN and Certificate.", styles["td"])],
+        [Paragraph("1", styles["td_center"]), Paragraph("<b>Annual Turnover Mismatch (Form vs Bank)</b>", styles["td"]), Paragraph("<b>9</b>", styles["td_center"]), Paragraph("<b>18.0%</b>", styles["td_center"]), Paragraph("<b>34.6%</b>", styles["td_center"]), Paragraph("Merchants overstated declared turnover +22% to +40% above verified bank credits.", styles["td"])],
+        [Paragraph("2", styles["td_center"]), Paragraph("<b>Missing Mandatory KYC / Form Fields</b>", styles["td"]), Paragraph("<b>6</b>", styles["td_center"]), Paragraph("<b>12.0%</b>", styles["td_center"]), Paragraph("<b>23.1%</b>", styles["td_center"]), Paragraph("8 gaps: cancelled cheque (3), address proof (2), BO (1), tenure/turnover [NOT PROVIDED] (2).", styles["td"])],
+        [Paragraph("3", styles["td_center"]), Paragraph("Loan Amount Mismatch (Form vs Mandate)", styles["td"]), Paragraph("4", styles["td_center"]), Paragraph("8.0%", styles["td_center"]), Paragraph("15.4%", styles["td_center"]), Paragraph("NACH mandate amount drifted by INR 200,000–400,000 from Main Application Form.", styles["td"])],
+        [Paragraph("4", styles["td_center"]), Paragraph("Loan Tenure Mismatch (Form vs Mandate)", styles["td"]), Paragraph("3", styles["td_center"]), Paragraph("6.0%", styles["td_center"]), Paragraph("11.5%", styles["td_center"]), Paragraph("Mandate repayment duration differed by 12–18 months from Main Form request.", styles["td"])],
+        [Paragraph("5", styles["td_center"]), Paragraph("Business Reg ID Mismatch (Form vs Reg Doc)", styles["td"]), Paragraph("2", styles["td_center"]), Paragraph("4.0%", styles["td_center"]), Paragraph("7.7%", styles["td_center"]), Paragraph("Trailing 2-digit transpositions (1068 vs 1086 in APP_004; 1476 vs 1467 in APP_028).", styles["td"])],
+        [Paragraph("6", styles["td_center"]), Paragraph("GSTIN Mismatch (Form vs GST Certificate)", styles["td"]), Paragraph("2", styles["td_center"]), Paragraph("4.0%", styles["td_center"]), Paragraph("7.7%", styles["td_center"]), Paragraph("Trailing 2-character mismatch between Form GSTIN and GST Certificate (APP_015, 043).", styles["td"])],
     ]
-    story.append(make_table(freq_rows, [usable_w * 0.06, usable_w * 0.30, usable_w * 0.07, usable_w * 0.08, usable_w * 0.10, usable_w * 0.39]))
-    story.append(Spacer(1, 4))
+    story.append(make_table(freq_rows, [usable_w * 0.06, usable_w * 0.29, usable_w * 0.07, usable_w * 0.08, usable_w * 0.10, usable_w * 0.40]))
+    story.append(Spacer(1, 3))
     story.append(
         Paragraph(
-            "<b>Plain-English Operational Takeaway:</b> Over half (<b>57.7%</b>) of all onboarding failures come from just two checks: "
-            "<b>annual turnover over-declaration against bank inflows</b> and <b>incomplete KYC uploads (led by unattached cancelled cheques)</b>. "
-            "Automating these checks at intake eliminates the highest-volume bottleneck before human credit underwriting begins.",
+            "<b>Executive Answer:</b> Over half (<b>57.7%</b>) of all PaySphere onboarding failures stem from just two checks: "
+            "<b>Annual Turnover inflation against 12-month bank inflows (#1)</b> and <b>Missing Mandatory KYC items, led by cancelled cheques (#2)</b>.",
             styles["body"],
         )
     )
 
     # =========================================================================
-    # PAGE 3 — VALIDATION AUDIT, RELIABILITY, LIMITATIONS & RESPONSIBLE AI
+    # PAGE 3 — VALIDATION, RUBRIC LIFT, LIMITATIONS & RESPONSIBLE AI
     # =========================================================================
     story.append(PageBreak())
-    story.append(Paragraph("PAGE 3 — VALIDATION AUDIT, RELIABILITY, LIMITATIONS &amp; RESPONSIBLE AI VERDICT", styles["page_banner"]))
+    story.append(Paragraph("PAGE 3 — VALIDATION AUDIT, RUBRIC SCORING, LIMITATIONS &amp; RESPONSIBLE AI", styles["page_banner"]))
     story.append(HRFlowable(width="100%", thickness=0.8, color=BLACK, spaceBefore=0, spaceAfter=5))
 
-    story.append(Paragraph("5. Validation Audit (Fallback + Live 30 Cases), Unit Tests &amp; Channels", styles["h1"]))
-    story.append(
-        Paragraph(
-            "Using <i>src/evaluate_benchmark.py</i> (<b><i>deterministic_python_fallback</i>, NOT a live LLM</b>), live browser evidence, "
-            "and <i>tests/</i> (<b>25/25 passing</b>), we audited <b>APP_001–APP_030</b> against <i>data/ground_truth_manifest.json</i>:",
-            styles["body"],
-        )
-    )
-    for b in [
-        f"• <b>30-Case Fallback Progression:</b> <i>v1.0</i> scored <b>18/30 (60.0%, {v10_ms:.2f} ms)</b> with <b>1 Wrong</b> (coercing <i>APP_018</i> tenure to <i>0</i>). "
-        f"<i>v1.1</i> preserved <i>null</i> (<b>19/30 = 63.33%, {v11_ms:.2f} ms</b>, 0 Wrong). <i>v1.2</i> achieved <b>30/30 Correct (100.0% via "
-        f"<i>deterministic_python_fallback</i>, {v12_ms:.2f} ms)</b>, labeling <i>APP_018</i>'s absent tenure <i>UNVERIFIABLE_MISSING_DATA</i>.",
-        f"• <b>Separated Channels:</b> (1) <b>Python Repeatability (APP_001):</b> 10/10 avg {rep_avg_ms:.3f} ms (SHA-256 <i>{rep_hash_short}</i>). "
-        f"(2) <b>Live Browser 10-Run ChatGPT (APP_001):</b> 10/10 valid JSON &amp; LOW/PENDING lock (11.64 s avg). "
-        f"(3) <b>Live Browser 30-Case DeepSeek-R1:</b> 30/30 extraction &amp; verdict match (25/30 risk-tier). "
-        f"(4) <b>Python HTTP API Benchmarks:</b> reported as <i>{llm_rel_status}</i> offline without <i>.env</i> keys.",
-    ]:
-        story.append(Paragraph(b, styles["bullet"]))
-
-    story.append(Paragraph("6. Productivity Impact, Prompt Iterations &amp; Known Limitations", styles["h1"]))
+    story.append(Paragraph("5. Prompt Evolution, Hallucination Fixes &amp; Four Verification Channels", styles["h1"]))
     iter_rows = [
-        [Paragraph("Iteration", styles["th"]), Paragraph("Single-Variable Prompt Change", styles["th"]), Paragraph("Failure Fixed / Outcome", styles["th"]), Paragraph("30-Case Score", styles["th_center"])],
-        [Paragraph("<b>v1.0 Baseline</b>", styles["td"]), Paragraph("Flat JSON schema, no negative constraint", styles["td"]), Paragraph("Coerced absent tenure (APP_018) to 0; missed bank/mandate/ID checks", styles["td"]), Paragraph("18/30 (60.0%)", styles["td_center"])],
-        [Paragraph("<b>v1.0 -&gt; v1.1</b>", styles["td"]), Paragraph("Added negative constraint (emit null)", styles["td"]), Paragraph("Eliminated 0-coercion hallucination (Wrong dropped from 1 to 0)", styles["td"]), Paragraph("19/30 (63.33%)", styles["td_center"])],
-        [Paragraph("<b>v1.1 -&gt; v1.2</b>", styles["td"]), Paragraph("Split main_form/attachments + provenance", styles["td"]), Paragraph("Detected all mismatches + verified 26-field provenance; 30/30 live DeepSeek", styles["td"]), Paragraph("<b>30/30 (fallback/live)</b>", styles["td_center"])],
+        [Paragraph("Version Progression", styles["th"]), Paragraph("Single Variable Changed", styles["th"]), Paragraph("Hallucination / Failure Fixed", styles["th"]), Paragraph("30-Case Audit Score", styles["th_center"])],
+        [Paragraph("<b>v1.0 Baseline</b>", styles["td"]), Paragraph("Flat JSON schema, no negative constraint", styles["td"]), Paragraph("Coerced absent APP_018 tenure to 0 (invented +18m mismatch); missed attachment pairs", styles["td"]), Paragraph("18/30 (60.0%)<br/>1 Wrong, 11 Partly", styles["td_center"])],
+        [Paragraph("<b>v1.0 -&gt; v1.1</b>", styles["td"]), Paragraph("Added strict null negative constraint", styles["td"]), Paragraph("Eliminated 0-coercion hallucination (Wrong=0; APP_018 extracted null properly)", styles["td"]), Paragraph("19/30 (63.33%)<br/>0 Wrong, 11 Partly", styles["td_center"])],
+        [Paragraph("<b>v1.1 -&gt; v1.2</b>", styles["td"]), Paragraph("Split main_form/attachments + provenance", styles["td"]), Paragraph("Caught all bank/mandate/ID mismatches + 26-field grounding; verified 30/30 live DeepSeek-R1", styles["td"]), Paragraph("<b>30/30 (100%)</b><br/>Fallback &amp; Live Status", styles["td_center"])],
     ]
-    story.append(make_table(iter_rows, [usable_w * 0.16, usable_w * 0.30, usable_w * 0.39, usable_w * 0.15]))
-    story.append(Spacer(1, 4))
+    story.append(make_table(iter_rows, [usable_w * 0.16, usable_w * 0.25, usable_w * 0.42, usable_w * 0.17]))
+    story.append(Spacer(1, 3))
     story.append(
         Paragraph(
-            f"<b>Productivity &amp; 5-Criterion Rubric Impact (500 Packets/Month):</b> Estimated manual reading takes ~12–15 min/packet (baseline rubric "
-            f"<b>2.50/5.00</b>). With <i>v1.2</i> automation ({v12_ms:.2f} ms across 50 packets in Python fallback; 11.64 s avg ChatGPT, 13.43–25.39 s/batch DeepSeek-R1), "
-            "estimated review drops to ~3 min/packet (post-iteration rubric <b>4.80/5.00</b> across 5 criteria) — a <b>75–80% estimated time reduction</b>.",
+            f"• <b>Four Strictly Separated Verification Channels &amp; 25/25 Unit Tests (tests/):</b> (1) <b>10-Run Python Repeatability (APP_001):</b> "
+            f"10/10 runs averaged {rep_avg_ms:.3f} ms with 1 unique SHA-256 (<i>{rep_hash_short}</i>). (2) <b>10-Run Live ChatGPT Reliability (APP_001):</b> "
+            f"10/10 fresh chats (11.64 s avg) returned valid JSON, ALL_CHECKS_PASSED, LOW risk &amp; PENDING_OFFICER_SIGN_OFF. (3) <b>30-Case Live DeepSeek-R1 "
+            f"Audit:</b> 30/30 exact extraction &amp; verdict match (25/30 risk-tier). (4) <b>Python .env HTTP API Scripts:</b> honestly logged <i>{llm_rel_status}</i> offline.",
+            styles["bullet"],
+        )
+    )
+
+    story.append(Paragraph("6. Solution Evaluation Rubric (2.50 -&gt; 4.80/5.00), Productivity &amp; Limitations", styles["h1"]))
+    story.append(
+        Paragraph(
+            f"<b>5-Criterion Weighted Rubric (Manual Baseline 2.50/5.00 vs. v1.2 Assistant 4.80/5.00):</b> Fact/Null Handling (20%: 2.0-&gt;5.0), "
+            "Mismatch &amp; ID Recall (25%: 2.0-&gt;5.0), PII Boundary (20%: 2.5-&gt;4.6; -0.4 regex vs NER), Standardization &amp; Sample I/O (20%: 2.5-&gt;5.0), "
+            "and HITL Readiness (15%: 4.0-&gt;4.2; -0.8 missing OCR &amp; offline API keys). "
+            f"<b>Productivity Impact (500/mo):</b> Estimated manual reading drops from ~12–15 min/packet (~100–125 hrs/mo) to ~3 min/packet (~25 hrs/mo, "
+            f"<b>~75–80% estimated savings</b>) alongside measured triage times of <b>{v12_ms:.2f} ms</b> (Python fallback) and <b>11.64–25.39 s</b> (live browser).",
             styles["body"],
         )
     )
     story.append(
         Paragraph(
-            "<b>Explicit Technical Limitations:</b> (1) <i>OCR Is NOT Implemented:</i> Pipeline handles digital text/JSON only; scanned PDFs/images require Stage 0 OCR. "
-            "(2) <i>Regex PII &amp; Offline Python APIs:</i> Structured regex needs statistical NER in production, and <i>.env</i> Python HTTP API scripts report "
-            "<i>NOT_EXECUTED_API_UNAVAILABLE</i> until keys exist. (3) <i>LLM Risk Subjectivity:</i> 5/30 live divergences resolved via Python Stage 4 rules.",
+            "<b>Known Technical Limitations:</b> (1) <i>OCR Is NOT Implemented:</i> Pipeline ingests digital text/JSON only; scanned PDFs/images require Stage 0 OCR. "
+            "(2) <i>Regex vs. NER PII &amp; Offline Python APIs:</i> Free-text paragraphs need statistical NER in production, and automated <i>.env</i> Python HTTP API benchmarks "
+            "stay unexecuted (<i>NOT_EXECUTED_API_UNAVAILABLE</i>) offline. (3) <i>LLM Risk Subjectivity:</i> Resolved by deterministic Python Stage 4 risk rules.",
             styles["body"],
         )
     )
 
-    story.append(Paragraph("7. Responsible AI Governance, Go/No-Go Verdict &amp; Mandatory AI-Use Disclosure", styles["h1"]))
+    story.append(Paragraph("7. Responsible AI Governance, Conditional Go Verdict &amp; AI-Use Disclosure", styles["h1"]))
     for item in [
-        "• <b>Data Privacy &amp; Secrets Hygiene:</b> All 50 packets use strictly synthetic <i>faker</i> entities (<i>@example.invalid</i>, "
-        "<i>+91-90000-*</i>, <i>29SYNTH*</i>) with zero real PII, PAN, Aadhaar, or committed secrets. Stage 1 strips applicant contact metadata "
-        "into <i>[REDACTED_*]</i> tokens prior to external inference.",
-        "• <b>Bias Prevention &amp; Live Auditability:</b> Cross-document decisions rely strictly on objective arithmetic variances rather than "
-        "merchant locality or trade name. During live viva (<i>python3 src/viva_demo.py</i>), examiners can test custom INR tolerances on the spot "
-        "while GSTIN, Udyam ID, and tenure remain strictly zero-tolerance.",
-        "• <b>Human-in-the-Loop (HITL) Governance:</b> Under RBI Digital Lending accountability, AI cannot auto-approve or auto-reject credit. "
-        "Stage 4 enforces <i>approval_status: \"PENDING_OFFICER_SIGN_OFF\"</i> (50/50 locked), ensuring clerical discrepancies (like <i>APP_004</i>'s "
-        "transposed registration digits) trigger human verification rather than automated rejection.",
-        "• <b>Deployment Verdict: CONDITIONAL GO</b> for <b>Pilot Shadow Mode</b> (requiring Zero-Data-Retention API or private VPC hosting, Stage 0 OCR, "
-        "and mandatory officer sign-off); <b>NO-GO</b> for autonomous AI credit approval or rejection.",
-        "• <b>Mandatory AI-Use Disclosure:</b> This study utilized <b>ChatGPT (OpenAI Free Tier Auto)</b> for paired Runs 1 &amp; 3 plus 10 fresh-chat "
-        "<i>APP_001</i> reliability runs and <b>DeepSeek-R1 (DeepThink)</b> for paired Runs 2 &amp; 4 plus 30-case Batches 1–5. All Python pipeline code, "
-        "<i>faker</i> data generation, 25 unit tests, 50-case fallback evaluations, and PDF compilation ran locally in Python, with screenshots in <i>evidence/screenshots/</i>.",
+        "• <b>Privacy, Bias &amp; Secrets Hygiene:</b> All 50 packets use strictly synthetic <i>faker</i> identities (<i>@example.invalid</i>, <i>+91-90000-*</i>, "
+        "<i>29SYNTH*</i>) with zero committed secrets or <i>.env</i> files. Gate 1 scrubs applicant PII prior to cloud inference, while objective numeric checks eliminate locality bias.",
+        "• <b>Human-in-the-Loop (HITL) Accountability:</b> Under RBI Digital Lending compliance, AI never auto-approves or auto-rejects loans. Stage 4 locks "
+        "every output at <i>approval_status: \"PENDING_OFFICER_SIGN_OFF\"</i> (50/50 enforced via <i>validate_stage_4</i>) so clerical errors like <i>APP_004</i> receive human review.",
+        "• <b>Deployment Verdict: CONDITIONAL GO</b> for <b>Pilot Shadow Mode</b> (requiring Zero-Data-Retention API or self-hosted VPC inference, Stage 0 OCR, "
+        "and mandatory officer sign-off); <b>NO-GO</b> for autonomous AI credit decisioning.",
+        "• <b>Mandatory AI-Use Disclosure:</b> Live LLM evaluations were conducted solely using free-tier <b>ChatGPT (OpenAI Auto, Think OFF)</b> and "
+        "<b>DeepSeek-R1 (DeepThink ON)</b> on Stage 1 PII-scrubbed packets, with all Python pipeline scripts, <i>faker</i> synthetic data generation, <i>25</i> automated unit tests, "
+        "CSV/JSON metric audits, and PDF compilation executed locally in Python (screenshots archived in <i>evidence/screenshots/</i>).",
     ]:
         story.append(Paragraph(item, styles["bullet"]))
 
