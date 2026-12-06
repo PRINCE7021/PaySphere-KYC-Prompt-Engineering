@@ -43,7 +43,7 @@
 - **Simple English:** JSON is structured key-value data that Python code can validate cleanly.
   - **`v1.0` (`60.0%`, 18/30):** Had a flat schema and turned `[NOT PROVIDED]` missing fields into `0` (`APP_018` became `Wrong` because `0` months looked like an 18-month mismatch!).
   - **`v1.1` (`63.33%`, 19/30):** Added negative constraint *"keep missing fields as `null`, never `0`"* -> fixed `APP_018` (`Wrong` -> `Correct`), leaving 11 `Partly Correct` because attachment numbers were not compared separately.
-  - **`v1.2` (`100.0%`, 30/30 in fallback eval):** Split JSON into `main_form` vs `attachments` namespaces and added Stage 3's 5 cross-document checks -> caught every turnover variance, mandate drift, and trailing ID transposition (`1068` vs `1086`).
+  - **`v1.2` (`100.0%`, 30/30 evaluated via `deterministic_python_fallback` — NOT a live LLM):** Split JSON into `main_form` vs `attachments` namespaces, required 26-field provenance (`source_document`, `source_evidence`, `extraction_status`, `confidence`) checked by Gate 2 (`validate_stage_2`), and added Stage 3's 5 cross-document checks -> caught every turnover variance, mandate drift, and trailing ID transposition (`1068` vs `1086`). If an LLM response omits provenance or cites ungrounded evidence, Stage 2 fails strict validation (`ValidationGateError`) or downgrades the unsupported field to `UNVERIFIABLE` / `null`.
 - **Hinglish:** JSON key-value format hota hai jisse Python easily numbers aur IDs check kar sakta hai. `v1.0` mein galti yeh thi ki `[NOT PROVIDED]` ko AI `0` maan leta tha (`APP_018` wrong ho gaya). `v1.1` mein humne negative rule lagaya ki missing value ko `null` rakho (`0` nahi), toh accuracy 60% se 63.33% hui. `v1.2` mein humne `main_form` aur `attachments` ko alag kiya aur Stage 3 cross-checks add kiye — tab sabhi 30 ground-truth cases 100% sahi pakde gaye.
 
 ### 6. How Does Python PII Scrubbing (`Regex`) Work & What Are Its Limits?
@@ -59,10 +59,10 @@
 
 ### 8. Repeatability vs. Live LLM Reliability & Model Comparison (`Fast` vs `Reasoning`)
 - **Simple English:**
-  - **Deterministic Repeatability:** Running our Python `deterministic_python_fallback` 10 times on `APP_001` produces the exact same SHA-256 hash (`64d4d2b1...58cbe`) in ~`0.984 ms` average. That measures **code consistency**, NOT live LLM reliability!
-  - **Live Python LLM API (`llm_10_run_reliability` & `model_comparison.py`):** Calls OpenAI-compatible APIs dynamically if `.env` has `LLM_API_KEY` and `REASONING_API_KEY`. Because no API keys exist in `.env` right now, our code honestly reports `NOT_EXECUTED_API_UNAVAILABLE` rather than faking results.
-  - **Historical Manual Browser Comparison (`evidence/live_browser_runs.json`):** Prior live web tests on ChatGPT (`Auto`) and DeepSeek-R1 (`DeepThink`) showed ChatGPT was faster (`13.4s` vs `25.39s` on `APP_002–004`), while both achieved 100% check fidelity. Crucially, ChatGPT called `APP_003` `HIGH` risk while DeepSeek-R1 called it `MEDIUM` — proving why Stage 3 & Stage 4 risk rules must live in deterministic Python, not inside the LLM!
-- **Hinglish:** Python code ko 10 baar chalane par same SHA-256 hash aana **Deterministic Repeatability** hai — isse AI ki live API reliability nahi maan sakte! Live API reliability aur API model comparison ke liye `.env` mein API key chahiye; kyunki abhi key set nahi hai, hamara code jhooth nahi bolta aur clearly `NOT_EXECUTED_API_UNAVAILABLE` print karta hai. Pehle ki browser testing mein ChatGPT tez tha (`13.4s`) aur DeepSeek-R1 ne deep thinking ki (`25.39s`), par dono ne `APP_003` ko alag risk (`HIGH` vs `MEDIUM`) diya — isi liye risk rating rule Python mein fix kiya gaya.
+  - **10-Run Deterministic Python Repeatability:** Running our Python `deterministic_python_fallback` 10 times on `APP_001` produces the exact same SHA-256 hash (`91925483...8cd8`) in ~`1.071 ms` average (`80.45 ms` across all 50 packets). That measures **code consistency**, NOT live LLM reliability!
+  - **10-Run Live Python LLM API Reliability & API Comparison:** Calls OpenAI-compatible APIs dynamically if `.env` has `LLM_API_KEY` and `REASONING_API_KEY`. Because no API keys exist in `.env` right now, our code honestly reports `NOT_EXECUTED_API_UNAVAILABLE` rather than faking results.
+  - **4 Historical Manual Browser Experiments (`evidence/live_browser_runs.json`):** Prior live web tests (`Runs 1–4`) on ChatGPT (`Auto`: `13.4s` / `5.74s`) and DeepSeek-R1 (`DeepThink`: `25.39s` / `4.25s`) showed ChatGPT was faster, while both achieved 100% check fidelity. Crucially, ChatGPT called `APP_003` `HIGH` risk while DeepSeek-R1 called it `MEDIUM` — proving why Stage 3 & Stage 4 risk rules must live in deterministic Python, not inside the LLM!
+- **Hinglish:** Python code ko 10 baar chalane par same SHA-256 hash aana **10-Run Deterministic Repeatability** hai — isse AI ki live API reliability nahi maan sakte! Live API reliability aur API model comparison ke liye `.env` mein API key chahiye; kyunki abhi key set nahi hai, hamara code jhooth nahi bolta aur clearly `NOT_EXECUTED_API_UNAVAILABLE` print karta hai. Pehle ki **4 Historical Manual Browser Experiments** mein ChatGPT tez tha (`13.4s`) aur DeepSeek-R1 ne deep thinking ki (`25.39s`), par dono ne `APP_003` ko alag risk (`HIGH` vs `MEDIUM`) diya — isi liye risk rating rule Python mein fix kiya gaya.
 
 ### 9. Human-in-the-Loop (`HITL`), Responsible AI & Explicit OCR Boundary
 - **Simple English:** Every single output packet is permanently locked at `approval_status = "PENDING_OFFICER_SIGN_OFF"` with `ai_decision_prohibited = true`. Gate 4 raises `ValidationGateError` if any note attempts to say `"APPROVED"` or `"REJECTED_BY_AI"`. And **OCR is NOT implemented**: this pipeline processes text/JSON packets cleanly, so scanned PDFs or photos require an upstream OCR parser in production.
@@ -77,13 +77,13 @@
 | [`src/pii_scrubber.py`](../src/pii_scrubber.py) | Stage 1 privacy boundary; scrubs names, phones, emails, PAN, Aadhaar, UPI, bank acct, IFSC + Gate 1 check | `scrub_pii()`, `verify_pii_gate()`, `PIIGateError` |
 | [`prompts/prompt_library.md`](../prompts/prompt_library.md) | Holds versioned prompt templates (`v1.0`/`v1.1`/`v1.2`) + 9 reusable components with HTML tags parsed at runtime | `CHAIN_STAGE_2_EXTRACT`, `CHAIN_STAGE_3A/3B`, `CHAIN_STAGE_4_OFFICER_SUMMARY` |
 | [`src/llm_client.py`](../src/llm_client.py) | Loads `.env`, parses `prompt_library.md`, calls OpenAI-compatible chat JSON endpoint with retry, returns `API_UNAVAILABLE` cleanly | `PromptLibraryLoader`, `LLMClient.complete_json()`, `load_env_file()` |
-| [`src/fact_extraction.py`](../src/fact_extraction.py) | Stage 2 extractor (`auto`, `llm`, `deterministic`); outputs separated `main_form` & `attachments` + `extracted_fields` provenance | `extract_facts()`, `extract_deterministic()` |
-| [`src/validation.py`](../src/validation.py) | Gates 2, 3, 4; strict numeric types, `.strip().upper()` ID check, INR tolerance, missing-data `UNVERIFIABLE`, HITL lock | `validate_stage_2()`, `run_completeness_and_consistency()`, `validate_stage_4()` |
+| [`src/fact_extraction.py`](../src/fact_extraction.py) | Stage 2 extractor (`auto`, `llm`, `deterministic`); outputs `main_form` & `attachments` + 26-field provenance validated against sanitized input | `extract_facts()`, `extract_deterministic()`, `_validate_and_ground_llm_evidence()` |
+| [`src/validation.py`](../src/validation.py) | Gates 2, 3, 4; strict Stage 2 schema & provenance enforcement, `.strip().upper()` ID check, INR tolerance, HITL lock | `validate_stage_2()`, `run_completeness_and_consistency()`, `validate_stage_4()` |
 | [`src/pipeline.py`](../src/pipeline.py) | End-to-end orchestrator running Stages 1–4 across all 50 packets and saving JSON, CSVs, and officer briefs | `process_single_application()`, `run_batch()` |
 | [`src/model_comparison.py`](../src/model_comparison.py) | Compares `fast` vs `reasoning` API roles (or logs `NOT_EXECUTED_API_UNAVAILABLE`) + reads historical browser logs | `run_comparison()` |
 | [`src/evaluate_benchmark.py`](../src/evaluate_benchmark.py) | Scores `v1.0`->`v1.2` across 30 ground-truth cases, measures 10-run Python repeatability & 10-run LLM API reliability | `evaluate_all()`, `run_llm_10_run_reliability()` |
 | [`src/viva_demo.py`](../src/viva_demo.py) | Live interactive CLI demo inspecting Stages 1–4 on any case (`APP_001`–`APP_050`) with live tolerance & mode toggles | `run_demo_case()`, `apply_dynamic_tolerance()` |
-| [`tests/`](../tests/) | 19 automated `unittest` tests checking PII leakage, mocked LLM API, fallback, validation math, Gate 4 lock, and benchmark CSVs | `python3 -m unittest discover -s tests -v` |
+| [`tests/`](../tests/) | 22 automated `unittest` tests checking PII leakage, PromptLoader, grounded mocked LLM, provenance rejection, invalid Stage 2 rejection, Gate 4 lock, and isolated benchmark CSVs | `python3 -m unittest discover -s tests -v` |
 
 ---
 
@@ -118,7 +118,7 @@
 ## Part 4 — Live Terminal Commands to Run in Front of Examiner
 
 ```bash
-# 1. Run all 19 automated unit & integration tests (shows PII, Prompt Loader, Mocked LLM, Validation, Pipeline)
+# 1. Run all 22 automated unit & integration tests (shows PII, Prompt Loader, Mocked LLM, Provenance, Validation, Pipeline)
 python3 -m unittest discover -s tests -v
 
 # 2. Run 50-packet pipeline (transparently shows fallback warning & outputs)

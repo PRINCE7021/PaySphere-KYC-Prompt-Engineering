@@ -188,15 +188,24 @@ def run_stage_4(
             STAGE_3_JSON=stage3_out,
         )
         resp = client.complete_json(prompt_text)
-        if resp.status == "OK" and resp.parsed_json:
+        if resp.status == "OK" and isinstance(resp.parsed_json, dict):
             llm_summary = resp.parsed_json.get("executive_summary")
             llm_actions = resp.parsed_json.get("action_items_for_officer")
-            if isinstance(llm_summary, str) and llm_summary.strip():
+            valid_llm_s4 = (
+                isinstance(llm_summary, str)
+                and bool(llm_summary.strip())
+                and isinstance(llm_actions, list)
+                and len(llm_actions) > 0
+            )
+            if valid_llm_s4:
                 summary_payload["executive_summary"] = llm_summary.strip()
+                summary_payload["action_items_for_officer"] = [str(x) for x in llm_actions]
                 summary_payload["summary_method"] = "llm_api"
                 summary_payload["llm_model"] = resp.model_name
-            if isinstance(llm_actions, list) and llm_actions:
-                summary_payload["action_items_for_officer"] = [str(x) for x in llm_actions]
+            elif mode == "llm":
+                raise ValidationGateError(
+                    "Stage 4 LLM response failed schema validation: missing non-empty executive_summary or action_items_for_officer."
+                )
         elif mode == "llm":
             raise LLMUnavailableError(f"Stage 4 LLM summary failed ({resp.status}): {resp.error}")
 
@@ -392,6 +401,7 @@ def run_batch(
     write_outputs: bool = True,
     mode: str = "deterministic",
     tolerance_pct: float = 0.0,
+    output_dir: Optional[Path] = None,
 ) -> List[Dict[str, Any]]:
     """Process all 50 synthetic applications and write JSON, CSVs, and officer notes."""
     txt_files = sorted(APPS_DIR.glob("APP_*.txt"))
@@ -423,8 +433,10 @@ def run_batch(
         )
 
     if write_outputs:
-        OUTPUTS_DIR.mkdir(parents=True, exist_ok=True)
-        NOTES_DIR.mkdir(parents=True, exist_ok=True)
+        target_out_dir = output_dir or OUTPUTS_DIR
+        target_notes_dir = target_out_dir / "officer_notes"
+        target_out_dir.mkdir(parents=True, exist_ok=True)
+        target_notes_dir.mkdir(parents=True, exist_ok=True)
 
         compact_summaries = []
         for res in results:
@@ -439,19 +451,19 @@ def run_batch(
                 }
             )
 
-        (OUTPUTS_DIR / "all_50_summaries.json").write_text(
+        (target_out_dir / "all_50_summaries.json").write_text(
             json.dumps(compact_summaries, indent=2), encoding="utf-8"
         )
 
         # Write both canonical filenames for backward & prompt-spec compatibility
-        _write_csv_report(OUTPUTS_DIR / "completeness_and_failure_report.csv", results)
-        _write_csv_report(OUTPUTS_DIR / "completeness_report.csv", results)
+        _write_csv_report(target_out_dir / "completeness_and_failure_report.csv", results)
+        _write_csv_report(target_out_dir / "completeness_report.csv", results)
 
         for res in results:
             note_text = format_officer_note(res["stage_1"], res["stage_2"], res["stage_3"], res["stage_4"])
-            (NOTES_DIR / f"{res['application_id']}_note.txt").write_text(note_text, encoding="utf-8")
+            (target_notes_dir / f"{res['application_id']}_note.txt").write_text(note_text, encoding="utf-8")
 
-        print(f"Processed {len(results)} applications (mode={mode}) -> {OUTPUTS_DIR}")
+        print(f"Processed {len(results)} applications (mode={mode}) -> {target_out_dir}")
     return results
 
 

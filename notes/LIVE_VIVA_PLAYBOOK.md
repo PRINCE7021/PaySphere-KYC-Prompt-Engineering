@@ -163,10 +163,10 @@ Beneficial Owner Verified: YES
 
 ### Explaining the 6 Building Blocks & Single-Variable Iterations Live
 - **6 Building Blocks (`prompts/prompt_library.md`):** Point to `Role`, `Context`, `Task`, `Constraints` (negative bans), `Examples` (sign-locking few-shot snippet), and `Format` (strict JSON contract with `[placeholders]`).
-- **Single-Variable Iterations (`v1.0 → v1.1 → v1.2`):**
+- **Single-Variable Iterations (`v1.0 → v1.1 → v1.2` via `deterministic_python_fallback`, NOT Live LLM):**
   - `v1.0` (`18/30 = 60.0%`, `1 Wrong`): Coerced missing tenure on `APP_018` to `0` and missed attachment pairs.
   - `v1.1` (`19/30 = 63.33%`, `0 Wrong`): Added only the negative `null` constraint, fixing `APP_018`.
-  - `v1.2` (`30/30 = 100.0%`): Split `main_form` vs. `attachments` namespaces and added all 5 cross-document checks.
+  - `v1.2` (`30/30 = 100.0%` via `deterministic_python_fallback`, `80.45 ms`): Split `main_form` vs. `attachments`, enforced all 5 cross-document checks, and added 26-field provenance + Gate 2 evidence verification.
 
 ---
 
@@ -190,8 +190,8 @@ Beneficial Owner Verified: YES
 6. **Q: What inconsistency did you observe between ChatGPT and DeepSeek-R1?**  
    **A:** *"On `APP_003`, both caught the exact `-300,000 INR (-17.65%)` loan drift and `+12 month` tenure drift, but ChatGPT rated risk `HIGH` while DeepSeek-R1 rated it `MEDIUM`. That proved risk thresholds should live in deterministic Python rather than inside the LLM."*
 
-7. **Q: How did you verify reliability across 10 runs?**  
-   **A:** *"We ran Case #01 (`APP_001`) 8 times locally in `v1.2` (`0.277 ms` average, identical SHA-256 hash `b3dbb0f9...8a97`) plus live runs on ChatGPT (`5.74 s`) and DeepSeek-R1 (`4.25 s`) — achieving `10/10` (`100%`) schema compliance with zero hallucinations."*
+7. **Q: How do you separate deterministic repeatability, historical browser tests, and live API reliability?**  
+   **A:** *"We strictly separate all three channels: (1) 10-run deterministic Python repeatability on `APP_001` (`10/10` valid, `1.071 ms` avg, SHA-256 `91925483...8cd8`); (2) 4 historical manual browser sessions on ChatGPT (`13.4s`/`5.74s`) and DeepSeek-R1 (`25.39s`/`4.25s`); and (3) 10-run live Python LLM API reliability, which honestly reports `NOT_EXECUTED_API_UNAVAILABLE` offline until `.env` credentials are provided."*
 
 8. **Q: Why did you choose Human-in-the-Loop (HITL) instead of Human-on-the-Loop?**  
    **A:** *"Under RBI Digital Lending governance, human officers hold final credit accountability. Clerical mismatches like `APP_004`'s transposed registration digits (`1068` vs `1086`) need human verification with the merchant, not automated rejection."*

@@ -47,7 +47,7 @@ Rather than relying on one fragile monolithic prompt, verification uses modular 
 ```
 
 - **Stage 1 (`src/pii_scrubber.py`):** Masks applicant/director/signatory names, `.invalid` emails, multi-format phones, PAN/Aadhaar patterns, UPI handles, raw bank accounts, and IFSC codes into `[REDACTED_*]` tokens before any extraction model sees the text.
-- **Stage 2 (`src/fact_extraction.py` + `src/llm_client.py`):** Renders `v1.0`/`v1.1`/`v1.2` prompts from `prompts/prompt_library.md` and calls `.env`-configured OpenAI-compatible endpoints (`llm_api`) under `auto|llm`, falling back cleanly to `deterministic_python_fallback` when offline (preserving `extracted_fields` provenance & separate `nach_mandate`).
+- **Stage 2 (`src/fact_extraction.py` + `src/llm_client.py`):** Renders `v1.0`/`v1.1`/`v1.2` prompts from `prompts/prompt_library.md`, calls `.env`-configured OpenAI-compatible endpoints (`llm_api`) or `deterministic_python_fallback`, enforces 26-field provenance (`source_document`, `source_evidence`, `extraction_status`, `confidence`) & strict `validate_stage_2()`, and downgrades ungrounded claims to `UNVERIFIABLE` / `None`.
 - **Stage 3 (`src/validation.py`):** Verifies mandatory KYC/form items and checks `annual_turnover`, `loan_amount`, `loan_tenure`, `gstin_id`, and `registration_id` (`MATCH` vs. `DISCREPANCY_FLAGGED` vs. `UNVERIFIABLE_MISSING_DATA`) with configurable INR tolerance and strict `0%` ID/tenure comparison.
 - **Stage 4 (`src/pipeline.py` & Gate 4):** Generates an objective risk summary (`LOW`, `MEDIUM`, `HIGH`) and enforces `approval_status: "PENDING_OFFICER_SIGN_OFF"`, halting execution if any prohibited disposition (`APPROVED`, `AUTO_APPROVED`, `AUTO_REJECTED`) appears.
 
@@ -88,7 +88,7 @@ To benchmark real-world LLMs without exposing raw identifiers, we passed packets
 ---
 
 ### 4. Core Business Question & 50-Case Execution Results
-Running `src/pipeline.py --mode auto --prompt-version v1.2` across all 50 synthetic packets completed in **`71.24 ms`** (`~1.42 ms`/packet under `deterministic_python_fallback`), cleanly separating **32 passed packets (64.0%)** from **18 flagged/incomplete packets (36.0%)** containing **26 individual check failures**, with **50/50** locked to `PENDING_OFFICER_SIGN_OFF`.
+Running `src/pipeline.py --mode auto --prompt-version v1.2` across all 50 synthetic packets completed in **`80.45 ms`** (`~1.61 ms`/packet under `deterministic_python_fallback`), cleanly separating **32 passed packets (64.0%)** from **18 flagged/incomplete packets (36.0%)** containing **26 individual check failures**, with **50/50** locked to `PENDING_OFFICER_SIGN_OFF`.
 
 Directly answering PaySphere's core business question — ***"Which onboarding checks fail most often?"***:
 
@@ -107,13 +107,16 @@ Directly answering PaySphere's core business question — ***"Which onboarding c
 
 ## Page 3 — Validation Audit, Reliability, Limitations & Responsible AI Verdict
 
-### 5. Validation Audit (30 Cases), Unit Tests & Repeatability vs. LLM API Status
-Using `src/evaluate_benchmark.py` (`deterministic_python_fallback` channel) and `unittest` (`tests/` — **19/19 tests passing in `0.387 s`**), we audited `APP_001`–`APP_030` against `data/ground_truth_manifest.json` (`outputs/scored_30_cases.csv`) while strictly separating deterministic Python repeatability from live cloud LLM runs:
-- **`v1.0` Baseline:** **18/30 Correct (60.0%, `51.36 ms`)**, 11 Partly Correct, and **1 Wrong** (`APP_018` coerced missing tenure to `0`, inventing a false discrepancy).
-- **`v1.1` Negative-Constraint Fix:** **19/30 Correct (63.33%, `49.66 ms`)**, 11 Partly Correct, and **0 Wrong** (missing tenure accurately preserved as `null`).
-- **`v1.2` Modular Pipeline:** **30/30 Correct (100.0%, `71.24 ms`)**, 0 Partly Correct, 0 Wrong (`APP_018` absent tenure cleanly scored `null` and labeled `UNVERIFIABLE_MISSING_DATA`).
+### 5. Validation Audit (30 Cases via Fallback), Unit Tests & Three Verification Channels
+Using `src/evaluate_benchmark.py` (**`deterministic_python_fallback` channel — NOT a live LLM**) and `unittest` (`tests/` — **22/22 tests passing**), we audited `APP_001`–`APP_030` against `data/ground_truth_manifest.json` (`outputs/scored_30_cases.csv`) while strictly separating all three verification channels:
+- **`v1.0` Baseline (`deterministic_python_fallback`):** **18/30 Correct (60.0%, `55.49 ms`)**, 11 Partly Correct, and **1 Wrong** (`APP_018` coerced missing tenure to `0`, inventing a false discrepancy).
+- **`v1.1` Negative-Constraint Fix (`deterministic_python_fallback`):** **19/30 Correct (63.33%, `53.55 ms`)**, 11 Partly Correct, and **0 Wrong** (missing tenure accurately preserved as `null`).
+- **`v1.2` Modular Pipeline (`deterministic_python_fallback`, NOT Live LLM):** **30/30 Correct (100.0%, `80.45 ms`)**, 0 Partly Correct, 0 Wrong (`APP_018` absent tenure cleanly scored `null` and labeled `UNVERIFIABLE_MISSING_DATA`).
 
-**Separated Repeatability vs. LLM API Verification (`APP_001` Case #01):** (1) **Deterministic Python Repeatability:** `10/10` consecutive fallback runs averaged `0.984 ms` with 1 unique SHA-256 (`64d4d2b1...58cbe`). (2) **Python Live LLM API Reliability & API Comparison:** `NOT_EXECUTED_API_UNAVAILABLE` (`outputs/reliability_10_runs.csv` & `outputs/model_comparison.csv` wait cleanly on `.env` keys rather than fabricating API output). (3) **Historical Browser Confirmations:** ChatGPT (`5.74 s`) and DeepSeek-R1 (`4.25 s`) both returned `5/5 MATCH`, 0 hallucinations, and `PENDING_OFFICER_SIGN_OFF`.
+**Three Strictly Separated Verification Channels:**
+1. **10-Run Deterministic Python Repeatability (`APP_001`):** `10/10` consecutive fallback runs averaged `1.071 ms` with 1 unique SHA-256 (`91925483...8cd8`).
+2. **4 Historical Manual Browser Experiments (`evidence/live_browser_runs.json`):** ChatGPT (`13.4 s` batch / `5.74 s` `APP_001`) and DeepSeek-R1 (`25.39 s` batch / `4.25 s` `APP_001`) confirmed schema compliance & HITL lock across Runs 1–4.
+3. **10-Run Live Python LLM API Reliability & API Comparison:** Explicitly recorded as **`NOT_EXECUTED_API_UNAVAILABLE`** (`outputs/reliability_10_runs.csv` & `outputs/model_comparison.csv`) offline without `.env` keys rather than fabricating API output.
 
 ---
 
@@ -123,9 +126,9 @@ Using `src/evaluate_benchmark.py` (`deterministic_python_fallback` channel) and 
 | :--- | :--- | :--- | :---: |
 | **`v1.0` Baseline** | Flat JSON schema, no negative constraint | Coerced absent tenure (`APP_018`) to `0`; missed bank/mandate/ID pairs | `18/30 (60.0%)` |
 | **`v1.0 -> v1.1`** | Added explicit negative constraint (emit `null` when absent) | Eliminated `0`-coercion hallucination (`Wrong` dropped from 1 to 0) | `19/30 (63.33%)` |
-| **`v1.1 -> v1.2`** | Partitioned `main_form` vs. `attachments` + added 5 variance checks | Detected all turnover, loan, tenure, GSTIN & Udyam ID mismatches | `30/30 (100%)` |
+| **`v1.1 -> v1.2`** | Split `main_form` vs. `attachments` + 26-field provenance + 5 checks | Detected all turnover, loan, tenure, GSTIN & ID mismatches (fallback) | `30/30 (100% fallback)` |
 
-- **Productivity & Quality Gain (500 Packets/Month):** Manual packet reading takes an estimated **~12–15 min/packet** (~100–125 officer hours/month, baseline rubric quality **2.5 / 5**). With our `v1.2` assistant automating extraction, discrepancy math, and officer note drafting (`71.24 ms` measured across 50 packets in Python fallback; `4.25–13.4 s` historical browser LLM), officer review drops to an estimated **~3 min/packet** (~25 officer hours/month, post-iteration rubric **4.8 / 5**).
+- **Productivity & Quality Gain (500 Packets/Month):** Manual packet reading takes an estimated **~12–15 min/packet** (~100–125 officer hours/month, baseline rubric quality **2.5 / 5**). With our `v1.2` assistant automating extraction, discrepancy math, and officer note drafting (`80.45 ms` measured across 50 packets in Python fallback; `4.25–13.4 s` historical manual browser sessions), officer review drops to an estimated **~3 min/packet** (~25 officer hours/month, post-iteration rubric **4.8 / 5**).
 - **Known Technical Limitations:**
   1. *OCR Is NOT Implemented:* Ingestion supports digital `.txt`/`.json` packets only; scanned PDFs and image attachments are unsupported without adding a Stage 0 OCR layout parser.
   2. *Regex vs. NER PII & Offline APIs:* `src/pii_scrubber.py` relies on structured pattern matching (requiring statistical NER for free-text names in production), and automated cloud LLM benchmarks report `NOT_EXECUTED_API_UNAVAILABLE` until `.env` keys are added.
@@ -137,4 +140,4 @@ Using `src/evaluate_benchmark.py` (`deterministic_python_fallback` channel) and 
 - **Privacy & Bias Protection:** All 50 datasets contain strictly synthetic `faker` entities (`@example.invalid`, `+91-90000-*`, `29SYNTH*`) with zero real PII, PAN, Aadhaar, or committed secrets. Stage 1 strips applicant identifiers prior to cloud inference, and objective arithmetic checks (demonstrated live with interactive tolerance switching in `src/viva_demo.py`) prevent locality or demographic bias across Bengaluru hubs.
 - **Human-in-the-Loop (HITL) Governance:** Under RBI Digital Lending accountability, AI is strictly prohibited from auto-approving or auto-rejecting credit. Stage 4 locks every case at `approval_status: "PENDING_OFFICER_SIGN_OFF"` so clerical mismatches (such as `APP_004`'s transposed registration digits) receive human merchant verification rather than automated rejection.
 - **Deployment Verdict:** **CONDITIONAL GO** for **Pilot Shadow Mode** (requiring Zero-Data-Retention API or self-hosted VPC inference, Stage 0 OCR, and mandatory human officer sign-off); **NO-GO** for autonomous AI credit decisioning.
-- **Mandatory AI-Use Disclosure:** This study utilized **ChatGPT (OpenAI Free Tier `Auto`)** for Live Browser Benchmark Runs 1 & 3 and **DeepSeek-R1 (`DeepThink`)** for Live Browser Benchmark Runs 2 & 4. All Python pipeline code, synthetic `faker` data generation, 50-case bulk evaluations, 30-case ground-truth scoring, and statistical aggregations were computed deterministically in Python, with full-resolution screenshots archived in `evidence/screenshots/`.
+- **Mandatory AI-Use Disclosure:** This study utilized **ChatGPT (OpenAI Free Tier `Auto`)** for Historical Manual Browser Runs 1 & 3 and **DeepSeek-R1 (`DeepThink`)** for Historical Manual Browser Runs 2 & 4. All Python pipeline code, modular validation & provenance gates, synthetic `faker` data generation, `22` unit tests, `50`-case bulk evaluations, `30`-case fallback scoring (`deterministic_python_fallback`), and statistical aggregations ran locally in Python, with full-resolution browser screenshots archived in `evidence/screenshots/`.

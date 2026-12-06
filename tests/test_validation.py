@@ -34,6 +34,23 @@ class TestValidationGates(unittest.TestCase):
         with self.assertRaises(ValidationGateError):
             validate_stage_2(s2)
 
+    def test_validate_stage_2_rejects_missing_provenance_keys_or_empty_list(self) -> None:
+        s2 = self._load_stage2("APP_001")
+        bad_empty = copy.deepcopy(s2)
+        bad_empty["extracted_fields"] = []
+        with self.assertRaises(ValidationGateError):
+            validate_stage_2(bad_empty)
+
+        bad_key = copy.deepcopy(s2)
+        del bad_key["extracted_fields"][0]["confidence"]
+        with self.assertRaises(ValidationGateError):
+            validate_stage_2(bad_key)
+
+        bad_incomplete_att = copy.deepcopy(s2)
+        del bad_incomplete_att["attachments"]["nach_mandate"]
+        with self.assertRaises(ValidationGateError):
+            validate_stage_2(bad_incomplete_att)
+
     def test_cross_document_checks_detect_transposition_and_variance(self) -> None:
         s2 = self._load_stage2("APP_004")
         s3 = run_completeness_and_consistency(s2, prompt_version="v1.2")

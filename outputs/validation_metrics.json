@@ -59,7 +59,8 @@
   "version_comparison_30_cases": {
     "v1.0": {
       "evaluation_channel": "deterministic_python_fallback",
-      "total_50_runtime_ms": 53.75,
+      "note": "Evaluated via deterministic_python_fallback, NOT a live LLM.",
+      "total_50_runtime_ms": 55.49,
       "scored_30_counts": {
         "Correct": 18,
         "Partly Correct": 11,
@@ -70,7 +71,8 @@
     },
     "v1.1": {
       "evaluation_channel": "deterministic_python_fallback",
-      "total_50_runtime_ms": 50.25,
+      "note": "Evaluated via deterministic_python_fallback, NOT a live LLM.",
+      "total_50_runtime_ms": 53.55,
       "scored_30_counts": {
         "Correct": 19,
         "Partly Correct": 11,
@@ -81,7 +83,8 @@
     },
     "v1.2": {
       "evaluation_channel": "deterministic_python_fallback",
-      "total_50_runtime_ms": 72.87,
+      "note": "Evaluated via deterministic_python_fallback, NOT a live LLM.",
+      "total_50_runtime_ms": 80.45,
       "scored_30_counts": {
         "Correct": 30,
         "Partly Correct": 0,
@@ -94,11 +97,11 @@
   "deterministic_python_repeatability_app_001": {
     "runs": 10,
     "unique_sha256_hashes": 1,
-    "sha256_hash": "64d4d2b120373c1236f6438fef99888355b8f86339116be64593db169af58cbe",
+    "sha256_hash": "91925483212602450f742a2d25b8384a65a06688feee7c2cf6212edd60518cd8",
     "schema_valid_runs": 10,
-    "avg_runtime_ms": 0.983,
-    "min_runtime_ms": 0.951,
-    "max_runtime_ms": 1.066,
+    "avg_runtime_ms": 1.071,
+    "min_runtime_ms": 1.056,
+    "max_runtime_ms": 1.096,
     "note": "Deterministic Python code repeatability only; separate from LLM reliability."
   },
   "llm_10_run_reliability": {

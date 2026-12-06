@@ -19,8 +19,8 @@ Large Language Models (LLMs) are probabilistic next-token predictors. Without st
 | Concept | Definition | PaySphere Case Study Example |
 | :--- | :--- | :--- |
 | **Context Window** | Maximum tokens (prompt + history + output) a model can attend to in one pass. | Batching 3 multi-section packets (`~9.3 KB` text in Run 1 & Run 2) fits cleanly within ChatGPT (`~32K–128K`) and DeepSeek-R1 (`~64K–128K`). |
-| **Determinism & Variance** | Reproducibility of JSON structure, types, and conclusions across repeated runs. | Verified via 10 runs on `APP_001` (8 local `v1.2` runs `SHA-256 b3dbb0...8a97` + ChatGPT Run 3 + DeepSeek-R1 Run 4 = `10/10` valid). |
-| **PII Boundary** | Pre-inference redaction preventing sensitive personal records from reaching cloud LLMs. | Stage 1 (`run_stage_1`) replaces applicant names, emails, phones, and tax refs with `[REDACTED_*]` before Stage 2. |
+| **Determinism & Repeatability** | Separating deterministic code repeatability from live LLM reliability & browser sessions. | (1) **10-run deterministic Python repeatability (`APP_001`):** `10/10` valid (`SHA-256 91925483...8cd8`, `1.071 ms` avg); (2) **4 historical manual browser experiments:** ChatGPT + DeepSeek-R1 (`Runs 1–4`); (3) **10-run live Python LLM API reliability:** `NOT_EXECUTED_API_UNAVAILABLE` without `.env` keys. |
+| **PII Boundary** | Pre-inference redaction preventing sensitive personal records from reaching cloud LLMs. | Stage 1 ([`src/pii_scrubber.py`](../src/pii_scrubber.py): `scrub_pii` / `verify_pii_gate`) replaces names, emails, phones, PAN/Aadhaar, UPI, bank acct & IFSC with `[REDACTED_*]` before Stage 2. |
 
 ---
 
@@ -75,7 +75,7 @@ Changing **one variable per prompt iteration** isolates cause and effect:
 
 - **`v1.0` (Baseline):** Flat schema, no negative constraints -> Coerced `[NOT PROVIDED]` tenure on `APP_018` (`Crescent Distributors`) to `0`, fabricating a false `+18 month` discrepancy (`18/30 = 60.0%`, `1 Wrong`).
 - **`v1.1` (Single-Variable Change #1 — Added Negative Constraint):** Added *"Do not infer, estimate, or default missing figures to `0`; output `null`."* -> Eliminated the `Wrong` score (`19/30 = 63.33%`, `0 Wrong`), accurately preserving `APP_018` tenure as `null` (`UNVERIFIABLE_MISSING_DATA`).
-- **`v1.2` (Single-Variable Change #2 — Namespace Split + 5 Cross-Checks):** Added separated `main_form` vs `attachments` schema + explicit variance checks -> Closed all 11 missed attachment mismatches across turnover, loan amount, tenure, GSTIN, and Reg ID (`30/30 = 100.0%`).
+- **`v1.2` (Single-Variable Change #2 — Namespace Split + 5 Cross-Checks + 26-Field Provenance):** Added separated `main_form` vs `attachments` schema, strict provenance grounding (`source_document`, `source_evidence`, `extraction_status`, `confidence`), and variance checks -> Closed all 11 missed attachment mismatches in offline `deterministic_python_fallback` evaluation (**`30/30 = 100.0%` via `deterministic_python_fallback`, NOT a live LLM**).
 
 ---
 
@@ -83,8 +83,8 @@ Changing **one variable per prompt iteration** isolates cause and effect:
 
 Prompt engineering alone is **probabilistic**; production fintech systems pair LLM prompts with **deterministic code gates**:
 
-1. **Gate 1 (`validate_stage_1`):** Fails fast with `ValidationGateError` if any email, phone, or Aadhaar regex matches remain in sanitized text.
-2. **Gate 2 (`validate_stage_2`):** Verifies numeric fields are `int | float | null` (never `"N/A"` strings).
+1. **Gate 1 (`verify_pii_gate` in `src/pii_scrubber.py`):** Fails fast with `PIIGateError` if any email, phone, PAN, Aadhaar, or UPI regex matches or missing document sections appear in sanitized text.
+2. **Gate 2 (`validate_stage_2` + `_validate_and_ground_llm_evidence`):** Rejects incomplete schemas or missing provenance keys (`ValidationGateError`), verifies `source_evidence` against `sanitized_document_text` (downgrading unsupported values to `UNVERIFIABLE` / `null`), and enforces numeric/boolean/null typing before Stage 3.
 3. **Gate 3 (`validate_stage_3`):** Ensures all 5 cross-document checks (`annual_turnover`, `loan_amount`, `loan_tenure`, `gstin_id`, `registration_id`) were explicitly evaluated.
 4. **Gate 4 (`validate_stage_4`):** Hard guardrail requiring `approval_status == "PENDING_OFFICER_SIGN_OFF"`, `ai_decision_prohibited == True`, and zero forbidden tokens (`AUTO_APPROVED`, `AUTO_REJECTED`, `LOAN_APPROVED`).
 
@@ -132,4 +132,4 @@ Both JSONs were structurally valid and caught the exact `-300,000 INR (-17.65%)`
    **A:** Run `python3 src/viva_demo.py --app APP_002 --tolerance 5` live: numeric INR tolerance is dynamically re-evaluated, while **GSTIN, Registration ID, and Loan Tenure remain strict `0`-tolerance** and `approval_status` stays locked at `PENDING_OFFICER_SIGN_OFF`.
 
 5. **Q: Why choose a Fast + Python Hybrid over pure DeepSeek-R1 for 500 packets/month?**  
-   **A:** Both achieved `100%` check accuracy on `v1.2`, but ChatGPT Fast was **1.9x faster** (`13.4 s` vs `25.39 s`) on the 3-packet batch. Deterministic Python (`21.95 ms` for all 50 packets) handles variance math and HITL guardrails with zero hallucination risk, reserving Reasoning R1 for complex escalations.
+   **A:** In the 4 historical manual browser runs, both achieved `100%` check accuracy on `v1.2`, with ChatGPT Fast **1.9x faster** (`13.4 s` vs `25.39 s`) on the 3-packet batch. Deterministic Python (`80.45 ms` across all 50 packets in `deterministic_python_fallback`) handles variance math and HITL guardrails with zero hallucination risk, reserving Reasoning R1 for complex escalations. (Live Python API comparison stays `NOT_EXECUTED_API_UNAVAILABLE` offline without `.env` keys.)

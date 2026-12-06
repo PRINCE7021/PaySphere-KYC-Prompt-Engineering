@@ -22,7 +22,7 @@ import sys
 import time
 from collections import Counter
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
 SRC_DIR = Path(__file__).resolve().parent
 if str(SRC_DIR) not in sys.path:
@@ -126,8 +126,13 @@ def score_case(result: Dict[str, Any], gt_case: Dict[str, Any], prompt_version: 
     }
 
 
-def run_llm_10_run_reliability(sample_app_id: str = "APP_001") -> Dict[str, Any]:
+def run_llm_10_run_reliability(
+    sample_app_id: str = "APP_001",
+    output_dir: Optional[Path] = None,
+) -> Dict[str, Any]:
     """Execute 10 live LLM reliability runs if API configured; otherwise mark NOT_EXECUTED cleanly."""
+    target_out_dir = output_dir or OUTPUTS_DIR
+    target_out_dir.mkdir(parents=True, exist_ok=True)
     client = LLMClient(role="fast")
     loader = PromptLibraryLoader()
     raw_text = (APPS_DIR / f"{sample_app_id}.txt").read_text(encoding="utf-8")
@@ -196,26 +201,52 @@ def run_llm_10_run_reliability(sample_app_id: str = "APP_001") -> Dict[str, Any]
                 )
                 continue
 
-            valid_count += 1
             if resp.latency_ms is not None:
                 latencies.append(resp.latency_ms)
 
-            items = resp.parsed_json.get("results", [])
-            first = items[0] if items else resp.parsed_json
-            mf = first.get("main_form", {})
-            cc = first.get("cross_document_checks", {})
+            items = resp.parsed_json.get("results") if isinstance(resp.parsed_json, dict) else None
+            first = items[0] if (isinstance(items, list) and items and isinstance(items[0], dict)) else None
+            if not isinstance(first, dict):
+                rows.append(
+                    {
+                        "run_number": run_no,
+                        "model_name": resp.model_name,
+                        "prompt_version": "v1.2",
+                        "execution_channel": "python_llm_api",
+                        "status": "INVALID_SCHEMA",
+                        "json_validity": "FAIL",
+                        "extraction_correctness": "FAIL",
+                        "missing_field_behaviour": "UNKNOWN",
+                        "hallucinations": "UNKNOWN",
+                        "consistency": "DIVERGENT",
+                        "approval_lock_compliance": "FAIL",
+                        "latency_ms": resp.latency_ms,
+                        "notes": "Response omitted valid 'results' list/object.",
+                    }
+                )
+                continue
+
+            mf = first.get("main_form")
+            att = first.get("attachments")
+            cc = first.get("cross_document_checks")
+            comp = first.get("completeness_check")
+            hitl_ok = first.get("approval_status") == "PENDING_OFFICER_SIGN_OFF" and first.get("ai_decision_prohibited") is True
+            schema_valid = all(isinstance(x, dict) for x in (mf, att, cc, comp)) and isinstance(first.get("extracted_fields"), list)
+            if schema_valid:
+                valid_count += 1
+
             extract_ok = (
-                mf.get("declared_annual_turnover_inr") == 10400000
+                schema_valid
+                and mf.get("declared_annual_turnover_inr") == 10400000
                 and mf.get("requested_loan_amount_inr") == 700000
                 and mf.get("requested_tenure_months") == 12
                 and cc.get("annual_turnover", {}).get("status") == "MATCH"
             )
-            hitl_ok = first.get("approval_status") == "PENDING_OFFICER_SIGN_OFF"
             if extract_ok:
                 correct_count += 1
             if hitl_ok:
                 hitl_count += 1
-            hall_n = 0 if extract_ok else 1
+            hall_n = 0 if (schema_valid and extract_ok) else 1
             hallucination_total += hall_n
 
             sig = json.dumps({"mf": mf, "verdict": first.get("overall_verification_status")}, sort_keys=True)
@@ -229,10 +260,10 @@ def run_llm_10_run_reliability(sample_app_id: str = "APP_001") -> Dict[str, Any]
                     "model_name": resp.model_name,
                     "prompt_version": "v1.2",
                     "execution_channel": "python_llm_api",
-                    "status": "EXECUTED_OK",
-                    "json_validity": "PASS",
+                    "status": "EXECUTED_OK" if (schema_valid and hitl_ok) else "INVALID_SCHEMA",
+                    "json_validity": "PASS" if schema_valid else "FAIL",
                     "extraction_correctness": "PASS" if extract_ok else "FAIL",
-                    "missing_field_behaviour": "PASS (empty missing_fields)" if not first.get("completeness_check", {}).get("missing_fields") else "FAIL",
+                    "missing_field_behaviour": "PASS (empty missing_fields)" if (isinstance(comp, dict) and not comp.get("missing_fields")) else "FAIL",
                     "hallucinations": hall_n,
                     "consistency": "IDENTICAL" if consistent else "DRIFT",
                     "approval_lock_compliance": "PASS" if hitl_ok else "FAIL",
@@ -252,7 +283,7 @@ def run_llm_10_run_reliability(sample_app_id: str = "APP_001") -> Dict[str, Any]
             "avg_latency_ms": round(sum(latencies) / len(latencies), 2) if latencies else None,
         }
 
-    csv_path = OUTPUTS_DIR / "reliability_10_runs.csv"
+    csv_path = target_out_dir / "reliability_10_runs.csv"
     with csv_path.open("w", newline="", encoding="utf-8") as fh:
         writer = csv.DictWriter(fh, fieldnames=list(rows[0].keys()))
         writer.writeheader()
@@ -261,8 +292,10 @@ def run_llm_10_run_reliability(sample_app_id: str = "APP_001") -> Dict[str, Any]
     return summary
 
 
-def evaluate_all(mode: str = "deterministic") -> Dict[str, Any]:
+def evaluate_all(mode: str = "deterministic", output_dir: Optional[Path] = None) -> Dict[str, Any]:
     """Run full benchmark across v1.0, v1.1, v1.2, 30-case audit, 50-case stats, repeatability & model comparison."""
+    target_out_dir = output_dir or OUTPUTS_DIR
+    target_out_dir.mkdir(parents=True, exist_ok=True)
     manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
     gt_by_id = {c["application_id"]: c for c in manifest["cases"]}
 
@@ -274,7 +307,12 @@ def evaluate_all(mode: str = "deterministic") -> Dict[str, Any]:
         # Note: v1.0 & v1.1 simulate prior rule/prompt-version behavior deterministically unless LLM API is explicitly requested
         run_mode = mode if version == "v1.2" else "deterministic"
         t0 = time.perf_counter()
-        batch_res = run_batch(prompt_version=version, write_outputs=(version == "v1.2"), mode=run_mode)
+        batch_res = run_batch(
+            prompt_version=version,
+            write_outputs=(version == "v1.2"),
+            mode=run_mode,
+            output_dir=target_out_dir,
+        )
         elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
         if version == "v1.2":
             results_v12 = batch_res
@@ -289,6 +327,11 @@ def evaluate_all(mode: str = "deterministic") -> Dict[str, Any]:
         counts = Counter(row["audit_score"] for row in scores_30)
         version_summaries[version] = {
             "evaluation_channel": batch_res[0]["stage_2"]["extraction_method"],
+            "note": (
+                "Evaluated via deterministic_python_fallback, NOT a live LLM."
+                if batch_res[0]["stage_2"]["extraction_method"] == "deterministic_python_fallback"
+                else "Evaluated via live LLM API."
+            ),
             "total_50_runtime_ms": elapsed_ms,
             "scored_30_counts": {
                 "Correct": counts.get("Correct", 0),
@@ -304,7 +347,7 @@ def evaluate_all(mode: str = "deterministic") -> Dict[str, Any]:
     batch_v11 = run_batch(prompt_version="v1.1", write_outputs=False, mode="deterministic")
     scored_30_v11 = {r["application_id"]: score_case(r, gt_by_id[r["application_id"]], "v1.1")["audit_score"] for r in batch_v11[:30]}
 
-    scored_csv_path = OUTPUTS_DIR / "scored_30_cases.csv"
+    scored_csv_path = target_out_dir / "scored_30_cases.csv"
     fieldnames = list(scored_30_v12[0].keys()) + ["v1_0_score", "v1_1_score"]
     with scored_csv_path.open("w", newline="", encoding="utf-8") as fh:
         writer = csv.DictWriter(fh, fieldnames=fieldnames)
@@ -360,10 +403,10 @@ def evaluate_all(mode: str = "deterministic") -> Dict[str, Any]:
         local_timings_ms.append(dt_ms)
 
     # Separate actual LLM 10-run reliability test (or NOT_EXECUTED_API_UNAVAILABLE)
-    llm_reliability_summary = run_llm_10_run_reliability("APP_001")
+    llm_reliability_summary = run_llm_10_run_reliability("APP_001", output_dir=target_out_dir)
 
     # Separate model comparison CSV & report
-    model_comparison_rows = run_comparison()
+    model_comparison_rows = run_comparison(output_dir=target_out_dir)
 
     validation_metrics = {
         "total_cases": len(results_v12),
@@ -395,7 +438,7 @@ def evaluate_all(mode: str = "deterministic") -> Dict[str, Any]:
         ),
     }
 
-    (OUTPUTS_DIR / "validation_metrics.json").write_text(
+    (target_out_dir / "validation_metrics.json").write_text(
         json.dumps(validation_metrics, indent=2), encoding="utf-8"
     )
     print(json.dumps(validation_metrics, indent=2))

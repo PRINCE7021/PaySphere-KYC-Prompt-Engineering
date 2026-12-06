@@ -35,27 +35,188 @@ ALLOWED_CROSS_CHECK_STATUSES = {
     "MISSING_MANDATORY_FIELD",
 }
 
+ALLOWED_SOURCE_DOCUMENTS = {
+    "MAIN_APPLICATION_FORM",
+    "GST_CERTIFICATE",
+    "BANK_STATEMENT_SUMMARY",
+    "NACH_MANDATE",
+    "BUSINESS_REGISTRATION_DOCUMENT",
+}
+
+ALLOWED_EXTRACTION_STATUSES = {"EXTRACTED", "MISSING", "UNVERIFIABLE"}
+
+CANONICAL_STAGE2_FIELDS = (
+    "main_form.merchant_trade_name",
+    "main_form.city",
+    "main_form.locality",
+    "main_form.business_category",
+    "main_form.declared_annual_turnover_inr",
+    "main_form.requested_loan_amount_inr",
+    "main_form.requested_tenure_months",
+    "main_form.declared_gstin",
+    "main_form.declared_registration_id",
+    "main_form.kyc_fields.beneficial_owner_declared",
+    "main_form.kyc_fields.cancelled_cheque_attached",
+    "main_form.kyc_fields.address_proof_attached",
+    "main_form.kyc_fields.kyc_declaration_signed",
+    "gst_certificate.gstin",
+    "gst_certificate.gst_reported_turnover_inr",
+    "gst_certificate.gst_status",
+    "bank_statement_summary.bank_reference",
+    "bank_statement_summary.verified_annual_credit_inr",
+    "bank_statement_summary.cancelled_cheque_verified",
+    "nach_mandate.mandate_loan_amount_inr",
+    "nach_mandate.mandate_tenure_months",
+    "business_registration.registration_id",
+    "business_registration.entity_type",
+    "business_registration.registered_city",
+    "business_registration.address_proof_verified",
+    "business_registration.beneficial_owner_verified",
+)
+
 
 class ValidationGateError(ValueError):
     """Raised when any pipeline stage fails its post-stage JSON/guardrail contract."""
 
 
+def _is_num_or_none(val: Any) -> bool:
+    return val is None or (not isinstance(val, bool) and isinstance(val, (int, float)))
+
+
+def _is_nonempty_str_or_none(val: Any) -> bool:
+    return val is None or (isinstance(val, str) and bool(val.strip()))
+
+
+def _is_bool_or_none(val: Any) -> bool:
+    return val is None or isinstance(val, bool)
+
+
 def validate_stage_2(stage2_out: Dict[str, Any]) -> None:
-    """Validation Gate 2: verify JSON schema keys, types, and Form vs. Attachment separation."""
-    for top_key in ("application_id", "main_form", "attachments"):
+    """Validation Gate 2: enforce strict JSON schema, types, Form/Attachment split & provenance."""
+    if not isinstance(stage2_out, dict):
+        raise ValidationGateError("Gate 2 failed: Stage 2 output must be a JSON object.")
+
+    for top_key in ("application_id", "main_form", "attachments", "extracted_fields"):
         if top_key not in stage2_out:
             raise ValidationGateError(f"Gate 2 failed: missing top-level key '{top_key}'.")
 
+    app_id = stage2_out.get("application_id")
+    if not isinstance(app_id, str) or not app_id.strip():
+        raise ValidationGateError("Gate 2 failed: 'application_id' must be a non-empty string.")
+
     mf = stage2_out["main_form"]
-    for num_key in ("declared_annual_turnover_inr", "requested_loan_amount_inr", "requested_tenure_months"):
-        val = mf.get(num_key)
-        if val is not None and (isinstance(val, bool) or not isinstance(val, (int, float))):
-            raise ValidationGateError(f"Gate 2 failed: '{num_key}' must be numeric or null, got {type(val).__name__}.")
+    if not isinstance(mf, dict):
+        raise ValidationGateError("Gate 2 failed: 'main_form' must be an object.")
+
+    required_mf_str = (
+        "merchant_trade_name",
+        "city",
+        "locality",
+        "business_category",
+        "declared_gstin",
+        "declared_registration_id",
+    )
+    for k in required_mf_str:
+        if k not in mf:
+            raise ValidationGateError(f"Gate 2 failed: missing main_form.{k}.")
+        if not _is_nonempty_str_or_none(mf[k]):
+            raise ValidationGateError(f"Gate 2 failed: main_form.{k} must be non-empty string or null.")
+
+    required_mf_num = ("declared_annual_turnover_inr", "requested_loan_amount_inr", "requested_tenure_months")
+    for k in required_mf_num:
+        if k not in mf:
+            raise ValidationGateError(f"Gate 2 failed: missing main_form.{k}.")
+        if not _is_num_or_none(mf[k]):
+            raise ValidationGateError(
+                f"Gate 2 failed: main_form.{k} must be numeric or null, got {type(mf[k]).__name__}."
+            )
+
+    kyc = mf.get("kyc_fields")
+    if not isinstance(kyc, dict):
+        raise ValidationGateError("Gate 2 failed: main_form.kyc_fields must be an object.")
+    for k in (
+        "beneficial_owner_declared",
+        "cancelled_cheque_attached",
+        "address_proof_attached",
+        "kyc_declaration_signed",
+    ):
+        if k not in kyc:
+            raise ValidationGateError(f"Gate 2 failed: missing main_form.kyc_fields.{k}.")
+        if not _is_bool_or_none(kyc[k]):
+            raise ValidationGateError(f"Gate 2 failed: main_form.kyc_fields.{k} must be bool or null.")
 
     att = stage2_out["attachments"]
-    for att_key in ("gst_certificate", "bank_statement_summary", "business_registration"):
-        if att_key not in att:
-            raise ValidationGateError(f"Gate 2 failed: missing attachment block '{att_key}'.")
+    if not isinstance(att, dict):
+        raise ValidationGateError("Gate 2 failed: 'attachments' must be an object.")
+    for att_key in ("gst_certificate", "bank_statement_summary", "nach_mandate", "business_registration"):
+        if not isinstance(att.get(att_key), dict):
+            raise ValidationGateError(f"Gate 2 failed: missing or invalid attachment block '{att_key}'.")
+
+    gst = att["gst_certificate"]
+    for k in ("gstin", "gst_status"):
+        if k not in gst or not _is_nonempty_str_or_none(gst[k]):
+            raise ValidationGateError(f"Gate 2 failed: gst_certificate.{k} missing or invalid.")
+    if "gst_reported_turnover_inr" not in gst or not _is_num_or_none(gst["gst_reported_turnover_inr"]):
+        raise ValidationGateError("Gate 2 failed: gst_certificate.gst_reported_turnover_inr must be numeric or null.")
+
+    bank = att["bank_statement_summary"]
+    if "bank_reference" not in bank or not _is_nonempty_str_or_none(bank["bank_reference"]):
+        raise ValidationGateError("Gate 2 failed: bank_statement_summary.bank_reference missing or invalid.")
+    if "verified_annual_credit_inr" not in bank or not _is_num_or_none(bank["verified_annual_credit_inr"]):
+        raise ValidationGateError("Gate 2 failed: bank_statement_summary.verified_annual_credit_inr must be numeric or null.")
+    if "cancelled_cheque_verified" not in bank or not _is_bool_or_none(bank["cancelled_cheque_verified"]):
+        raise ValidationGateError("Gate 2 failed: bank_statement_summary.cancelled_cheque_verified must be bool or null.")
+
+    nach = att["nach_mandate"]
+    for k in ("mandate_loan_amount_inr", "mandate_tenure_months"):
+        if k not in nach or not _is_num_or_none(nach[k]):
+            raise ValidationGateError(f"Gate 2 failed: nach_mandate.{k} must be numeric or null.")
+
+    reg = att["business_registration"]
+    for k in ("registration_id", "entity_type", "registered_city"):
+        if k not in reg or not _is_nonempty_str_or_none(reg[k]):
+            raise ValidationGateError(f"Gate 2 failed: business_registration.{k} missing or invalid.")
+    for k in ("address_proof_verified", "beneficial_owner_verified"):
+        if k not in reg or not _is_bool_or_none(reg[k]):
+            raise ValidationGateError(f"Gate 2 failed: business_registration.{k} must be bool or null.")
+
+    provenance = stage2_out.get("extracted_fields")
+    if not isinstance(provenance, list) or not provenance:
+        raise ValidationGateError("Gate 2 failed: 'extracted_fields' must be a non-empty provenance list.")
+
+    seen_fields: set[str] = set()
+    for idx, entry in enumerate(provenance):
+        if not isinstance(entry, dict):
+            raise ValidationGateError(f"Gate 2 failed: extracted_fields[{idx}] must be an object.")
+        for req_k in ("field_name", "value", "source_document", "source_evidence", "extraction_status", "confidence"):
+            if req_k not in entry:
+                raise ValidationGateError(
+                    f"Gate 2 failed: extracted_fields[{idx}] missing provenance key '{req_k}'."
+                )
+        fname = entry["field_name"]
+        if not isinstance(fname, str) or not fname.strip():
+            raise ValidationGateError(f"Gate 2 failed: extracted_fields[{idx}].field_name must be non-empty string.")
+        sdoc = entry["source_document"]
+        if sdoc not in ALLOWED_SOURCE_DOCUMENTS:
+            raise ValidationGateError(f"Gate 2 failed: invalid source_document '{sdoc}' for '{fname}'.")
+        sevid = entry["source_evidence"]
+        if not isinstance(sevid, str) or not sevid.strip():
+            raise ValidationGateError(f"Gate 2 failed: missing/empty source_evidence for '{fname}'.")
+        estatus = entry["extraction_status"]
+        if estatus not in ALLOWED_EXTRACTION_STATUSES:
+            raise ValidationGateError(f"Gate 2 failed: invalid extraction_status '{estatus}' for '{fname}'.")
+        conf = entry["confidence"]
+        if isinstance(conf, bool) or not isinstance(conf, (int, float)) or not (0.0 <= float(conf) <= 1.0):
+            raise ValidationGateError(
+                f"Gate 2 failed: confidence for '{fname}' must be a float in [0.0, 1.0], got {conf!r}."
+            )
+        seen_fields.add(fname)
+
+    missing_prov = [f for f in CANONICAL_STAGE2_FIELDS if f not in seen_fields]
+    if missing_prov:
+        raise ValidationGateError(
+            f"Gate 2 failed: missing provenance entries for required Stage 2 field(s): {missing_prov}"
+        )
 
 
 def _normalize_id(val: Optional[str]) -> Optional[str]:

@@ -39,7 +39,7 @@
 | :--- | :--- | :--- | :--- | :--- |
 | **`v1.0` (Initial Baseline)** | Single flat-schema extraction prompt without negative constraints or separate attachment keys. | Initial prototype to baseline extraction on 4-section packets. | Missing `[NOT PROVIDED]` numeric values were defaulted to `0` (`APP_018`), and attachment figures were conflated or ignored. | Tested on 30-case benchmark simulation (`APP_001`–`APP_030`): **18/30 Correct (60.0%)**, 11 Partly Correct, 1 Wrong. |
 | **`v1.1` (Missing-Field & Negative-Constraint Fix)** | Single-variable addition of explicit negative constraints forbidding guessing/defaulting to `0` and requiring `null` for absent values. | Eliminates missing-value hallucination and preserves audit honesty. | Fixed the `0`-coercion failure on omitted fields (`APP_018` tenure, `APP_035` turnover). | Re-evaluated on identical 30 cases: `Wrong` dropped `1 -> 0`, raising score to **19/30 Correct (63.33%)**, 11 Partly Correct. |
-| **`v1.2` (Cross-Doc & Provenance Contract)** | Split output schema into `main_form` vs. `attachments` (`gst_certificate`, `bank_statement_summary`, `nach_mandate`, `business_registration`), added per-field `source_document` / `source_evidence`, and mandated 5 cross-document checks + HITL lock. | Flat schemas cannot compare Form vs. Attachment figures or trace evidence provenance. | Closed all 11 missed attachment mismatches (bank credits, NACH mandate amount/tenure, GSTIN, Udyam ID transposition). | Tested via deterministic 30-case benchmark (**30/30 Correct = 100.0%**) and live browser runs (`ChatGPT Auto` `13.4s`, `DeepSeek-R1` `25.39s` on `APP_002`/`003`/`004` + `APP_001`: `100%` mismatch detection). |
+| **`v1.2` (Cross-Doc & Provenance Contract)** | Split output schema into `main_form` vs. `attachments` (`gst_certificate`, `bank_statement_summary`, `nach_mandate`, `business_registration`), added 26-field `source_document` / `source_evidence` / `extraction_status` / `confidence` provenance, and mandated 5 cross-document checks + HITL lock. | Flat schemas cannot compare Form vs. Attachment figures or trace evidence provenance. | Closed all 11 missed attachment mismatches (bank credits, NACH mandate amount/tenure, GSTIN, Udyam ID transposition). | Tested offline on 30-case benchmark via **`deterministic_python_fallback` (NOT a live LLM: `30/30 Correct = 100.0%`)**, plus 4 separate historical manual browser experiments (`ChatGPT Auto` `13.4s`/`5.74s`, `DeepSeek-R1` `25.39s`/`4.25s`). |
 
 ---
 
@@ -132,16 +132,16 @@ You receive a Stage 1 PII-scrubbed merchant packet ([APPLICATION_ID], alias [MER
 [SECTION 3: ATTACHMENT — BANK STATEMENT SUMMARY & NACH MANDATE], and [SECTION 4: ATTACHMENT — BUSINESS REGISTRATION DOCUMENT].
 
 TASK:
-1. Extract Main Application Form facts into `main_form`.
+1. Extract Main Application Form facts into `main_form` (including `kyc_fields`).
 2. Extract Attachment facts separately into `attachments.gst_certificate`, `attachments.bank_statement_summary`, `attachments.nach_mandate`, and `attachments.business_registration`.
-3. For every key extracted field in `extracted_fields`, record `field_name`, `value`, `source_document`, `source_evidence` (exact verbatim source line), `extraction_status` (`EXTRACTED` or `MISSING`), and `confidence` (float 0.0-1.0).
+3. Provide complete provenance in `extracted_fields` for ALL 26 canonical fields (`main_form.*`, `main_form.kyc_fields.*`, `gst_certificate.*`, `bank_statement_summary.*`, `nach_mandate.*`, `business_registration.*`), each containing `field_name`, `value`, `source_document`, verbatim `source_evidence`, `extraction_status` (`EXTRACTED` | `MISSING` | `UNVERIFIABLE`), and `confidence` (float `0.0-1.0`). Do NOT omit any provenance entry.
 
 CONSTRAINTS:
 - Never invent missing information.
 - Never assume values that are not present.
 - Never convert null into zero (0); output null verbatim when absent or marked [NOT PROVIDED].
 - Never modify original source values or copy figures across sections.
-- Never claim a field is verified without source evidence.
+- Never claim a field is verified without exact verbatim source evidence in `[SANITIZED_DOCUMENT_TEXT]`.
 - Never generate automatic loan approval or rejection.
 - Return valid JSON strictly matching FORMAT (no prose outside JSON).
 
@@ -155,8 +155,9 @@ Output snippet:
   "requested_tenure_months": null,
   "kyc_fields": {"cancelled_cheque_attached": false},
   "extracted_fields": [
-    {"field_name": "declared_annual_turnover_inr", "value": 5400000, "source_document": "MAIN_APPLICATION_FORM", "source_evidence": "Declared Annual Turnover : INR 5,400,000", "extraction_status": "EXTRACTED", "confidence": 0.99},
-    {"field_name": "requested_tenure_months", "value": null, "source_document": "MAIN_APPLICATION_FORM", "source_evidence": "Requested Loan Tenure    : [NOT PROVIDED]", "extraction_status": "MISSING", "confidence": 1.0}
+    {"field_name": "main_form.declared_annual_turnover_inr", "value": 5400000, "source_document": "MAIN_APPLICATION_FORM", "source_evidence": "Declared Annual Turnover : INR 5,400,000", "extraction_status": "EXTRACTED", "confidence": 0.99},
+    {"field_name": "main_form.requested_tenure_months", "value": null, "source_document": "MAIN_APPLICATION_FORM", "source_evidence": "Requested Loan Tenure    : [NOT PROVIDED]", "extraction_status": "MISSING", "confidence": 1.0},
+    {"field_name": "main_form.kyc_fields.cancelled_cheque_attached", "value": false, "source_document": "MAIN_APPLICATION_FORM", "source_evidence": "Cancelled Cheque Attached: NO", "extraction_status": "EXTRACTED", "confidence": 1.0}
   ]
 
 FORMAT:
@@ -166,7 +167,7 @@ FORMAT:
   "prompt_version": "v1.2",
   "main_form": {
     "merchant_trade_name": "<string|null>",
-    "city": "Bengaluru",
+    "city": "<string|null>",
     "locality": "<string|null>",
     "business_category": "<string|null>",
     "declared_annual_turnover_inr": "<int|null>",
@@ -183,12 +184,12 @@ FORMAT:
   },
   "attachments": {
     "gst_certificate": {"gstin": "<string|null>", "gst_reported_turnover_inr": "<int|null>", "gst_status": "<string|null>"},
-    "bank_statement_summary": {"verified_annual_credit_inr": "<int|null>", "mandate_loan_amount_inr": "<int|null>", "mandate_tenure_months": "<int|null>", "cancelled_cheque_verified": "<bool|null>"},
+    "bank_statement_summary": {"bank_reference": "<string|null>", "verified_annual_credit_inr": "<int|null>", "cancelled_cheque_verified": "<bool|null>"},
     "nach_mandate": {"mandate_loan_amount_inr": "<int|null>", "mandate_tenure_months": "<int|null>"},
-    "business_registration": {"registration_id": "<string|null>", "entity_type": "<string|null>", "registered_city": "Bengaluru", "address_proof_verified": "<bool|null>", "beneficial_owner_verified": "<bool|null>"}
+    "business_registration": {"registration_id": "<string|null>", "entity_type": "<string|null>", "registered_city": "<string|null>", "address_proof_verified": "<bool|null>", "beneficial_owner_verified": "<bool|null>"}
   },
   "extracted_fields": [
-    {"field_name": "<string>", "value": "<any|null>", "source_document": "<string>", "source_evidence": "<string>", "extraction_status": "EXTRACTED | MISSING", "confidence": "<float>"}
+    {"field_name": "<canonical dotted field name>", "value": "<any|null>", "source_document": "<MAIN_APPLICATION_FORM|GST_CERTIFICATE|BANK_STATEMENT_SUMMARY|NACH_MANDATE|BUSINESS_REGISTRATION_DOCUMENT>", "source_evidence": "<verbatim line from sanitized input>", "extraction_status": "EXTRACTED | MISSING | UNVERIFIABLE", "confidence": "<float 0.0-1.0>"}
   ]
 }
 

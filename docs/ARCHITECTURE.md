@@ -78,8 +78,10 @@ flowchart TD
    - Prompt versions behave strictly as designed:
      - `v1.0`: Coerces absent numeric fields (`[NOT PROVIDED]`) to `0`, intentionally modeling the baseline flaw caught in Case Study evaluations.
      - `v1.1`: Adds negative constraints preserving absent fields as `null`, preventing `0`-coercion errors.
-     - `v1.2`: Partitions extracted entities explicitly into `main_form` and `attachments` (`gst_certificate`, `bank_statement_summary`, `nach_mandate`, `business_registration`) and attaches per-field provenance (`extracted_fields` with `field_name`, `value`, `source_document`, `source_evidence`, `extraction_status`, `confidence`).
-   - `validate_stage_2()` guarantees valid types (rejects string placeholders inside numeric INR/month fields) and verifies both top-level namespaces exist.
+     - `v1.2`: Partitions extracted entities explicitly into `main_form` and `attachments` (`gst_certificate`, `bank_statement_summary`, `nach_mandate`, `business_registration`) and requires full 26-field provenance (`field_name`, `value`, `source_document`, `source_evidence`, `extraction_status`, `confidence`).
+   - **Strict Live LLM Grounding & Gate 2 Validation (`_validate_and_ground_llm_evidence` + `validate_stage_2`):**
+     - LLM responses missing `extracted_fields`, omitting provenance keys, violating `CANONICAL_STAGE2_FIELDS` coverage, or failing `nach_mandate`/type checks raise `ValidationGateError` under `mode="llm"` (or fall back with `INVALID_LLM_STAGE2_FALLBACK_USED` under `mode="auto"`), never marked successful (`"OK"`).
+     - Each extracted field's `source_evidence` is verified against its corresponding section in `sanitized_document_text`. Any unsupported or ungrounded non-null claim is automatically downgraded to `extraction_status = "UNVERIFIABLE"`, `confidence = 0.0`, `evidence_verified = False`, and its field value is set to `None` before Stage 3 so downstream checks classify it as `UNVERIFIABLE_MISSING_DATA` / `MISSING_MANDATORY_FIELD`.
 3. **Stage 3 (`src/validation.py` -> Gate 3):**
    - Evaluates 5 cross-document pairs (`annual_turnover`, `loan_amount`, `loan_tenure`, `gstin_id`, `registration_id`) and mandatory KYC presence.
    - Missing numeric inputs trigger `UNVERIFIABLE_MISSING_DATA` instead of false discrepancies.

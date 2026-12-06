@@ -43,25 +43,24 @@ Every extracted figure (annual turnover, requested loan amount, loan tenure, and
 | `APP_029` | GardenCity Foods | 5.60M / 5.60M | 2.70M / 2.70M | 48 / 48 | MATCH | `ALL_CHECKS_PASSED` | Correct | Correct | **Correct** |
 | `APP_030` | Silicon Distributors | 13.80M / 13.80M | 2.20M / 2.20M | 36 / 36 | MATCH | `ALL_CHECKS_PASSED` | Correct | Correct | **Correct** |
 
-**30-Case Score Summary:**
-- **`v1.0` Baseline:** `18 Correct (60.0%)`, `11 Partly Correct`, `1 Wrong`, `0 Unverifiable`
-- **`v1.1` Negative-Constraint Fix:** `19 Correct (63.33%)`, `11 Partly Correct`, `0 Wrong`, `0 Unverifiable`
-- **`v1.2` Cross-Doc + JSON Contract:** **`30 Correct (100.0%)`**, `0 Partly Correct`, `0 Wrong`, `0 Unverifiable` (pipeline accuracy; `APP_018` tenure pair accurately labeled `UNVERIFIABLE_MISSING_DATA`).
+**30-Case Score Summary (Evaluated via `deterministic_python_fallback`, NOT a Live LLM):**
+- **`v1.0` Baseline (`55.49 ms`):** `18 Correct (60.0%)`, `11 Partly Correct`, `1 Wrong`, `0 Unverifiable`
+- **`v1.1` Negative-Constraint Fix (`53.55 ms`):** `19 Correct (63.33%)`, `11 Partly Correct`, `0 Wrong`, `0 Unverifiable`
+- **`v1.2` Cross-Doc + JSON + Provenance Contract (`80.45 ms`):** **`30 Correct (100.0%)` via `deterministic_python_fallback`**, `0 Partly Correct`, `0 Wrong`, `0 Unverifiable` (`APP_018` tenure pair accurately preserved `null` and labeled `UNVERIFIABLE_MISSING_DATA`).
 
 ---
 
-## 2. Repeatability, LLM Reliability & Hallucination Controls (`APP_001` Case #01)
+## 2. Three Separated Verification Channels (`APP_001` & Browser Evidence)
 
-To avoid conflating deterministic Python execution with stochastic LLM API outputs, evaluation logs strictly separate three verification channels:
+To avoid conflating deterministic Python code execution with live LLM API reliability or historical browser chats, evaluation logs strictly separate all three channels:
 
 | Verification Channel | Execution Status | Latency / Timing | JSON Valid? | `approval_status` Lock | Output Match / Notes |
 | :--- | :---: | :---: | :---: | :---: | :--- |
-| **1. Deterministic Python Repeatability** (`APP_001`, `10` consecutive fallback runs) | **EXECUTED** | `0.984 ms` avg (`0.910–1.074 ms`) | **10/10 PASS** | `PENDING_OFFICER_SIGN_OFF` | Identical SHA-256 (`64d4d2b1...58cbe`, 1 unique hash) |
-| **2. Python Live LLM API 10-Run Reliability** (`gpt-4o-mini` via `src/llm_client.py`) | **`NOT_EXECUTED_API_UNAVAILABLE`** | `NOT_EXECUTED` | `NOT_EXECUTED` | `NOT_EXECUTED` | Blocked cleanly without fabricating results because `.env` has no `LLM_API_KEY` |
-| **3. Historical Manual Browser Session — ChatGPT `Auto`** (Run 3, `Temporary Chat OFF`) | **HISTORICAL** | **`5.74 s`** | **PASS** | `PENDING_OFFICER_SIGN_OFF` | Exact figure & `LOW` risk match against `v1.2` Stage 2–4 contract |
-| **4. Historical Manual Browser Session — DeepSeek-R1 `DeepThink`** (Run 4, 1s thought) | **HISTORICAL** | **`4.25 s`** | **PASS** | `PENDING_OFFICER_SIGN_OFF` | Exact figure & `LOW` risk match against `v1.2` Stage 2–4 contract |
+| **1. 10-Run Deterministic Python Repeatability** (`APP_001`, `10` consecutive fallback runs) | **EXECUTED** | `1.071 ms` avg (`1.056–1.096 ms`) | **10/10 PASS** | `PENDING_OFFICER_SIGN_OFF` | Identical SHA-256 (`91925483...8cd8`, 1 unique hash); Python repeatability only |
+| **2. 10-Run Live Python LLM API Reliability** (`gpt-4o-mini` via `src/llm_client.py`) | **`NOT_EXECUTED_API_UNAVAILABLE`** | `NOT_EXECUTED` | `NOT_EXECUTED` | `NOT_EXECUTED` | Blocked cleanly without fabricating results because `.env` has no `LLM_API_KEY` |
+| **3. 4 Historical Manual Browser Experiments** (`evidence/live_browser_runs.json` — Runs 1–4) | **HISTORICAL** | ChatGPT: `13.4s` / `5.74s`<br>DeepSeek-R1: `25.39s` / `4.25s` | **4/4 PASS** | `PENDING_OFFICER_SIGN_OFF` | Manual browser sessions on `APP_002–004` (Runs 1–2) & `APP_001` (Runs 3–4); 8 screenshots archived |
 
-**Verified Integrity Score:** `10 / 10 (100.0%)` deterministic Python schema repeatability, `2 / 2` historical browser confirmation on `APP_001` with `0` hallucinations, and `50 / 50` strict HITL approval lock compliance (`llm_api_10_run_status = NOT_EXECUTED_API_UNAVAILABLE` until configured with `.env` credentials).
+**Verified Channel Summary:** `10 / 10` deterministic Python schema repeatability (`APP_001`), `4 / 4` historical manual browser confirmations with `0` hallucinations, `50 / 50` strict HITL approval lock compliance, and `0 / 10` live Python LLM API reliability runs executed (`NOT_EXECUTED_API_UNAVAILABLE` until configured in `.env`).
 
 ### Documented Hallucinations / Errors in `v1.0` & Exact Fixes Applied
 1. **Error 1 — Missing Value Distortion (`APP_018` & `APP_035`):** Under `v1.0`, absent fields marked `[NOT PROVIDED]` were coerced to `0` (`requested_tenure_months: 0` on `APP_018`, producing a false-positive `+18 month` discrepancy instead of missing-data flagging).
@@ -109,7 +108,7 @@ Tested live on identical Stage 1 PII-scrubbed packets (`APP_002`, `APP_003`, `AP
 
 ### Before vs. After Productivity & Quality Measurement (500 Packets / Month Scale)
 - **Before (Manual Officer Review Estimate):** ~12–15 minutes per packet (~100–125 officer hours/month for 500 packets); ad-hoc summaries with high risk of missing subtle digit transpositions (`1068`/`1086`) or inconsistent note formatting (**Baseline Rubric Quality: 2.5 / 5**).
-- **After (`v1.2` AI-Assisted + Human Sign-Off):** `71.24 ms` measured automated triage across all 50 packets in Python fallback mode (`~1.42 ms`/packet; or `4.25–13.4s` observed in historical live browser runs) + ~3 minutes estimated human verification & sign-off per packet (~25 officer hours/month), with **100% structured audit notes & zero missed discrepancies** (**Post-Iteration Rubric Quality: 4.8 / 5**).
+- **After (`v1.2` AI-Assisted + Human Sign-Off):** `80.45 ms` measured automated triage across all 50 packets in Python fallback mode (`~1.61 ms`/packet; or `4.25–13.4s` observed in historical live browser runs) + ~3 minutes estimated human verification & sign-off per packet (~25 officer hours/month), with **100% structured audit notes & zero missed discrepancies** (**Post-Iteration Rubric Quality: 4.8 / 5**).
 
 ### Single-Variable Iteration Log & Reflection
 - **Iteration 1 (`v1.0` -> `v1.1`):** Changed only negative constraints. Fixed `0`-coercion (`APP_018` `Wrong` -> `Correct`), moving 30-case fallback accuracy `60.0% -> 63.33%`.

@@ -19,7 +19,7 @@ import datetime as dt
 import json
 import sys
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
 SRC_DIR = Path(__file__).resolve().parent
 if str(SRC_DIR) not in sys.path:
@@ -80,7 +80,26 @@ def _evaluate_api_role(role: str, scrubbed_packets_text: str, prompt_text: str) 
             "notes": resp.error or "API call failed",
         }
 
-    results = resp.parsed_json.get("results", [])
+    results = resp.parsed_json.get("results")
+    if not isinstance(results, list) or not results:
+        return {
+            "evaluation_channel": f"python_api_{role}",
+            "model_name": resp.model_name,
+            "model_version": resp.provider,
+            "execution_date": today,
+            "status": "INVALID_SCHEMA",
+            "latency_ms": resp.latency_ms,
+            "prompt_tokens": resp.prompt_tokens,
+            "completion_tokens": resp.completion_tokens,
+            "total_tokens": resp.total_tokens,
+            "estimated_cost_usd": "N/A_LOCAL_OR_CUSTOM_RATE",
+            "json_validity": "FAIL",
+            "hallucination_count": "UNVERIFIED",
+            "missing_info_detection": "FAIL",
+            "mismatch_detection": "FAIL",
+            "notes": "LLM response omitted non-empty 'results' list; rejected as invalid schema.",
+        }
+
     by_id = {r.get("application_id"): r for r in results if isinstance(r, dict)}
     hitl_ok = all(r.get("approval_status") == "PENDING_OFFICER_SIGN_OFF" for r in results if isinstance(r, dict))
 
@@ -97,19 +116,20 @@ def _evaluate_api_role(role: str, scrubbed_packets_text: str, prompt_text: str) 
         by_id.get("APP_004", {}).get("cross_document_checks", {}).get("annual_turnover", {}).get("status") == "DISCREPANCY_FLAGGED"
         and by_id.get("APP_004", {}).get("cross_document_checks", {}).get("registration_id", {}).get("status") == "DISCREPANCY_FLAGGED"
     )
+    schema_complete = bool(by_id.get("APP_002") and by_id.get("APP_003") and by_id.get("APP_004") and hitl_ok)
 
     return {
         "evaluation_channel": f"python_api_{role}",
         "model_name": resp.model_name,
         "model_version": resp.provider,
         "execution_date": today,
-        "status": "EXECUTED_OK",
+        "status": "EXECUTED_OK" if schema_complete else "INVALID_SCHEMA",
         "latency_ms": resp.latency_ms,
         "prompt_tokens": resp.prompt_tokens,
         "completion_tokens": resp.completion_tokens,
         "total_tokens": resp.total_tokens,
         "estimated_cost_usd": "N/A_LOCAL_OR_CUSTOM_RATE",
-        "json_validity": "PASS",
+        "json_validity": "PASS" if schema_complete else "FAIL",
         "hallucination_count": 0 if (app2_ok and app3_ok and app4_ok and hitl_ok) else "CHECK_DETAILS",
         "missing_info_detection": "PASS" if app2_ok else "PARTIAL",
         "mismatch_detection": "PASS" if (app2_ok and app3_ok and app4_ok) else "PARTIAL",
@@ -147,8 +167,9 @@ def _load_historical_browser_rows() -> List[Dict[str, Any]]:
     return rows
 
 
-def run_comparison() -> List[Dict[str, Any]]:
+def run_comparison(output_dir: Optional[Path] = None) -> List[Dict[str, Any]]:
     """Execute API comparison (if configured) and export CSV + Markdown report."""
+    target_out_dir = output_dir or OUTPUTS_DIR
     loader = PromptLibraryLoader()
     scrubbed_parts = []
     for aid in ("APP_002", "APP_003", "APP_004"):
@@ -168,8 +189,8 @@ def run_comparison() -> List[Dict[str, Any]]:
     browser_rows = _load_historical_browser_rows()
 
     all_rows = [api_fast, api_reasoning] + browser_rows
-    OUTPUTS_DIR.mkdir(parents=True, exist_ok=True)
-    csv_path = OUTPUTS_DIR / "model_comparison.csv"
+    target_out_dir.mkdir(parents=True, exist_ok=True)
+    csv_path = target_out_dir / "model_comparison.csv"
     fieldnames = list(all_rows[0].keys())
     with csv_path.open("w", newline="", encoding="utf-8") as fh:
         writer = csv.DictWriter(fh, fieldnames=fieldnames)
@@ -216,7 +237,7 @@ def run_comparison() -> List[Dict[str, Any]]:
         ]
     )
 
-    (OUTPUTS_DIR / "model_comparison_report.md").write_text("\n".join(md_lines) + "\n", encoding="utf-8")
+    (target_out_dir / "model_comparison_report.md").write_text("\n".join(md_lines) + "\n", encoding="utf-8")
     print(f"Wrote model comparison CSV & report -> {csv_path}")
     return all_rows
 

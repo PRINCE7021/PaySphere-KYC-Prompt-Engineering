@@ -51,19 +51,16 @@ Because real customer PII, Aadhaar/PAN records, bank accounts, passwords, or sec
 
 Instead of one brittle mega-prompt, `process_single_application(raw_text, application_id, prompt_version="v1.2")` chains **four isolated stages**, each guarded by a post-stage validation gate that raises `ValidationGateError` if any contract breaks:
 
-### Stage 1: Anonymised Input Ingestion & PII Scrubbing (`run_stage_1` → `validate_stage_1`)
-- **What Happens:** Reads raw `.txt` packet, extracts `merchant_alias` (`SYNTH-MERCH-BLR-XXX`), and scrubs `Applicant Contact Name`, `Applicant Email`, `Applicant Phone`, and `Applicant Tax Ref` into `[REDACTED_APPLICANT_NAME]`, `[REDACTED_EMAIL]`, `[REDACTED_PHONE]`, and `[REDACTED_TAX_REF]`. Also applies regex fallback redaction (`EMAIL_PATTERN`, `PHONE_PATTERN`, `PAN_PATTERN`, `AADHAAR_PATTERN`) across all remaining lines.
-- **Validation Gate 1 (`validate_stage_1`):**
+### Stage 1: Anonymised Input Ingestion & PII Scrubbing (`scrub_pii` → `verify_pii_gate` in `src/pii_scrubber.py`)
+- **What Happens:** Reads raw `.txt` packet, extracts `merchant_alias` (`SYNTH-MERCH-BLR-XXX`), and scrubs contact/director/owner/signatory names, emails, multi-format Indian phones, PAN/Aadhaar patterns, UPI handles, unmasked bank accounts, and IFSC codes into `[REDACTED_*]` tokens while keeping commercial fields.
+- **Validation Gate 1 (`verify_pii_gate`):**
   1. Confirms `scrubbing_verified is True`.
-  2. Fails immediately if ANY `EMAIL_PATTERN`, `PHONE_PATTERN`, `PAN_PATTERN`, or `AADHAAR_PATTERN` match survives inside `sanitized_document_text`.
+  2. Raises `PIIGateError` if ANY email, phone, PAN, Aadhaar, or UPI match survives inside `sanitized_document_text`.
   3. Confirms all 4 required document sections (`MAIN_APPLICATION_FORM`, `GST_CERTIFICATE`, `BANK_STATEMENT_SUMMARY`, `BUSINESS_REGISTRATION_DOCUMENT`) are present.
 
-### Stage 2: Separated JSON Fact Extraction (`run_stage_2` → `validate_stage_2`)
-- **What Happens:** Splits `sanitized_document_text` using `_split_sections()` and parses values with `_extract_field()`, `_parse_inr()`, `_parse_months()`, and `_parse_bool()`. Crucially, facts are partitioned into two separate namespaces:
-  - `main_form`: `declared_annual_turnover_inr`, `requested_loan_amount_inr`, `requested_tenure_months`, `declared_gstin`, `declared_registration_id`, and `kyc_fields`.
-  - `attachments`: `gst_certificate`, `bank_statement_summary`, and `business_registration`.
-  - Any `[NOT PROVIDED]` field becomes Python `None` (JSON `null`) in `v1.1`/`v1.2` (whereas `prompt_version == "v1.0"` triggers `coerce_missing_zero=True` to reproduce the baseline bug).
-- **Validation Gate 2 (`validate_stage_2`):** Verifies required keys (`application_id`, `main_form`, `attachments`), checks all 3 attachment blocks exist, and enforces `int | float | None` typing on monetary/tenure fields (rejecting string `"N/A"` placeholders).
+### Stage 2: Separated JSON Fact Extraction & Evidence Grounding (`extract_facts` → `validate_stage_2`)
+- **What Happens:** Under `--mode auto | llm`, loads `CHAIN_STAGE_2_EXTRACT` from `prompts/prompt_library.md` via `PromptLibraryLoader` and calls `LLMClient` (`llm_api`), or runs `extract_deterministic()` (`deterministic_python_fallback`) offline. Facts are partitioned into `main_form` and `attachments` (`gst_certificate`, `bank_statement_summary`, `nach_mandate`, `business_registration`), keeping absent fields strictly `None` (`null`) in `v1.1`/`v1.2` (`0` only in `v1.0`).
+- **Strict Provenance & Evidence Gate 2 (`validate_stage_2` + `_validate_and_ground_llm_evidence`):** Rejects incomplete schemas or missing 26-field provenance (`source_document`, `source_evidence`, `extraction_status`, `confidence`) before Stage 3 (`ValidationGateError` under `mode="llm"`, `INVALID_LLM_STAGE2_FALLBACK_USED` under `mode="auto"`), verifies every cited evidence line against `sanitized_document_text` (downgrading unsupported claims to `UNVERIFIABLE` / `None`), and enforces numeric/bool/null typing.
 
 ### Stage 3: Completeness & 5-Pair Cross-Document Audit (`run_stage_3` → `validate_stage_3`)
 - **What Happens:**
@@ -99,13 +96,13 @@ Every prompt in [`prompts/prompt_library.md`](../prompts/prompt_library.md) uses
 5. **Examples:** Provides a few-shot anchor (`5400000` vs `4210000` → `variance_inr: -1190000`, `variance_pct: -22.04`) locking sign direction (`attachment - form`).
 6. **Format:** Defines exact JSON keys and allowed status enums.
 
-### Single-Variable Iteration Progression (30-Case Scored Audit)
+### Single-Variable Iteration Progression (30-Case Audit — `deterministic_python_fallback`, NOT Live LLM)
 
 | Version | Single-Variable Change | Root Failure Eliminated | 30-Case Audit Score |
 | :--- | :--- | :--- | :---: |
-| **`v1.0` (Baseline)** | Flat JSON schema, no negative constraints | Coerced `[NOT PROVIDED]` tenure (`APP_018`) to `0` (`Wrong`); missed Bank/Mandate/ID pairs (`11 Partly Correct`). | **18/30 (`60.0%`)**, 11 Partly Correct, 1 Wrong |
-| **`v1.1` (Negative Constraint)** | Added explicit `null` constraint banning `0`-defaulting | Eliminated `0`-coercion hallucination on `APP_018` (`Wrong` dropped from `1` to `0`). | **19/30 (`63.33%`)**, 11 Partly Correct, 0 Wrong |
-| **`v1.2` (Split Namespaces + 5 Checks)** | Split `main_form` vs `attachments` + mandated all 5 variance pairs | Caught 100% of turnover drops, mandate loan/tenure drift, GSTIN mismatches, and 2-digit Udyam transpositions. | **30/30 (`100.0%`)**, 0 Partly Correct, 0 Wrong |
+| **`v1.0` (Baseline)** | Flat JSON schema, no negative constraints | Coerced `[NOT PROVIDED]` tenure (`APP_018`) to `0` (`Wrong`); missed Bank/Mandate/ID pairs (`11 Partly Correct`). | **18/30 (`60.0%`, `55.49 ms`)**, 11 Partly Correct, 1 Wrong |
+| **`v1.1` (Negative Constraint)** | Added explicit `null` constraint banning `0`-defaulting | Eliminated `0`-coercion hallucination on `APP_018` (`Wrong` dropped from `1` to `0`). | **19/30 (`63.33%`, `53.55 ms`)**, 11 Partly Correct, 0 Wrong |
+| **`v1.2` (Split Namespaces + 5 Checks + Provenance)** | Split `main_form` vs `attachments` + mandated all 5 variance pairs + 26-field provenance | Caught 100% of turnover drops, mandate loan/tenure drift, GSTIN mismatches, and 2-digit Udyam transpositions offline. | **30/30 (`100.0%` via `deterministic_python_fallback`, `80.45 ms`)**, 0 Partly Correct, 0 Wrong |
 
 ---
 
@@ -134,7 +131,7 @@ All 8 prompt and output screenshots are archived in [`evidence/screenshots/`](..
 ## Part 6 — Complete Results, Business Question & Responsible AI Verdict
 
 ### Answering the Business Question: *"Which onboarding checks fail most often?"*
-From the 50-case run (`21.95 ms` total runtime, `32` clean / `18` defective, `26` individual check failures, `50/50` locked to `PENDING_OFFICER_SIGN_OFF`):
+From the 50-case `deterministic_python_fallback` run (`80.45 ms` total runtime, `32` clean / `18` defective, `26` individual check failures, `50/50` locked to `PENDING_OFFICER_SIGN_OFF`):
 
 | Rank | Onboarding Check Category | Failed Packets | % of 50 Packets | Share of 26 Failures |
 | :---: | :--- | :---: | :---: | :---: |
@@ -145,10 +142,13 @@ From the 50-case run (`21.95 ms` total runtime, `32` clean / `18` defective, `26
 | **5** | **Business Registration ID Mismatch (Form vs. Reg Doc)** | **2** | **4.0%** | **7.7%** |
 | **6** | **GSTIN Mismatch (Form vs. GST Certificate)** | **2** | **4.0%** | **7.7%** |
 
-### 10-Run Reliability, Productivity & Limitations
-- **10-Run Reliability (`APP_001`):** `8` consecutive local `v1.2` runs (`0.277 ms` avg, identical SHA-256 `b3dbb0f9381b29d2b9fa588a6168d4ec0357a218d60126146fef69640def8a97`) + Live ChatGPT Run 3 (`5.74 s`) + Live DeepSeek-R1 Run 4 (`4.25 s`) = **`10/10 (100%)`** valid JSON, `5/5 MATCH`, `0` hallucinations.
-- **Productivity Impact (500 Packets/Month):** Drops manual review from `12–15 min/packet` (`100–125 hrs/month`, rubric `2.5/5`) to AI triage + officer verification at `~3 min/packet` (`~25 hrs/month`, rubric `4.8/5`) — a **`~75–80%` time saving**.
-- **Limitations:** Real production deployment requires a **Stage 0 OCR layout parser** to extract tables from scanned Indian bank statements and GST PDFs before Stage 1 ingestion.
+### Separated Verification Channels, Productivity & Limitations
+- **Three Strictly Separated Verification Channels (`APP_001` & Model Comparison):**
+  1. **10-Run Deterministic Python Repeatability (`APP_001`):** `10/10` schema-valid fallback runs averaged `1.071 ms` (`1` unique SHA-256 hash `91925483212602450f742a2d25b8384a65a06688feee7c2cf6212edd60518cd8`).
+  2. **4 Historical Manual Browser Experiments (`evidence/live_browser_runs.json`):** ChatGPT `Auto` (`13.4 s` on `APP_002–004`; `5.74 s` on `APP_001`) and DeepSeek-R1 `DeepThink` (`25.39 s` on `APP_002–004`; `4.25 s` on `APP_001`), archived with 8 screenshots.
+  3. **10-Run Live Python LLM API Reliability & API Comparison:** Explicitly recorded as **`NOT_EXECUTED_API_UNAVAILABLE`** (`outputs/reliability_10_runs.csv`, `outputs/model_comparison.csv`) without `.env` API keys rather than fabricating API output.
+- **Productivity Impact (500 Packets/Month):** Drops estimated manual review from `12–15 min/packet` (`100–125 hrs/month`, rubric `2.5/5`) to automated triage (`80.45 ms` across 50 packets in Python fallback) + officer verification at `~3 min/packet` (`~25 hrs/month`, rubric `4.8/5`) — a `~75–80%` estimated time saving.
+- **Limitations:** **OCR is NOT implemented** (digital `.txt`/`.json` inputs only; scanned PDFs/images require Stage 0 OCR), regex PII masking needs statistical NER for free-form text, and live cloud LLM API testing remains unexecuted until `.env` credentials are configured.
 - **Responsible AI Verdict:** **CONDITIONAL GO** for **Pilot Shadow Mode** (ZDR API / private VPC hosting, Stage 0 OCR, mandatory officer sign-off); **NO-GO** for autonomous AI credit approval or rejection.
 
 ---
@@ -179,8 +179,8 @@ python3 src/viva_demo.py --app APP_003 --tolerance 20
 1. **Q: Why did PaySphere need a 4-stage pipeline instead of one prompt?**  
    **A:** Chaining enforces separation of concerns: Stage 1 scrubs PII *before* inference (`validate_stage_1`), Stage 2 isolates `main_form` vs. `attachments` (`validate_stage_2`), Stage 3 performs deterministic 9-KYC & 5-pair variance checks (`validate_stage_3`), and Stage 4 enforces the HITL lock (`validate_stage_4`).
 
-2. **Q: How does `validate_stage_1()` guarantee no raw PII reaches external models?**  
-   **A:** `run_stage_1()` replaces contact lines and scans remaining lines for `EMAIL_PATTERN`, `PHONE_PATTERN`, `PAN_PATTERN`, and `AADHAAR_PATTERN`. `validate_stage_1()` re-scans `sanitized_document_text` and raises `ValidationGateError` if any unredacted pattern or missing section is detected.
+2. **Q: How does `verify_pii_gate()` guarantee no raw PII reaches external models?**  
+   **A:** `scrub_pii()` in `src/pii_scrubber.py` replaces contact/director/signatory lines and matches `EMAIL_PATTERN`, `PHONE_PATTERN`, `PAN_PATTERN`, `AADHAAR_PATTERN`, `UPI_PATTERN`, raw bank accounts, and IFSC codes into `[REDACTED_*]`. `verify_pii_gate()` re-scans `sanitized_document_text` and raises `PIIGateError` if any residual pattern or missing section is detected.
 
 3. **Q: What hallucination occurred in `v1.0` and how did you fix it?**  
    **A:** On `APP_018` (`Crescent Distributors`), `requested_tenure_months` is `[NOT PROVIDED]`. `v1.0` coerced it to `0`, inventing a false variance. In `v1.1`, adding an explicit negative constraint (*output `null` when absent*) eliminated the `Wrong` score (`18/30 → 19/30`), and `v1.2` labels that pair `UNVERIFIABLE_MISSING_DATA`.

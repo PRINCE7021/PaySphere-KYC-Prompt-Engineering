@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 import json
 import os
 import sys
@@ -12,7 +13,7 @@ from unittest.mock import MagicMock, patch
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT / "src"))
 
-from fact_extraction import extract_facts  # noqa: E402
+from fact_extraction import extract_deterministic, extract_facts  # noqa: E402
 from llm_client import (  # noqa: E402
     LLMClient,
     LLMConfig,
@@ -21,6 +22,7 @@ from llm_client import (  # noqa: E402
     extract_json_from_text,
 )
 from pii_scrubber import scrub_pii  # noqa: E402
+from validation import ValidationGateError, run_completeness_and_consistency  # noqa: E402
 
 
 class TestExtractionAndPromptLoader(unittest.TestCase):
@@ -94,34 +96,32 @@ class TestExtractionAndPromptLoader(unittest.TestCase):
         self.assertIsNone(out_v11["main_form"]["requested_tenure_months"])
         self.assertIsNone(out_v12["main_form"]["requested_tenure_months"])
 
-    def test_mocked_llm_api_json_extraction(self) -> None:
+    def _build_valid_llm_payload(self, app_id: str = "APP_001") -> dict:
+        raw = (REPO_ROOT / f"data/synthetic_applications/{app_id}.txt").read_text(encoding="utf-8")
+        s1 = scrub_pii(raw, app_id)
+        det = extract_deterministic(s1, prompt_version="v1.2")
+        return {
+            "application_id": app_id,
+            "main_form": copy.deepcopy(det["main_form"]),
+            "attachments": copy.deepcopy(det["attachments"]),
+            "extracted_fields": [
+                {
+                    "field_name": item["field_name"],
+                    "value": item["value"],
+                    "source_document": item["source_document"],
+                    "source_evidence": item["source_evidence"],
+                    "extraction_status": item["extraction_status"],
+                    "confidence": 0.99,
+                }
+                for item in det["extracted_fields"]
+            ],
+        }
+
+    def test_mocked_llm_api_json_extraction_with_grounded_provenance(self) -> None:
         raw = (REPO_ROOT / "data/synthetic_applications/APP_001.txt").read_text(encoding="utf-8")
         s1 = scrub_pii(raw, "APP_001")
-        mocked_body = {
-            "application_id": "APP_001",
-            "main_form": {
-                "merchant_trade_name": "Kaveri Foods",
-                "city": "Bengaluru",
-                "locality": "Indiranagar",
-                "business_category": "Retail Grocery & Kirana",
-                "declared_annual_turnover_inr": 10400000,
-                "requested_loan_amount_inr": 700000,
-                "requested_tenure_months": 12,
-                "declared_gstin": "29SYNTH0001D1ZN",
-                "declared_registration_id": "UDYAM-KA-BLR-2021-1017",
-                "kyc_fields": {
-                    "beneficial_owner_declared": True,
-                    "cancelled_cheque_attached": True,
-                    "address_proof_attached": True,
-                    "kyc_declaration_signed": True,
-                },
-            },
-            "attachments": {
-                "gst_certificate": {"gstin": "29SYNTH0001D1ZN", "gst_reported_turnover_inr": 10400000, "gst_status": "ACTIVE"},
-                "bank_statement_summary": {"verified_annual_credit_inr": 10400000, "mandate_loan_amount_inr": 700000, "mandate_tenure_months": 12, "cancelled_cheque_verified": True},
-                "business_registration": {"registration_id": "UDYAM-KA-BLR-2021-1017", "entity_type": "Sole Proprietorship", "registered_city": "Bengaluru", "address_proof_verified": True, "beneficial_owner_verified": True},
-            },
-        }
+        mocked_body = self._build_valid_llm_payload("APP_001")
+
         mock_resp = MagicMock()
         mock_resp.status_code = 200
         mock_resp.json.return_value = {
@@ -135,7 +135,70 @@ class TestExtractionAndPromptLoader(unittest.TestCase):
         self.assertEqual(out["extraction_method"], "llm_api")
         self.assertEqual(out["api_status"], "OK")
         self.assertEqual(out["llm_tokens"], 700)
+        self.assertEqual(out["gate_2_status"], "PASS")
+        self.assertEqual(out["provenance_audit"]["status"], "PASS_ALL_GROUNDED")
+        self.assertTrue(all(item["evidence_verified"] for item in out["extracted_fields"]))
         self.assertEqual(out["attachments"]["nach_mandate"]["mandate_loan_amount_inr"], 700000)
+
+    def test_llm_missing_provenance_or_incomplete_schema_is_rejected(self) -> None:
+        raw = (REPO_ROOT / "data/synthetic_applications/APP_001.txt").read_text(encoding="utf-8")
+        s1 = scrub_pii(raw, "APP_001")
+        cfg = LLMConfig("fast", "openai_compatible", "sk-test-1234567890", "https://api.openai.com/v1", "gpt-4o-mini")
+        client = LLMClient(config=cfg)
+
+        # Case 1: Missing extracted_fields provenance entirely
+        no_prov = self._build_valid_llm_payload("APP_001")
+        del no_prov["extracted_fields"]
+        resp_no_prov = MagicMock()
+        resp_no_prov.status_code = 200
+        resp_no_prov.json.return_value = {"choices": [{"message": {"content": json.dumps(no_prov)}}]}
+        with patch("llm_client.requests.post", return_value=resp_no_prov):
+            with self.assertRaises(ValidationGateError):
+                extract_facts(s1, prompt_version="v1.2", mode="llm", llm_client=client)
+            auto_fb = extract_facts(s1, prompt_version="v1.2", mode="auto", llm_client=client)
+            self.assertEqual(auto_fb["extraction_method"], "deterministic_python_fallback")
+            self.assertEqual(auto_fb["api_status"], "INVALID_LLM_STAGE2_FALLBACK_USED")
+
+        # Case 2: Incomplete attachment block (missing nach_mandate)
+        no_nach = self._build_valid_llm_payload("APP_001")
+        del no_nach["attachments"]["nach_mandate"]
+        resp_no_nach = MagicMock()
+        resp_no_nach.status_code = 200
+        resp_no_nach.json.return_value = {"choices": [{"message": {"content": json.dumps(no_nach)}}]}
+        with patch("llm_client.requests.post", return_value=resp_no_nach):
+            with self.assertRaises(ValidationGateError):
+                extract_facts(s1, prompt_version="v1.2", mode="llm", llm_client=client)
+
+    def test_llm_unsupported_evidence_downgrades_field_to_unverifiable(self) -> None:
+        raw = (REPO_ROOT / "data/synthetic_applications/APP_001.txt").read_text(encoding="utf-8")
+        s1 = scrub_pii(raw, "APP_001")
+        hallucinated = self._build_valid_llm_payload("APP_001")
+        hallucinated["main_form"]["declared_annual_turnover_inr"] = 99999999
+        for item in hallucinated["extracted_fields"]:
+            if item["field_name"] == "main_form.declared_annual_turnover_inr":
+                item["value"] = 99999999
+                item["source_evidence"] = "Declared Annual Turnover : INR 99,999,999"
+
+        mock_resp = MagicMock()
+        mock_resp.status_code = 200
+        mock_resp.json.return_value = {"choices": [{"message": {"content": json.dumps(hallucinated)}}]}
+        cfg = LLMConfig("fast", "openai_compatible", "sk-test-1234567890", "https://api.openai.com/v1", "gpt-4o-mini")
+        client = LLMClient(config=cfg)
+
+        with patch("llm_client.requests.post", return_value=mock_resp):
+            out = extract_facts(s1, prompt_version="v1.2", mode="llm", llm_client=client)
+
+        self.assertEqual(out["api_status"], "OK_WITH_UNVERIFIABLE_FIELDS")
+        self.assertIsNone(out["main_form"]["declared_annual_turnover_inr"])
+        prov = next(p for p in out["extracted_fields"] if p["field_name"] == "main_form.declared_annual_turnover_inr")
+        self.assertEqual(prov["extraction_status"], "UNVERIFIABLE")
+        self.assertEqual(prov["confidence"], 0.0)
+        self.assertFalse(prov["evidence_verified"])
+
+        # Stage 3 automatically refuses to treat the ungrounded number as valid
+        s3 = run_completeness_and_consistency(out, prompt_version="v1.2")
+        self.assertIn("main_form.declared_annual_turnover_inr", s3["completeness_check"]["missing_fields"])
+        self.assertEqual(s3["cross_document_checks"]["annual_turnover"]["status"], "UNVERIFIABLE_MISSING_DATA")
 
     def test_extract_json_from_text_handles_fences(self) -> None:
         self.assertEqual(extract_json_from_text('```json\n{"a": 1}\n```'), {"a": 1})

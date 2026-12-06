@@ -3,7 +3,9 @@
 **Project:** PaySphere – KYC & Loan Document Summary Assistant (Case Study No. 67 – Variant B)  
 **Student:** Prince Singh (Roll No: `150096725168`, ITM Skills University)  
 **Audit Date:** December 6, 2026  
-**Repository:** `https://github.com/PRINCE7021/PaySphere-KYC-Prompt-Engineering` (Branch `main`, Commit `47edfca`)
+**Repository:** `https://github.com/PRINCE7021/PaySphere-KYC-Prompt-Engineering` (Initial baseline audited at Commit `47edfca`)
+
+> **Post-Audit Status (Resolved):** All 7 architectural and methodological gaps identified in this Phase 1 audit have been implemented (`src/pii_scrubber.py`, `src/llm_client.py`, `src/fact_extraction.py`, `src/validation.py`, `src/model_comparison.py`, `.env.example`, `tests/`, and harmonized docs). Live Python API runs remain cleanly marked `NOT_EXECUTED_API_UNAVAILABLE` until `.env` keys are configured.
 
 ---
 

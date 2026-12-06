@@ -9,6 +9,7 @@ and thin black borders (0.5pt/0.8pt) following the exact 3-page storytelling lay
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 from pypdf import PdfReader
 from reportlab.lib import colors
@@ -30,6 +31,7 @@ from reportlab.platypus import (
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 PDF_PATH = BASE_DIR / "report" / "PaySphere_CaseStudy67_Report.pdf"
+METRICS_PATH = BASE_DIR / "outputs" / "validation_metrics.json"
 
 BLACK = colors.HexColor("#000000")
 WHITE = colors.HexColor("#FFFFFF")
@@ -214,9 +216,20 @@ def add_page_number(canvas, doc) -> None:
 
 
 def generate_pdf() -> int:
-    """Build the strictly 3-page monochrome narrative PDF report and return exact page count."""
+    """Build the strictly 3-page monochrome narrative PDF report aligned with validation_metrics.json."""
     PDF_PATH.parent.mkdir(parents=True, exist_ok=True)
     styles = build_styles()
+
+    metrics = json.loads(METRICS_PATH.read_text(encoding="utf-8"))
+    vcomp = metrics["version_comparison_30_cases"]
+    v10_ms = vcomp["v1.0"]["total_50_runtime_ms"]
+    v11_ms = vcomp["v1.1"]["total_50_runtime_ms"]
+    v12_ms = vcomp["v1.2"]["total_50_runtime_ms"]
+    v12_per_pkt_ms = round(v12_ms / max(metrics["total_cases"], 1), 2)
+    rep = metrics["deterministic_python_repeatability_app_001"]
+    rep_avg_ms = rep["avg_runtime_ms"]
+    rep_hash_short = f"{rep['sha256_hash'][:8]}...{rep['sha256_hash'][-4:]}"
+    llm_rel_status = metrics["llm_10_run_reliability"]["llm_api_10_run_status"]
 
     doc = SimpleDocTemplate(
         str(PDF_PATH),
@@ -295,7 +308,7 @@ def generate_pdf() -> int:
     )
     workflow_ascii = (
         "[Raw Packet] --> Stage 1: PII Scrubbing    --> Gate 1 (Multi-format PII masked; 4 sections)\n"
-        "             --> Stage 2: Fact Extraction  --> Gate 2 (PromptLoader -> LLM/Fallback; null kept)\n"
+        "             --> Stage 2: Fact Extraction  --> Gate 2 (26-field provenance + evidence check)\n"
         "             --> Stage 3: KYC & 5-Pair Audit --> Gate 3 (INR, pct, month variance check)\n"
         "             --> Stage 4: Officer Brief    --> Gate 4 (PENDING_OFFICER_SIGN_OFF) --> [Officer]"
     )
@@ -306,8 +319,8 @@ def generate_pdf() -> int:
     story.append(
         Paragraph(
             "Prompts use tagged Markdown blocks parsed at runtime by <i>PromptLibraryLoader</i> with all <b>six building blocks</b> (<i>Role, Context, "
-            "Task, Constraints, Examples, Format</i>). Single-variable iterations (<i>v1.0 -&gt; v1.1 -&gt; v1.2</i>) added null-preservation rules, "
-            "separated <i>main_form</i> vs. <i>attachments</i>, and integrated live/fallback extraction modes (<i>auto | llm | deterministic</i>).",
+            "Task, Constraints, Examples, Format</i>). Single-variable iterations (<i>v1.0 -&gt; v1.1 -&gt; v1.2</i>) added null-preservation, "
+            "<i>main_form</i> vs. <i>attachments</i> separation, strict Gate 2 provenance grounding, and <i>auto | llm | deterministic</i> modes.",
             styles["body"],
         )
     )
@@ -402,8 +415,8 @@ def generate_pdf() -> int:
     story.append(Paragraph("4. Core Business Question &amp; 50-Case Execution Results", styles["h1"]))
     story.append(
         Paragraph(
-            "Executing <i>src/pipeline.py --mode auto --prompt-version v1.2</i> across all 50 synthetic packets finished in <b>71.24 ms</b> "
-            "(~1.42 ms/packet in <i>deterministic_python_fallback</i>), classifying <b>32 clean packets (64.0%)</b> as <i>ALL_CHECKS_PASSED</i> and "
+            f"Executing <i>src/pipeline.py --mode auto --prompt-version v1.2</i> across all 50 synthetic packets finished in <b>{v12_ms:.2f} ms</b> "
+            f"(~{v12_per_pkt_ms:.2f} ms/packet in <i>deterministic_python_fallback</i>), classifying <b>32 clean packets (64.0%)</b> as <i>ALL_CHECKS_PASSED</i> and "
             "flagging <b>18 defective packets (36.0%)</b> containing <b>26 individual check failures</b>, with <b>50/50</b> locked at "
             "<i>PENDING_OFFICER_SIGN_OFF</i>. Answering PaySphere's core business question — <b>\"Which onboarding checks fail most often?\"</b>:",
             styles["body"],
@@ -443,21 +456,21 @@ def generate_pdf() -> int:
     story.append(Paragraph("PAGE 3 — VALIDATION AUDIT, RELIABILITY, LIMITATIONS &amp; RESPONSIBLE AI VERDICT", styles["page_banner"]))
     story.append(HRFlowable(width="100%", thickness=0.8, color=BLACK, spaceBefore=0, spaceAfter=5))
 
-    story.append(Paragraph("5. Validation Audit (30 Cases), Unit Tests &amp; Repeatability vs. LLM Status", styles["h1"]))
+    story.append(Paragraph("5. Validation Audit (Fallback 30 Cases), Unit Tests &amp; Three Channels", styles["h1"]))
     story.append(
         Paragraph(
-            "Using <i>src/evaluate_benchmark.py</i> (<i>deterministic_python_fallback</i>) and <i>tests/</i> (<b>19/19 unit tests passing in 0.387 s</b>), "
-            "we scored <b>APP_001–APP_030</b> against <i>data/ground_truth_manifest.json</i> (<i>outputs/scored_30_cases.csv</i>):",
+            "Using <i>src/evaluate_benchmark.py</i> (<b>evaluated via <i>deterministic_python_fallback</i>, NOT a live LLM</b>) and <i>tests/</i> "
+            "(<b>22/22 unit tests passing</b>), we scored <b>APP_001–APP_030</b> against <i>data/ground_truth_manifest.json</i>:",
             styles["body"],
         )
     )
     for b in [
-        "• <b>30-Case Audit Progression:</b> <i>v1.0</i> scored <b>18/30 (60.0%, 51.36 ms)</b> with <b>1 Wrong</b> (coercing <i>APP_018</i>'s absent tenure to <i>0</i>). "
-        "<i>v1.1</i> preserved <i>null</i> (<b>19/30 = 63.33%, 49.66 ms</b>, 0 Wrong). <i>v1.2</i> achieved <b>30/30 Correct (100.0%, 71.24 ms)</b>, labeling "
-        "<i>APP_018</i>'s absent tenure pair <i>UNVERIFIABLE_MISSING_DATA</i>.",
-        "• <b>Separated Repeatability vs. API Status (APP_001):</b> (1) <b>Deterministic Python Repeatability:</b> 10/10 runs averaged 0.984 ms with 1 SHA-256 "
-        "(<i>64d4d2b1...58cbe</i>). (2) <b>Live Python LLM 10-Run &amp; API Comparison:</b> reported honestly as <i>NOT_EXECUTED_API_UNAVAILABLE</i> offline without "
-        "<i>.env</i> keys. (3) <b>Historical Browser Sessions:</b> ChatGPT (5.74 s) &amp; DeepSeek-R1 (4.25 s) confirmed 5/5 <i>MATCH</i> &amp; Gate 4 lock.",
+        f"• <b>30-Case Fallback Progression:</b> <i>v1.0</i> scored <b>18/30 (60.0%, {v10_ms:.2f} ms)</b> with <b>1 Wrong</b> (coercing <i>APP_018</i> tenure to <i>0</i>). "
+        f"<i>v1.1</i> preserved <i>null</i> (<b>19/30 = 63.33%, {v11_ms:.2f} ms</b>, 0 Wrong). <i>v1.2</i> achieved <b>30/30 Correct (100.0% via "
+        f"<i>deterministic_python_fallback</i>, {v12_ms:.2f} ms)</b>, labeling <i>APP_018</i>'s absent tenure <i>UNVERIFIABLE_MISSING_DATA</i>.",
+        f"• <b>Three Separated Verification Channels:</b> (1) <b>10-Run Deterministic Python Repeatability (APP_001):</b> 10/10 runs averaged {rep_avg_ms:.3f} ms "
+        f"(SHA-256 <i>{rep_hash_short}</i>). (2) <b>4 Historical Manual Browser Experiments:</b> ChatGPT (13.4 s / 5.74 s) &amp; DeepSeek-R1 (25.39 s / 4.25 s) across Runs 1–4. "
+        f"(3) <b>10-Run Live Python LLM API Reliability &amp; API Comparison:</b> reported honestly as <i>{llm_rel_status}</i> offline without <i>.env</i> keys.",
     ]:
         story.append(Paragraph(b, styles["bullet"]))
 
@@ -466,15 +479,15 @@ def generate_pdf() -> int:
         [Paragraph("Iteration", styles["th"]), Paragraph("Single-Variable Prompt Change", styles["th"]), Paragraph("Failure Fixed / Outcome", styles["th"]), Paragraph("30-Case Score", styles["th_center"])],
         [Paragraph("<b>v1.0 Baseline</b>", styles["td"]), Paragraph("Flat JSON schema, no negative constraint", styles["td"]), Paragraph("Coerced absent tenure (APP_018) to 0; missed bank/mandate/ID checks", styles["td"]), Paragraph("18/30 (60.0%)", styles["td_center"])],
         [Paragraph("<b>v1.0 -&gt; v1.1</b>", styles["td"]), Paragraph("Added negative constraint (emit null)", styles["td"]), Paragraph("Eliminated 0-coercion hallucination (Wrong dropped from 1 to 0)", styles["td"]), Paragraph("19/30 (63.33%)", styles["td_center"])],
-        [Paragraph("<b>v1.1 -&gt; v1.2</b>", styles["td"]), Paragraph("Split main_form vs attachments + 5 checks", styles["td"]), Paragraph("Detected all turnover, loan, tenure, GSTIN &amp; Udyam ID mismatches", styles["td"]), Paragraph("<b>30/30 (100%)</b>", styles["td_center"])],
+        [Paragraph("<b>v1.1 -&gt; v1.2</b>", styles["td"]), Paragraph("Split main_form/attachments + provenance", styles["td"]), Paragraph("Detected all mismatches + verified 26-field provenance (fallback)", styles["td"]), Paragraph("<b>30/30 (fallback)</b>", styles["td_center"])],
     ]
     story.append(make_table(iter_rows, [usable_w * 0.16, usable_w * 0.30, usable_w * 0.39, usable_w * 0.15]))
     story.append(Spacer(1, 4))
     story.append(
         Paragraph(
-            "<b>Productivity &amp; Quality Impact (500 Packets/Month):</b> Estimated manual reading takes ~12–15 min/packet (baseline rubric <b>2.5/5</b>). "
-            "Our <i>v1.2</i> pipeline automates extraction and discrepancy checks (71.24 ms across 50 packets in Python fallback; 4.25–13.4 s historical "
-            "browser LLM), trimming estimated review to ~3 min/packet (post-iteration rubric <b>4.8/5</b>) — a <b>75–80% estimated time reduction</b>.",
+            f"<b>Productivity &amp; Quality Impact (500 Packets/Month):</b> Estimated manual reading takes ~12–15 min/packet (baseline rubric <b>2.5/5</b>). "
+            f"Our <i>v1.2</i> pipeline automates extraction and discrepancy checks ({v12_ms:.2f} ms across 50 packets in Python fallback; 4.25–13.4 s historical "
+            "manual browser sessions), trimming estimated review to ~3 min/packet (post-iteration rubric <b>4.8/5</b>) — a <b>75–80% estimated time reduction</b>.",
             styles["body"],
         )
     )
@@ -500,9 +513,9 @@ def generate_pdf() -> int:
         "transposed registration digits) trigger human verification rather than automated rejection.",
         "• <b>Deployment Verdict: CONDITIONAL GO</b> for <b>Pilot Shadow Mode</b> (requiring Zero-Data-Retention API or private VPC hosting, Stage 0 OCR, "
         "and mandatory officer sign-off); <b>NO-GO</b> for autonomous AI credit approval or rejection.",
-        "• <b>Mandatory AI-Use Disclosure:</b> This study utilized <b>ChatGPT (OpenAI Free Tier Auto)</b> for Live Browser Benchmark Runs 1 &amp; 3 "
-        "and <b>DeepSeek-R1 (DeepThink)</b> for Live Browser Benchmark Runs 2 &amp; 4. All Python pipeline code, synthetic <i>faker</i> data "
-        "generation, 50-case bulk evaluations, 30-case ground-truth scoring, and statistical aggregations were computed deterministically in "
+        "• <b>Mandatory AI-Use Disclosure:</b> This study utilized <b>ChatGPT (OpenAI Free Tier Auto)</b> for Historical Manual Browser Runs 1 &amp; 3 "
+        "and <b>DeepSeek-R1 (DeepThink)</b> for Historical Manual Browser Runs 2 &amp; 4. All Python pipeline code, synthetic <i>faker</i> data "
+        "generation, 50-case bulk evaluations, 30-case fallback scoring (<i>deterministic_python_fallback</i>), and aggregations ran locally in "
         "Python, with full-resolution screenshots archived in <i>evidence/screenshots/</i>.",
     ]:
         story.append(Paragraph(item, styles["bullet"]))
