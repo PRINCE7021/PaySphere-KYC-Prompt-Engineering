@@ -2,7 +2,7 @@
 
 **Student:** Prince Singh | **Roll No:** `150096725168` | **Institution:** ITM Skills University  
 **Course:** B.Tech CSE (2025–29) — AI and Prompt Engineering (Semester II) | **Case Study:** No. 67 (Variant B)  
-**Submission Date:** December 6, 2026
+**Repository:** https://github.com/PRINCE7021/PaySphere-KYC-Prompt-Engineering | **Submission Date:** December 6, 2026
 
 ---
 
@@ -42,6 +42,12 @@ Manual review causes three operational bottlenecks: **(1)** slow **12–15 min/p
 - **Step 3 — 6-Block Prompt Library & Iterative Refinement (`prompts/prompt_library.md`):** Built tagged templates parsed at runtime by `PromptLibraryLoader` containing all **six building blocks** (*Role, Context, Task, Constraints, Examples, Format*), `[placeholders]`, 9 modular sub-components, and paired sample inputs/outputs (`APP_001`, `APP_002`, `APP_004`, `APP_018`). Evolved prompts one variable at a time (`v1.0 -> v1.1 -> v1.2`) to prevent `0`-coercion and split form/attachment namespaces.
 - **Step 4 — Live Testing (ChatGPT & DeepSeek-R1) + Transparent Execution Modes:** After Stage 1 scrubbing, we ran controlled live browser evaluations in **ChatGPT** and **DeepSeek-R1** (`10` fresh ChatGPT reliability runs on `APP_001`; all `30` cases `APP_001–APP_030` audited live on DeepSeek-R1). Locally, `auto | llm | deterministic` execution enforces 26-field provenance checks against sanitized text and logs `deterministic_python_fallback` (while Python `.env` HTTP API scripts log `NOT_EXECUTED_API_UNAVAILABLE` offline without paid keys).
 
+#### Concrete End-to-End Packet Trace (Stage 1 Scrubbed Input -> Stage 4 Audited Output)
+| Packet | Stage 1 & Stage 2 Extraction (Separated Namespaces) | Stage 3 Checksum & Stage 4 HITL Officer Decision |
+| :--- | :--- | :--- |
+| **`APP_004` (Malnad Mart)** | Owner PII masked to `[REDACTED_*]`; `main_form` (`5.20M` turnover, ID `1068`) isolated from bank/reg attachments (`3.74M` credits, ID `1086`). | Flags **`-28.08%`** turnover drop + **`1068`/`1086`** digit swap -> `FLAGGED_DISCREPANCY / HIGH / PENDING_OFFICER_SIGN_OFF`. |
+| **`APP_018` (Crescent Dist.)** | Main Form `requested_tenure_months = [NOT PROVIDED]` while bank mandate states `18` mo; 26-field source provenance checked against packet text. | Preserves **`null`** (never coerces `0`) -> tenure `UNVERIFIABLE_MISSING_DATA / INCOMPLETE_KYC / PENDING_OFFICER_SIGN_OFF`. |
+
 ---
 
 ## Page 2 — Tool Comparison (ChatGPT vs. DeepSeek-R1) & Core Business Findings
@@ -65,7 +71,7 @@ Using identical Stage 1 PII-scrubbed `v1.2` prompts (Temporary Chat OFF, persist
 ### 4. Core Business Findings Across All 50 Packets (*"Which onboarding checks fail most often?"*)
 Executing the full 50-packet workflow in `deterministic_python_fallback` finished in **`80.45 ms`** (`~1.61 ms`/packet), cleanly classifying **32 clean packets (64.0%)** and isolating **18 defective packets (36.0%)** containing **26 individual check failures** (`3` flagged-&-incomplete, `12` discrepant, `3` incomplete KYC):
 
-| Rank | Onboarding Check Category | Failed | % of 50 | Share of 26 | Observed Evidence & Root Cause in Dataset |
+| Rank | Onboarding Check Category | Failed | % of 50 | % of 26 | Observed Evidence & Root Cause in Dataset |
 | :---: | :--- | :---: | :---: | :---: | :--- |
 | **1** | **Annual Turnover Mismatch (Form vs. Bank)** | **9** | **18.0%** | **34.6%** | Merchants overstated declared turnover `+22%` to `+40%` above verified bank credits. |
 | **2** | **Missing Mandatory KYC / Form Fields** | **6** | **12.0%** | **23.1%** | 8 gaps: cancelled cheque (3), address proof (2), BO (1), tenure/turnover `[NOT PROVIDED]` (2). |
@@ -96,13 +102,19 @@ Executing the full 50-packet workflow in `deterministic_python_fallback` finishe
 
 ---
 
-### 6. Solution Evaluation Rubric (`2.50 -> 4.80 / 5.00`), Productivity & Limitations
-- **5-Criterion Weighted Rubric (Manual Baseline `2.50/5.00` vs. `v1.2` Assistant `4.80/5.00`):** Fact/Null Handling (`20%`: `2.0->5.0`), Mismatch & ID Recall (`25%`: `2.0->5.0`), PII Boundary (`20%`: `2.5->4.6`; `-0.4` regex vs NER), Standardization & Sample I/O (`20%`: `2.5->5.0`), and HITL Readiness (`15%`: `4.0->4.2`; `-0.8` missing OCR & offline API keys).
+### 6. Weighted Solution Evaluation Rubric (`2.50 -> 4.80 / 5.00`), Impact & Limitations
+
+| Rubric Criterion (Weight) | Manual | `v1.2` | Observed Evidence & Scoring Rationale |
+| :--- | :---: | :---: | :--- |
+| **C1. Fact & Null Handling (`20%`)** | `2.0` | **`5.0`** | Preserves `null` (`APP_018`) without `0`-coercion; 26-field provenance grounded against sanitized input. |
+| **C2. Mismatch & ID Recall (`25%`)** | `2.0` | **`5.0`** | Detects `26/26` failures incl. `1068`/`1086`, `1476`/`1467` & GSTIN swaps (`30/30` Python & DeepSeek-R1). |
+| **C3. Privacy & PII Boundary (`20%`)** | `2.5` | **`4.6`** | Gate 1 fails closed via `PIIGateError` (`-0.4`: structured regex requires statistical NER for free text). |
+| **C4. Standardization & Sample I/O (`20%`)** | `2.5` | **`5.0`** | Validated JSON, CSV logs, paired prompt sample I/O (Section 6), and `50` uniform officer notes. |
+| **C5. HITL & Prod Readiness (`15%`)** | `4.0` | **`4.2`** | `50/50` `PENDING` lock + `10/10` live ChatGPT (`-0.8`: no Stage 0 OCR and unexecuted offline `.env` API). |
+| **Weighted Total Score (`100%`)** | **`2.50`** | **`4.80`** | **`+2.30`-point (`+92%`) quality improvement** across `25/25` passing unit & integration tests. |
+
 - **Productivity Impact (`500/mo`):** Estimated manual reading drops from **~12–15 min/packet** (~100–125 hrs/mo) to **~3 min/packet** (~25 hrs/mo, **~75–80% estimated savings**) alongside measured triage times of **`80.45 ms`** (Python fallback) and **`11.64–25.39 s`** (live browser).
-- **Known Technical Limitations:**
-  1. *OCR Is NOT Implemented:* Pipeline ingests digital `.txt`/`.json` packets only; scanned PDFs/images require Stage 0 OCR.
-  2. *Regex vs. NER PII & Offline Python APIs:* Free-text paragraphs need statistical NER in production, and automated `.env` Python HTTP API benchmarks stay unexecuted (`NOT_EXECUTED_API_UNAVAILABLE`) offline.
-  3. *LLM Risk Subjectivity:* Resolved cleanly by deterministic Python Stage 4 risk rules.
+- **Known Technical Limitations:** (1) *OCR Is NOT Implemented:* Pipeline ingests digital `.txt`/`.json` packets only; scanned PDFs/images require Stage 0 OCR. (2) *Regex vs. NER PII & Offline Python APIs:* Free-text paragraphs need statistical NER in production, and automated `.env` Python HTTP API benchmarks stay unexecuted (`NOT_EXECUTED_API_UNAVAILABLE`) offline. (3) *LLM Risk Subjectivity:* Resolved cleanly by deterministic Python Stage 4 risk rules.
 
 ---
 

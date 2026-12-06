@@ -165,7 +165,7 @@ def build_styles() -> dict[str, ParagraphStyle]:
     }
 
 
-def make_table(rows: list[list[Paragraph]], col_widths: list[float]) -> Table:
+def make_table(rows: list[list[Paragraph]], col_widths: list[float], top_bottom_pad: float = 2.8) -> Table:
     """Create a monochrome white-background table with thin black borders."""
     tbl = Table(rows, colWidths=col_widths, repeatRows=1)
     tbl.setStyle(
@@ -177,10 +177,10 @@ def make_table(rows: list[list[Paragraph]], col_widths: list[float]) -> Table:
                 ("BOX", (0, 0), (-1, -1), 0.85, BLACK),
                 ("LINEBELOW", (0, 0), (-1, 0), 0.95, BLACK),
                 ("VALIGN", (0, 0), (-1, -1), "TOP"),
-                ("LEFTPADDING", (0, 0), (-1, -1), 4.5),
-                ("RIGHTPADDING", (0, 0), (-1, -1), 4.5),
-                ("TOPPADDING", (0, 0), (-1, -1), 3.2),
-                ("BOTTOMPADDING", (0, 0), (-1, -1), 3.2),
+                ("LEFTPADDING", (0, 0), (-1, -1), 4.2),
+                ("RIGHTPADDING", (0, 0), (-1, -1), 4.2),
+                ("TOPPADDING", (0, 0), (-1, -1), top_bottom_pad),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), top_bottom_pad),
             ]
         )
     )
@@ -251,9 +251,9 @@ def generate_pdf() -> int:
     story.append(
         Paragraph(
             "<b>Student Name:</b> Prince Singh &nbsp;|&nbsp; <b>Roll No:</b> 150096725168 &nbsp;|&nbsp; "
-            "<b>Institution:</b> ITM Skills University<br/>"
-            "<b>Course:</b> B.Tech CSE (2025–29) — AI and Prompt Engineering (Case Study No. 67, Variant B) &nbsp;|&nbsp; "
-            "<b>Date:</b> December 6, 2026",
+            "<b>Institution:</b> ITM Skills University &nbsp;|&nbsp; <b>Date:</b> December 6, 2026<br/>"
+            "<b>Course:</b> B.Tech CSE (AI &amp; Prompt Eng., Case Study 67, Variant B) &nbsp;|&nbsp; "
+            "github.com/PRINCE7021/PaySphere-KYC-Prompt-Engineering",
             styles["subtitle"],
         )
     )
@@ -294,14 +294,22 @@ def generate_pdf() -> int:
     ]:
         story.append(Paragraph(step_text, styles["bullet"]))
 
-    workflow_ascii = (
-        "[Raw Packet] --> Stage 1: PII Scrubbing    --> Gate 1 (Verify zero raw email/phone/PAN/Aadhaar/UPI & 4 sections)\n"
-        "             --> Stage 2: Fact Extraction  --> Gate 2 (Separated main_form/attachments JSON + 26-field provenance)\n"
-        "             --> Stage 3: KYC & 5-Pair Audit --> Gate 3 (Completeness check + exact INR, %, month, ID comparisons)\n"
-        "             --> Stage 4: Officer Brief    --> Gate 4 (Hard Lock: PENDING_OFFICER_SIGN_OFF) --> [Human Officer]"
-    )
-    story.append(make_boxed_diagram(workflow_ascii, usable_w, styles))
-    story.append(Spacer(1, 2))
+    flow_rows = [
+        [
+            Paragraph("1. PII Scrub -&gt; Gate 1", styles["th_center"]),
+            Paragraph("2. Extract JSON -&gt; Gate 2", styles["th_center"]),
+            Paragraph("3. 5-Pair Audit -&gt; Gate 3", styles["th_center"]),
+            Paragraph("4. Officer Note -&gt; Gate 4", styles["th_center"]),
+        ],
+        [
+            Paragraph("Masks names, email, phone, PAN, Aadhaar, UPI, acct. Fails closed if PII leaks or &lt;4 sections.", styles["td"]),
+            Paragraph("Splits main_form vs. attachments + 26-field provenance. Grounding check rejects unsupported claims.", styles["td"]),
+            Paragraph("Audits KYC completeness + exact INR, %, month, GSTIN &amp; ID match (strict 0% ID/tenure).", styles["td"]),
+            Paragraph("Assigns deterministic risk rating &amp; brief. Hard Lock:<br/><i>PENDING_OFFICER_<br/>SIGN_OFF</i>.", styles["td"]),
+        ],
+    ]
+    story.append(make_table(flow_rows, [usable_w * 0.25] * 4, top_bottom_pad=2.5))
+    story.append(Spacer(1, 3))
     for step_text in [
         "• <b>Step 3 — 6-Block Prompt Library &amp; Iterative Tuning (prompts/prompt_library.md):</b> Built tagged templates loaded at runtime by "
         "<i>PromptLibraryLoader</i> using all six blocks (Role, Context, Task, Constraints, Examples, Format), <i>[placeholders]</i>, 9 sub-components, "
@@ -312,6 +320,26 @@ def generate_pdf() -> int:
         "<i>deterministic_python_fallback</i> (with API scripts reporting <i>NOT_EXECUTED_API_UNAVAILABLE</i> offline without paid <i>.env</i> keys).",
     ]:
         story.append(Paragraph(step_text, styles["bullet"]))
+
+    story.append(Paragraph("Concrete End-to-End Packet Trace (Stage 1 Scrubbed Input -&gt; Stage 4 Audited Output)", styles["h2"]))
+    trace_rows = [
+        [
+            Paragraph("Packet", styles["th"]),
+            Paragraph("Stage 1 &amp; Stage 2 Extraction (Separated Namespaces)", styles["th"]),
+            Paragraph("Stage 3 Checksum &amp; Stage 4 HITL Officer Decision", styles["th"]),
+        ],
+        [
+            Paragraph("<b>APP_004</b><br/>Malnad Mart", styles["td"]),
+            Paragraph("Owner PII masked to <i>[REDACTED_*]</i>; main_form (5.20M turnover, ID <i>1068</i>) isolated from bank/reg attachments (3.74M credits, ID <i>1086</i>).", styles["td"]),
+            Paragraph("Flags <b>-28.08%</b> turnover drop + <b>1068/1086</b> digit swap -&gt; <i>FLAGGED_DISCREPANCY / HIGH / PENDING_OFFICER_SIGN_OFF</i>.", styles["td"]),
+        ],
+        [
+            Paragraph("<b>APP_018</b><br/>Crescent Dist.", styles["td"]),
+            Paragraph("Main Form <i>requested_tenure_months = [NOT PROVIDED]</i> while bank mandate states 18 mo; 26-field source provenance checked against packet text.", styles["td"]),
+            Paragraph("Preserves <b>null</b> (never coerces 0) -&gt; tenure <i>UNVERIFIABLE_MISSING_DATA / INCOMPLETE_KYC / PENDING_OFFICER_SIGN_OFF</i>.", styles["td"]),
+        ],
+    ]
+    story.append(make_table(trace_rows, [usable_w * 0.14, usable_w * 0.43, usable_w * 0.43], top_bottom_pad=2.5))
 
     # =========================================================================
     # PAGE 2 — TOOL COMPARISON (CHATGPT VS DEEPSEEK-R1) & BUSINESS FINDINGS
@@ -394,7 +422,7 @@ def generate_pdf() -> int:
             Paragraph("Onboarding Check Category", styles["th"]),
             Paragraph("Failed", styles["th_center"]),
             Paragraph("% of 50", styles["th_center"]),
-            Paragraph("Share of 26", styles["th_center"]),
+            Paragraph("% of 26", styles["th_center"]),
             Paragraph("Observed Evidence &amp; Root Cause in Dataset", styles["th"]),
         ],
         [Paragraph("1", styles["td_center"]), Paragraph("<b>Annual Turnover Mismatch (Form vs Bank)</b>", styles["td"]), Paragraph("<b>9</b>", styles["td_center"]), Paragraph("<b>18.0%</b>", styles["td_center"]), Paragraph("<b>34.6%</b>", styles["td_center"]), Paragraph("Merchants overstated declared turnover +22% to +40% above verified bank credits.", styles["td"])],
@@ -404,7 +432,7 @@ def generate_pdf() -> int:
         [Paragraph("5", styles["td_center"]), Paragraph("Business Reg ID Mismatch (Form vs Reg Doc)", styles["td"]), Paragraph("2", styles["td_center"]), Paragraph("4.0%", styles["td_center"]), Paragraph("7.7%", styles["td_center"]), Paragraph("Trailing 2-digit transpositions (1068 vs 1086 in APP_004; 1476 vs 1467 in APP_028).", styles["td"])],
         [Paragraph("6", styles["td_center"]), Paragraph("GSTIN Mismatch (Form vs GST Certificate)", styles["td"]), Paragraph("2", styles["td_center"]), Paragraph("4.0%", styles["td_center"]), Paragraph("7.7%", styles["td_center"]), Paragraph("Trailing 2-character mismatch between Form GSTIN and GST Certificate (APP_015, 043).", styles["td"])],
     ]
-    story.append(make_table(freq_rows, [usable_w * 0.06, usable_w * 0.29, usable_w * 0.07, usable_w * 0.08, usable_w * 0.10, usable_w * 0.40]))
+    story.append(make_table(freq_rows, [usable_w * 0.06, usable_w * 0.29, usable_w * 0.07, usable_w * 0.08, usable_w * 0.09, usable_w * 0.41]))
     story.append(Spacer(1, 3))
     story.append(
         Paragraph(
@@ -440,22 +468,59 @@ def generate_pdf() -> int:
         )
     )
 
-    story.append(Paragraph("6. Solution Evaluation Rubric (2.50 -&gt; 4.80/5.00), Productivity &amp; Limitations", styles["h1"]))
+    story.append(Paragraph("6. Weighted Solution Evaluation Rubric (2.50 -&gt; 4.80/5.00), Impact &amp; Limitations", styles["h1"]))
+    rubric_rows = [
+        [
+            Paragraph("Rubric Criterion (Weight)", styles["th"]),
+            Paragraph("Manual", styles["th_center"]),
+            Paragraph("v1.2", styles["th_center"]),
+            Paragraph("Observed Evidence &amp; Scoring Rationale", styles["th"]),
+        ],
+        [
+            Paragraph("<b>C1. Fact &amp; Null Handling (20%)</b>", styles["td"]),
+            Paragraph("2.0", styles["td_center"]),
+            Paragraph("<b>5.0</b>", styles["td_center"]),
+            Paragraph("Preserves <i>null</i> (APP_018) without 0-coercion; 26-field provenance grounded against sanitized input.", styles["td"]),
+        ],
+        [
+            Paragraph("<b>C2. Mismatch &amp; ID Recall (25%)</b>", styles["td"]),
+            Paragraph("2.0", styles["td_center"]),
+            Paragraph("<b>5.0</b>", styles["td_center"]),
+            Paragraph("Detects 26/26 failures incl. 1068/1086, 1476/1467 &amp; GSTIN swaps (30/30 Python &amp; DeepSeek-R1).", styles["td"]),
+        ],
+        [
+            Paragraph("<b>C3. Privacy &amp; PII Boundary (20%)</b>", styles["td"]),
+            Paragraph("2.5", styles["td_center"]),
+            Paragraph("<b>4.6</b>", styles["td_center"]),
+            Paragraph("Gate 1 fails closed via <i>PIIGateError</i> (-0.4: structured regex requires statistical NER for free text).", styles["td"]),
+        ],
+        [
+            Paragraph("<b>C4. Standardization &amp; Sample I/O (20%)</b>", styles["td"]),
+            Paragraph("2.5", styles["td_center"]),
+            Paragraph("<b>5.0</b>", styles["td_center"]),
+            Paragraph("Validated JSON, CSV logs, paired prompt sample I/O (Section 6), and 50 uniform officer notes.", styles["td"]),
+        ],
+        [
+            Paragraph("<b>C5. HITL &amp; Prod Readiness (15%)</b>", styles["td"]),
+            Paragraph("4.0", styles["td_center"]),
+            Paragraph("<b>4.2</b>", styles["td_center"]),
+            Paragraph("50/50 PENDING lock + 10/10 live ChatGPT (-0.8: no Stage 0 OCR and unexecuted offline <i>.env</i> API).", styles["td"]),
+        ],
+        [
+            Paragraph("<b>Weighted Total Score (100%)</b>", styles["td"]),
+            Paragraph("<b>2.50</b>", styles["td_center"]),
+            Paragraph("<b>4.80</b>", styles["td_center"]),
+            Paragraph("<b>+2.30-point (+92%) quality improvement</b> across 25/25 passing unit &amp; integration tests.", styles["td"]),
+        ],
+    ]
+    story.append(make_table(rubric_rows, [usable_w * 0.29, usable_w * 0.08, usable_w * 0.07, usable_w * 0.56], top_bottom_pad=2.1))
+    story.append(Spacer(1, 2.5))
     story.append(
         Paragraph(
-            f"<b>5-Criterion Weighted Rubric (Manual Baseline 2.50/5.00 vs. v1.2 Assistant 4.80/5.00):</b> Fact/Null Handling (20%: 2.0-&gt;5.0), "
-            "Mismatch &amp; ID Recall (25%: 2.0-&gt;5.0), PII Boundary (20%: 2.5-&gt;4.6; -0.4 regex vs NER), Standardization &amp; Sample I/O (20%: 2.5-&gt;5.0), "
-            "and HITL Readiness (15%: 4.0-&gt;4.2; -0.8 missing OCR &amp; offline API keys). "
-            f"<b>Productivity Impact (500/mo):</b> Estimated manual reading drops from ~12–15 min/packet (~100–125 hrs/mo) to ~3 min/packet (~25 hrs/mo, "
-            f"<b>~75–80% estimated savings</b>) alongside measured triage times of <b>{v12_ms:.2f} ms</b> (Python fallback) and <b>11.64–25.39 s</b> (live browser).",
-            styles["body"],
-        )
-    )
-    story.append(
-        Paragraph(
-            "<b>Known Technical Limitations:</b> (1) <i>OCR Is NOT Implemented:</i> Pipeline ingests digital text/JSON only; scanned PDFs/images require Stage 0 OCR. "
-            "(2) <i>Regex vs. NER PII &amp; Offline Python APIs:</i> Free-text paragraphs need statistical NER in production, and automated <i>.env</i> Python HTTP API benchmarks "
-            "stay unexecuted (<i>NOT_EXECUTED_API_UNAVAILABLE</i>) offline. (3) <i>LLM Risk Subjectivity:</i> Resolved by deterministic Python Stage 4 risk rules.",
+            f"<b>Productivity &amp; Technical Boundaries:</b> Estimated officer review drops from ~12–15 min/packet (~100–125 hrs/mo) to ~3 min/packet "
+            f"(~25 hrs/mo, <b>~75–80% estimated savings</b>) alongside measured runtimes of <b>{v12_ms:.2f} ms</b> (Python fallback) and <b>11.64–25.39 s</b> "
+            "(live browser). <i>Known Limitations:</i> (1) <i>No Stage 0 OCR</i> (digital text/JSON only); (2) <i>Regex PII</i> needs statistical NER for unstructured "
+            "paragraphs and <i>.env</i> Python HTTP API scripts stay at <i>NOT_EXECUTED_API_UNAVAILABLE</i> offline; (3) <i>LLM risk subjectivity</i> resolved via Stage 4 rules.",
             styles["body"],
         )
     )
