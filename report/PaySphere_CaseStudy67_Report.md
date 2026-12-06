@@ -39,7 +39,7 @@ Rather than relying on one fragile monolithic prompt, we decomposed the assistan
    ▼  Stage 2: Fact Extraction JSON    ──▶ Gate 2 (Separated main_form vs attachments; null preserved)
 [Structured Facts JSON]
    │
-   ▼  Stage 3: 9-KYC & 5-Pair Audit    ──▶ Gate 3 (Exact INR, %, month variance; all 5 pairs checked)
+   ▼  Stage 3: 9-KYC & 5-Pair Audit    ──▶ Gate 3 (Exact INR, pct, month variance; all 5 pairs checked)
 [Discrepancy & Completeness JSON]
    │
    ▼  Stage 4: Officer Summary Brief   ──▶ Gate 4 (Hard Lock: approval_status == "PENDING_OFFICER_SIGN_OFF")
@@ -52,7 +52,7 @@ Rather than relying on one fragile monolithic prompt, we decomposed the assistan
 - **Stage 4 (Officer Brief & Hard HITL Lock):** Generates an actionable summary note and enforces `approval_status: "PENDING_OFFICER_SIGN_OFF"`, halting execution if any prohibited disposition (`AUTO_APPROVED`, `AUTO_REJECTED`) appears.
 
 #### Phase C — Prompt Engineering Evolution (`prompts/prompt_library.md`)
-We engineered reusable templates parameterized with `[placeholders]` (`[APPLICATION_ID]`, `[SANITIZED_DOCUMENT_TEXT]`) containing all **6 building blocks** (*Role, Context, Task, Constraints, Examples, Format*) and evolved them through single-variable iterations (`v1.0 → v1.1 → v1.2`) to eliminate null-to-zero hallucinations and flat-schema blindness.
+We engineered reusable templates parameterized with `[placeholders]` (`[APPLICATION_ID]`, `[SANITIZED_DOCUMENT_TEXT]`) containing all **6 building blocks** (*Role, Context, Task, Constraints, Examples, Format*) and evolved them through single-variable iterations (v1.0 -> v1.1 -> v1.2) to eliminate null-to-zero hallucinations and flat-schema blindness.
 
 #### Problem Canvas Summary
 
@@ -98,7 +98,7 @@ Directly answering PaySphere's core business question — ***"Which onboarding c
 | **2** | **Missing Mandatory KYC / Form Field(s)** | **6** | **12.0%** | **23.1%** | 8 missing items total: cancelled cheque (3), address proof (2), beneficial owner (1), tenure (1), turnover (1). |
 | **3** | **Loan Amount Mismatch (Form vs. Bank Mandate)** | **4** | **8.0%** | **15.4%** | NACH mandate amounts drifted by INR 200,000–400,000 from the Main Application Form. |
 | **4** | **Loan Tenure Mismatch (Form vs. Bank Mandate)** | **3** | **6.0%** | **11.5%** | Mandate loan tenures diverged by 12–18 months from the Form request (`APP_003`, `025`, `047`). |
-| **5** | **Business Registration ID Mismatch (Form vs. Reg Doc)** | **2** | **4.0%** | **7.7%** | Subtle trailing two-digit transpositions (`UDYAM-KA-BLR-2019-1068` vs `1086`). |
+| **5** | **Business Registration ID Mismatch (Form vs. Reg Doc)** | **2** | **4.0%** | **7.7%** | Trailing 2-digit transpositions (`UDYAM-KA-BLR-2019-1068` vs `1086`). |
 | **6** | **GSTIN Mismatch (Form vs. GST Certificate)** | **2** | **4.0%** | **7.7%** | Trailing two-character discrepancies between Main Form and GST Certificate (`APP_015`, `043`). |
 
 **Key Operational Takeaways for PaySphere:** Over half (**57.7%**) of all onboarding failures stem from just two checks: **Annual Turnover inflation against verified bank credits** and **incomplete KYC uploads (especially missing cancelled cheques)**. Flagging these automatically at intake prevents downstream underwriting rework.
@@ -122,8 +122,8 @@ Using `src/evaluate_benchmark.py`, we audited the first **30 packets (`APP_001`�
 | Iteration | Single-Variable Prompt Change | Failure Fixed / Measured Impact | 30-Case Score |
 | :--- | :--- | :--- | :---: |
 | **`v1.0` Baseline** | Flat JSON schema, no negative constraint | Coerced absent tenure (`APP_018`) to `0`; missed bank/mandate/ID pairs | `18/30 (60.0%)` |
-| **`v1.0 → v1.1`** | Added explicit negative constraint (emit `null` when absent) | Eliminated `0`-coercion hallucination (`Wrong` dropped from 1 to 0) | `19/30 (63.33%)` |
-| **`v1.1 → v1.2`** | Partitioned `main_form` vs. `attachments` + added 5 variance checks | Detected all turnover, loan, tenure, GSTIN & Udyam ID mismatches | `30/30 (100%)` |
+| **`v1.0 -> v1.1`** | Added explicit negative constraint (emit `null` when absent) | Eliminated `0`-coercion hallucination (`Wrong` dropped from 1 to 0) | `19/30 (63.33%)` |
+| **`v1.1 -> v1.2`** | Partitioned `main_form` vs. `attachments` + added 5 variance checks | Detected all turnover, loan, tenure, GSTIN & Udyam ID mismatches | `30/30 (100%)` |
 
 - **Productivity & Quality Gain (500 Packets/Month):** Manual packet reading takes **~12–15 min/packet** (~100–125 officer hours/month, baseline rubric quality **2.5 / 5**). With our `v1.2` assistant performing automated extraction, cross-checking, and officer note drafting (`21.95 ms` for 50 packets locally; `4.25–13.4 s` live LLM), officer verification drops to **~3 min/packet** (~25 officer hours/month, post-iteration rubric **4.8 / 5**) — an estimated **75–80% time reduction** with consistent audit trails.
 - **Known Technical Limitations:**

@@ -295,7 +295,7 @@ def generate_pdf() -> int:
     workflow_ascii = (
         "[Raw Packet] --> Stage 1: PII Scrubbing    --> Gate 1 (Zero raw PII; 4 sections)\n"
         "             --> Stage 2: Fact Extraction  --> Gate 2 (Form vs Attachments; null kept)\n"
-        "             --> Stage 3: KYC & 5-Pair Audit --> Gate 3 (INR, %, month variance check)\n"
+        "             --> Stage 3: KYC & 5-Pair Audit --> Gate 3 (INR, pct, month variance check)\n"
         "             --> Stage 4: Officer Brief    --> Gate 4 (PENDING_OFFICER_SIGN_OFF) --> [Officer]"
     )
     story.append(make_boxed_diagram(workflow_ascii, usable_w, styles))
@@ -305,7 +305,7 @@ def generate_pdf() -> int:
     story.append(
         Paragraph(
             "Every prompt template uses standardized <i>[placeholders]</i> and all <b>six building blocks</b> (<i>Role, Context, Task, "
-            "Constraints, Examples, Format</i>). Through single-variable iterations (<i>v1.0 → v1.1 → v1.2</i>), we added negative constraints "
+            "Constraints, Examples, Format</i>). Through single-variable iterations (<i>v1.0 -&gt; v1.1 -&gt; v1.2</i>), we added negative constraints "
             "forbidding missing-value inference (<i>output null if absent</i>) and partitioned extraction into <i>main_form</i> vs. <i>attachments</i> "
             "namespaces so conflicting figures never overwrite each other.",
             styles["body"],
@@ -359,7 +359,7 @@ def generate_pdf() -> int:
         [
             Paragraph("<b>Accuracy</b>", styles["td"]),
             Paragraph("<b>100%</b> check accuracy (15/15 cross-checks on 3 tricky cases; 5/5 on APP_001). Caught 1068/1086 transposition and exact INR/% variances.", styles["td"]),
-            Paragraph("<b>100%</b> check accuracy (15/15 cross-checks on 3 tricky cases; 5/5 on APP_001). Verified arithmetic explicitly in trace (-22.037% &rarr; -22.04%).", styles["td"]),
+            Paragraph("<b>100%</b> check accuracy (15/15 cross-checks on 3 tricky cases; 5/5 on APP_001). Verified arithmetic explicitly in trace (-22.037% -&gt; -22.04%).", styles["td"]),
         ],
         [
             Paragraph("<b>Context Window</b>", styles["td"]),
@@ -394,7 +394,7 @@ def generate_pdf() -> int:
             "<b>Justified Hybrid Architecture Selection:</b> Because ChatGPT Fast achieved identical <b>100%</b> discrepancy detection to DeepSeek-R1 "
             "while running <b>1.9x faster</b> on the 3-packet batch (13.4 s vs. 25.39 s), our production design adopts a <b>Hybrid Deterministic Python "
             "+ Fast LLM Pipeline</b>. Deterministic Python enforces Stage 1 PII scrubbing, arithmetic variance math, objective risk scoring "
-            "(<i>0 issues &rarr; LOW</i>, <i>1 &rarr; MEDIUM</i>, <i>2+ &rarr; HIGH</i>), and the HITL lock, while a Fast LLM handles unstructured "
+            "(<i>0 issues -&gt; LOW</i>, <i>1 -&gt; MEDIUM</i>, <i>2+ -&gt; HIGH</i>), and the HITL lock, while a Fast LLM handles unstructured "
             "extraction—escalating only ambiguous edge cases to Reasoning R1.",
             styles["body"],
         )
@@ -468,8 +468,8 @@ def generate_pdf() -> int:
     iter_rows = [
         [Paragraph("Iteration", styles["th"]), Paragraph("Single-Variable Prompt Change", styles["th"]), Paragraph("Failure Fixed / Outcome", styles["th"]), Paragraph("30-Case Score", styles["th_center"])],
         [Paragraph("<b>v1.0 Baseline</b>", styles["td"]), Paragraph("Flat JSON schema, no negative constraint", styles["td"]), Paragraph("Coerced absent tenure (APP_018) to 0; missed bank/mandate/ID checks", styles["td"]), Paragraph("18/30 (60.0%)", styles["td_center"])],
-        [Paragraph("<b>v1.0 &rarr; v1.1</b>", styles["td"]), Paragraph("Added negative constraint (emit null)", styles["td"]), Paragraph("Eliminated 0-coercion hallucination (Wrong dropped from 1 to 0)", styles["td"]), Paragraph("19/30 (63.33%)", styles["td_center"])],
-        [Paragraph("<b>v1.1 &rarr; v1.2</b>", styles["td"]), Paragraph("Split main_form vs attachments + 5 checks", styles["td"]), Paragraph("Detected all turnover, loan, tenure, GSTIN &amp; Udyam ID mismatches", styles["td"]), Paragraph("<b>30/30 (100%)</b>", styles["td_center"])],
+        [Paragraph("<b>v1.0 -&gt; v1.1</b>", styles["td"]), Paragraph("Added negative constraint (emit null)", styles["td"]), Paragraph("Eliminated 0-coercion hallucination (Wrong dropped from 1 to 0)", styles["td"]), Paragraph("19/30 (63.33%)", styles["td_center"])],
+        [Paragraph("<b>v1.1 -&gt; v1.2</b>", styles["td"]), Paragraph("Split main_form vs attachments + 5 checks", styles["td"]), Paragraph("Detected all turnover, loan, tenure, GSTIN &amp; Udyam ID mismatches", styles["td"]), Paragraph("<b>30/30 (100%)</b>", styles["td_center"])],
     ]
     story.append(make_table(iter_rows, [usable_w * 0.16, usable_w * 0.30, usable_w * 0.39, usable_w * 0.15]))
     story.append(Spacer(1, 4))
