@@ -344,20 +344,19 @@ def generate_pdf() -> int:
     story.append(Paragraph("PAGE 2 — LIVE MULTI-MODEL TESTING &amp; CORE BUSINESS FINDINGS", styles["page_banner"]))
     story.append(HRFlowable(width="100%", thickness=0.8, color=BLACK, spaceBefore=0, spaceAfter=5))
 
-    story.append(Paragraph("3. Historical Browser Evaluation &amp; API Comparison Framework (src/model_comparison.py)", styles["h1"]))
+    story.append(Paragraph("3. Live Web Browser Evaluation &amp; API Comparison Framework (src/model_comparison.py)", styles["h1"]))
     story.append(
         Paragraph(
-            "After Stage 1 PII scrubbing, we ran <b>4 historical live browser prompts</b> with persistent chat history (<i>evidence/screenshots/</i>) "
-            "and built <i>src/model_comparison.py</i> for automated <i>.env</i> API benchmarks (logged <i>NOT_EXECUTED_API_UNAVAILABLE</i> offline):",
+            "After Stage 1 PII scrubbing, we ran <b>controlled live browser benchmarks</b> with persistent chat history (<i>evidence/screenshots/</i>) "
+            "and built <i>src/model_comparison.py</i> for automated <i>.env</i> API comparisons (logged <i>NOT_EXECUTED_API_UNAVAILABLE</i> offline):",
             styles["body"],
         )
     )
     for item in [
-        "• <b>Batch Tricky Audit (Runs 1 &amp; 2):</b> Both <b>ChatGPT (Auto, Fast Mode, Think OFF)</b> and <b>DeepSeek-R1 (DeepThink ON)</b> "
-        "received identical Stage 1 scrubbed payloads containing three multi-error packets: <i>APP_002</i> (turnover mismatch + missing cancelled cheque), "
-        "<i>APP_003</i> (loan amount + tenure mismatch), and <i>APP_004</i> (turnover mismatch + subtle <i>1068</i> vs. <i>1086</i> Udyam ID transposition).",
-        "• <b>Consistency Verification (Runs 3 &amp; 4):</b> Both models independently audited clean Case #01 (<i>APP_001</i>, Kaveri Foods) "
-        "to confirm deterministic JSON structure and exact agreement with our local Python baseline.",
+        "• <b>Paired Comparison &amp; 10-Run ChatGPT Reliability:</b> ChatGPT (Auto, Think OFF) vs. DeepSeek-R1 (DeepThink ON) audited <i>APP_002–004</i> &amp; "
+        "<i>APP_001</i> (Runs 1–4), and ChatGPT completed <b>10 fresh persistent conversations on APP_001</b> (11.64 s avg, 5.74–15.66 s, 10/10 consistent).",
+        "• <b>Full 30-Case Live DeepSeek-R1 Audit:</b> DeepSeek-R1 audited all <b>30 cases (APP_001–APP_030)</b> live across Run 4, Run 2, and Batches 1–5 "
+        "(13.43–25.39 s/batch), matching 30/30 extraction, <i>null</i> preservation (APP_018), and verification statuses (25/30 risk-tier match).",
     ]:
         story.append(Paragraph(item, styles["bullet"]))
 
@@ -370,18 +369,18 @@ def generate_pdf() -> int:
         ],
         [
             Paragraph("<b>Accuracy</b>", styles["td"]),
-            Paragraph("<b>100%</b> check accuracy (15/15 cross-checks on 3 tricky cases; 5/5 on APP_001). Caught 1068/1086 transposition and exact INR/% variances.", styles["td"]),
-            Paragraph("<b>100%</b> check accuracy (15/15 cross-checks on 3 tricky cases; 5/5 on APP_001). Verified arithmetic explicitly in trace (-22.037% -&gt; -22.04%).", styles["td"]),
+            Paragraph("<b>100%</b> paired check accuracy (15/15 on APP_002–004; 5/5 on APP_001) + <b>10/10 APP_001 reliability runs</b>.", styles["td"]),
+            Paragraph("<b>100% check &amp; status accuracy across all 30/30 live cases</b> (APP_001–030), including 1476/1467, GSTIN &amp; APP_018 null.", styles["td"]),
         ],
         [
             Paragraph("<b>Context Window</b>", styles["td"]),
             Paragraph("~32K–128K tokens (Free web tier routing); cleanly accommodated the ~9.3 KB 3-packet batch.", styles["td"]),
-            Paragraph("~64K–128K tokens; comfortably fits full packets plus multi-step chain-of-thought reasoning traces.", styles["td"]),
+            Paragraph("~64K–128K tokens; comfortably fits 5–6 packet batches plus multi-step chain-of-thought reasoning traces.", styles["td"]),
         ],
         [
             Paragraph("<b>Measured Speed</b>", styles["td"]),
-            Paragraph("<b>Run 1 (3 cases): 13.4 s</b> (1.9x faster on batch)<br/><b>Run 3 (APP_001): 5.74 s</b>", styles["td"]),
-            Paragraph("<b>Run 2 (3 cases): 25.39 s</b> (Thought for 10s)<br/><b>Run 4 (APP_001): 4.25 s</b> (Thought for 1s)", styles["td"]),
+            Paragraph("<b>Run 1 (3 cases): 13.4 s</b> (1.9x faster)<br/><b>10-Run APP_001 Avg: 11.64 s</b> (5.74–15.66 s)", styles["td"]),
+            Paragraph("<b>Run 2 (3 cases): 25.39 s</b> (10s think); <b>Run 4: 4.25 s</b><br/><b>Batches 1–5 (APP_005–030): 13.43–23.0 s</b>", styles["td"]),
         ],
         [
             Paragraph("<b>Cost</b>", styles["td"]),
@@ -395,19 +394,18 @@ def generate_pdf() -> int:
         ],
         [
             Paragraph("<b>Integration</b>", styles["td"]),
-            Paragraph("Strict JSON; APP_003: HIGH risk (2 mandate discrepancies).", styles["td"]),
-            Paragraph("Strict JSON; APP_003: MEDIUM risk (complete KYC weighted).", styles["td"]),
+            Paragraph("Strict JSON; APP_003: HIGH risk; 10/10 identical APP_001 verdicts.", styles["td"]),
+            Paragraph("Strict JSON; 25/30 Python risk-tier match with 5 subjective divergences (APP_003/007/011/015/022).", styles["td"]),
         ],
     ]
     story.append(make_table(cmp_rows, [usable_w * 0.16, usable_w * 0.42, usable_w * 0.42]))
     story.append(Spacer(1, 4))
     story.append(
         Paragraph(
-            "<b>Justified Hybrid Architecture Selection:</b> Because ChatGPT Fast achieved identical <b>100%</b> discrepancy detection to DeepSeek-R1 "
-            "while running <b>1.9x faster</b> on the 3-packet batch (13.4 s vs. 25.39 s), our production design adopts a <b>Hybrid Deterministic Python "
-            "+ Fast LLM Pipeline</b>. Deterministic Python enforces Stage 1 PII scrubbing, arithmetic variance math, objective risk scoring "
-            "(<i>0 issues -&gt; LOW</i>, <i>1 -&gt; MEDIUM</i>, <i>2+ -&gt; HIGH</i>), and the HITL lock, while a Fast LLM handles unstructured "
-            "extraction—escalating only ambiguous edge cases to Reasoning R1.",
+            "<b>Justified Hybrid Architecture Selection:</b> ChatGPT Fast matched DeepSeek-R1 accuracy at <b>1.9x faster</b> batch speed "
+            "(13.4 s vs. 25.39 s) with 10/10 fresh-chat repeatability, while DeepSeek-R1's 30-case audit showed subjective risk-tier drift "
+            "(5/30 cases). Therefore, deterministic Python enforces Stage 1 PII scrubbing, variance math, risk rules, and Gate 4 HITL lock, "
+            "while Fast LLM handles extraction—escalating ambiguous edge cases to Reasoning R1.",
             styles["body"],
         )
     )
@@ -456,11 +454,11 @@ def generate_pdf() -> int:
     story.append(Paragraph("PAGE 3 — VALIDATION AUDIT, RELIABILITY, LIMITATIONS &amp; RESPONSIBLE AI VERDICT", styles["page_banner"]))
     story.append(HRFlowable(width="100%", thickness=0.8, color=BLACK, spaceBefore=0, spaceAfter=5))
 
-    story.append(Paragraph("5. Validation Audit (Fallback 30 Cases), Unit Tests &amp; Three Channels", styles["h1"]))
+    story.append(Paragraph("5. Validation Audit (Fallback + Live 30 Cases), Unit Tests &amp; Channels", styles["h1"]))
     story.append(
         Paragraph(
-            "Using <i>src/evaluate_benchmark.py</i> (<b>evaluated via <i>deterministic_python_fallback</i>, NOT a live LLM</b>) and <i>tests/</i> "
-            "(<b>24/24 unit tests passing</b>), we scored <b>APP_001–APP_030</b> against <i>data/ground_truth_manifest.json</i>:",
+            "Using <i>src/evaluate_benchmark.py</i> (<b><i>deterministic_python_fallback</i>, NOT a live LLM</b>), live browser evidence, "
+            "and <i>tests/</i> (<b>25/25 passing</b>), we audited <b>APP_001–APP_030</b> against <i>data/ground_truth_manifest.json</i>:",
             styles["body"],
         )
     )
@@ -468,9 +466,10 @@ def generate_pdf() -> int:
         f"• <b>30-Case Fallback Progression:</b> <i>v1.0</i> scored <b>18/30 (60.0%, {v10_ms:.2f} ms)</b> with <b>1 Wrong</b> (coercing <i>APP_018</i> tenure to <i>0</i>). "
         f"<i>v1.1</i> preserved <i>null</i> (<b>19/30 = 63.33%, {v11_ms:.2f} ms</b>, 0 Wrong). <i>v1.2</i> achieved <b>30/30 Correct (100.0% via "
         f"<i>deterministic_python_fallback</i>, {v12_ms:.2f} ms)</b>, labeling <i>APP_018</i>'s absent tenure <i>UNVERIFIABLE_MISSING_DATA</i>.",
-        f"• <b>Three Separated Verification Channels:</b> (1) <b>10-Run Deterministic Python Repeatability (APP_001):</b> 10/10 runs averaged {rep_avg_ms:.3f} ms "
-        f"(SHA-256 <i>{rep_hash_short}</i>). (2) <b>4 Historical Manual Browser Experiments:</b> ChatGPT (13.4 s / 5.74 s) &amp; DeepSeek-R1 (25.39 s / 4.25 s) across Runs 1–4. "
-        f"(3) <b>10-Run Live Python LLM API Reliability &amp; API Comparison:</b> reported honestly as <i>{llm_rel_status}</i> offline without <i>.env</i> keys.",
+        f"• <b>Separated Channels:</b> (1) <b>Python Repeatability (APP_001):</b> 10/10 avg {rep_avg_ms:.3f} ms (SHA-256 <i>{rep_hash_short}</i>). "
+        f"(2) <b>Live Browser 10-Run ChatGPT (APP_001):</b> 10/10 valid JSON &amp; LOW/PENDING lock (11.64 s avg). "
+        f"(3) <b>Live Browser 30-Case DeepSeek-R1:</b> 30/30 extraction &amp; verdict match (25/30 risk-tier). "
+        f"(4) <b>Python HTTP API Benchmarks:</b> reported as <i>{llm_rel_status}</i> offline without <i>.env</i> keys.",
     ]:
         story.append(Paragraph(b, styles["bullet"]))
 
@@ -479,23 +478,23 @@ def generate_pdf() -> int:
         [Paragraph("Iteration", styles["th"]), Paragraph("Single-Variable Prompt Change", styles["th"]), Paragraph("Failure Fixed / Outcome", styles["th"]), Paragraph("30-Case Score", styles["th_center"])],
         [Paragraph("<b>v1.0 Baseline</b>", styles["td"]), Paragraph("Flat JSON schema, no negative constraint", styles["td"]), Paragraph("Coerced absent tenure (APP_018) to 0; missed bank/mandate/ID checks", styles["td"]), Paragraph("18/30 (60.0%)", styles["td_center"])],
         [Paragraph("<b>v1.0 -&gt; v1.1</b>", styles["td"]), Paragraph("Added negative constraint (emit null)", styles["td"]), Paragraph("Eliminated 0-coercion hallucination (Wrong dropped from 1 to 0)", styles["td"]), Paragraph("19/30 (63.33%)", styles["td_center"])],
-        [Paragraph("<b>v1.1 -&gt; v1.2</b>", styles["td"]), Paragraph("Split main_form/attachments + provenance", styles["td"]), Paragraph("Detected all mismatches + verified 26-field provenance (fallback)", styles["td"]), Paragraph("<b>30/30 (fallback)</b>", styles["td_center"])],
+        [Paragraph("<b>v1.1 -&gt; v1.2</b>", styles["td"]), Paragraph("Split main_form/attachments + provenance", styles["td"]), Paragraph("Detected all mismatches + verified 26-field provenance; 30/30 live DeepSeek", styles["td"]), Paragraph("<b>30/30 (fallback/live)</b>", styles["td_center"])],
     ]
     story.append(make_table(iter_rows, [usable_w * 0.16, usable_w * 0.30, usable_w * 0.39, usable_w * 0.15]))
     story.append(Spacer(1, 4))
     story.append(
         Paragraph(
-            f"<b>Productivity &amp; Quality Impact (500 Packets/Month):</b> Estimated manual reading takes ~12–15 min/packet (baseline rubric <b>2.5/5</b>). "
-            f"Our <i>v1.2</i> pipeline automates extraction and discrepancy checks ({v12_ms:.2f} ms across 50 packets in Python fallback; 4.25–13.4 s historical "
-            "manual browser sessions), trimming estimated review to ~3 min/packet (post-iteration rubric <b>4.8/5</b>) — a <b>75–80% estimated time reduction</b>.",
+            f"<b>Productivity &amp; 5-Criterion Rubric Impact (500 Packets/Month):</b> Estimated manual reading takes ~12–15 min/packet (baseline rubric "
+            f"<b>2.50/5.00</b>). With <i>v1.2</i> automation ({v12_ms:.2f} ms across 50 packets in Python fallback; 11.64 s avg ChatGPT, 13.43–25.39 s/batch DeepSeek-R1), "
+            "estimated review drops to ~3 min/packet (post-iteration rubric <b>4.80/5.00</b> across 5 criteria) — a <b>75–80% estimated time reduction</b>.",
             styles["body"],
         )
     )
     story.append(
         Paragraph(
             "<b>Explicit Technical Limitations:</b> (1) <i>OCR Is NOT Implemented:</i> Pipeline handles digital text/JSON only; scanned PDFs/images require Stage 0 OCR. "
-            "(2) <i>Regex PII &amp; Offline APIs:</i> Structured regex needs statistical NER in production, and live API 10-run/comparison scripts report "
-            "<i>NOT_EXECUTED_API_UNAVAILABLE</i> until <i>.env</i> keys exist. (3) <i>LLM Risk Subjectivity:</i> Solved via deterministic Python Stage 4 rules.",
+            "(2) <i>Regex PII &amp; Offline Python APIs:</i> Structured regex needs statistical NER in production, and <i>.env</i> Python HTTP API scripts report "
+            "<i>NOT_EXECUTED_API_UNAVAILABLE</i> until keys exist. (3) <i>LLM Risk Subjectivity:</i> 5/30 live divergences resolved via Python Stage 4 rules.",
             styles["body"],
         )
     )
@@ -513,10 +512,9 @@ def generate_pdf() -> int:
         "transposed registration digits) trigger human verification rather than automated rejection.",
         "• <b>Deployment Verdict: CONDITIONAL GO</b> for <b>Pilot Shadow Mode</b> (requiring Zero-Data-Retention API or private VPC hosting, Stage 0 OCR, "
         "and mandatory officer sign-off); <b>NO-GO</b> for autonomous AI credit approval or rejection.",
-        "• <b>Mandatory AI-Use Disclosure:</b> This study utilized <b>ChatGPT (OpenAI Free Tier Auto)</b> for Historical Manual Browser Runs 1 &amp; 3 "
-        "and <b>DeepSeek-R1 (DeepThink)</b> for Historical Manual Browser Runs 2 &amp; 4. All Python pipeline code, synthetic <i>faker</i> data "
-        "generation, 50-case bulk evaluations, 30-case fallback scoring (<i>deterministic_python_fallback</i>), and aggregations ran locally in "
-        "Python, with full-resolution screenshots archived in <i>evidence/screenshots/</i>.",
+        "• <b>Mandatory AI-Use Disclosure:</b> This study utilized <b>ChatGPT (OpenAI Free Tier Auto)</b> for paired Runs 1 &amp; 3 plus 10 fresh-chat "
+        "<i>APP_001</i> reliability runs and <b>DeepSeek-R1 (DeepThink)</b> for paired Runs 2 &amp; 4 plus 30-case Batches 1–5. All Python pipeline code, "
+        "<i>faker</i> data generation, 25 unit tests, 50-case fallback evaluations, and PDF compilation ran locally in Python, with screenshots in <i>evidence/screenshots/</i>.",
     ]:
         story.append(Paragraph(item, styles["bullet"]))
 

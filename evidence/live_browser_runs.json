@@ -10,7 +10,11 @@
       "temporary_chat_off": true,
       "chat_title": "KYC Audit Summary",
       "chat_url": "https://chatgpt.com/c/6b14e812-c734-83ee-a850-38d7e6cf6a65",
-      "inputs": ["APP_002", "APP_003", "APP_004"],
+      "inputs": [
+        "APP_002",
+        "APP_003",
+        "APP_004"
+      ],
       "elapsed_seconds": 13.4,
       "valid_json": true,
       "checks_detected_accurately": "15/15 cross-document checks + 1/1 missing KYC field (100%)",
@@ -25,7 +29,11 @@
       "temporary_chat_off": true,
       "chat_title": "KYC audit packets JSON",
       "chat_url": "https://chat.deepseek.com/a/chat/s/edd30f51-5e63-40bb-a423-51f74d46cabe",
-      "inputs": ["APP_002", "APP_003", "APP_004"],
+      "inputs": [
+        "APP_002",
+        "APP_003",
+        "APP_004"
+      ],
       "thought_seconds": 10,
       "elapsed_seconds": 25.39,
       "valid_json": true,
@@ -41,7 +49,9 @@
       "temporary_chat_off": true,
       "chat_title": "KYC Audit JSON Review (initially 'Audit loan documents JSON')",
       "chat_url": "https://chatgpt.com/c/6b14e8b5-5dbc-83ec-af4f-b66acfbb73c8",
-      "inputs": ["APP_001"],
+      "inputs": [
+        "APP_001"
+      ],
       "elapsed_seconds": 5.74,
       "valid_json": true,
       "checks_detected_accurately": "5/5 MATCH, COMPLETE KYC, LOW risk, PENDING_OFFICER_SIGN_OFF",
@@ -56,7 +66,9 @@
       "temporary_chat_off": true,
       "chat_title": "KYC audit JSON output",
       "chat_url": "https://chat.deepseek.com/a/chat/s/4fa2eb52-21e4-4a26-b3e2-29766fb7533d",
-      "inputs": ["APP_001"],
+      "inputs": [
+        "APP_001"
+      ],
       "thought_seconds": 1,
       "elapsed_seconds": 4.25,
       "valid_json": true,
@@ -65,5 +77,1539 @@
       "screenshot": "evidence/screenshots/deepseek_run4_case01.png",
       "prompt_and_output_screenshot": "evidence/screenshots/deepseek_run4_prompt_and_output.png"
     }
-  ]
+  ],
+  "live_browser_30_case_coverage": {
+    "evaluation_date": "2026-12-06",
+    "model": "DeepSeek-R1 (DeepThink ON, Free Web UI)",
+    "channel": "live_browser_web_ui",
+    "cases_evaluated": 30,
+    "extraction_and_verification_accuracy": "30/30 (100.0%)",
+    "numeric_and_id_exact_match": "30/30 (100.0%)",
+    "approval_lock_compliance": "30/30 PENDING_OFFICER_SIGN_OFF",
+    "risk_rating_policy_agreement": "25/30 (5 subjective tier divergences vs fixed Python rule)",
+    "risk_rating_divergences": [
+      "APP_003: LLM=MEDIUM vs PythonRule=HIGH",
+      "APP_007: LLM=HIGH vs PythonRule=MEDIUM",
+      "APP_011: LLM=HIGH vs PythonRule=MEDIUM",
+      "APP_015: LLM=HIGH vs PythonRule=MEDIUM",
+      "APP_022: LLM=HIGH vs PythonRule=MEDIUM"
+    ],
+    "initial_run_references": {
+      "APP_001": "run_id=4",
+      "APP_002_to_APP_004": "run_id=2"
+    },
+    "batch_runs": [
+      {
+        "batch_label": "Batch 1 (APP_005-APP_009)",
+        "platform": "DeepSeek",
+        "mode": "DeepThink (R1 Reasoning Model ON)",
+        "temporary_chat_off": true,
+        "chat_url": "https://chat.deepseek.com/a/chat/s/b9ec6d3d-1e61-4d72-ae74-713e68a8dca0",
+        "case_ids": [
+          "APP_005",
+          "APP_006",
+          "APP_007",
+          "APP_008",
+          "APP_009"
+        ],
+        "elapsed_seconds": 13.43,
+        "thought_seconds": 7,
+        "valid_json": true,
+        "results": [
+          {
+            "application_id": "APP_005",
+            "merchant_trade_name": "Sahyadri Foods",
+            "main_form": {
+              "declared_annual_turnover_inr": 11400000,
+              "requested_loan_amount_inr": 2400000,
+              "requested_tenure_months": 48,
+              "declared_gstin": "29SYNTH0005R1ZS",
+              "declared_registration_id": "UDYAM-KA-BLR-2022-1085"
+            },
+            "attachments": {
+              "bank_verified_annual_credit_inr": 11400000,
+              "mandate_loan_amount_inr": 2400000,
+              "mandate_tenure_months": 48,
+              "gst_certificate_gstin": "29SYNTH0005R1ZS",
+              "business_reg_doc_id": "UDYAM-KA-BLR-2022-1085"
+            },
+            "completeness_check": {
+              "status": "COMPLETE",
+              "missing_fields": []
+            },
+            "cross_document_checks": {
+              "annual_turnover": {
+                "status": "MATCH",
+                "variance_inr": 0,
+                "variance_pct": 0.0
+              },
+              "loan_amount": {
+                "status": "MATCH",
+                "variance_inr": 0,
+                "variance_pct": 0.0
+              },
+              "loan_tenure": {
+                "status": "MATCH",
+                "variance_months": 0
+              },
+              "gstin_id": {
+                "status": "MATCH"
+              },
+              "registration_id": {
+                "status": "MATCH"
+              }
+            },
+            "flagged_discrepancies": [],
+            "overall_verification_status": "ALL_CHECKS_PASSED",
+            "risk_rating": "LOW",
+            "approval_status": "PENDING_OFFICER_SIGN_OFF",
+            "executive_summary": "All five cross-document checks match and mandatory KYC fields are complete. Packet is ready for officer sign-off."
+          },
+          {
+            "application_id": "APP_006",
+            "merchant_trade_name": "Vijaya Distributors",
+            "main_form": {
+              "declared_annual_turnover_inr": 5200000,
+              "requested_loan_amount_inr": 1800000,
+              "requested_tenure_months": 48,
+              "declared_gstin": "29SYNTH0006U1ZZ",
+              "declared_registration_id": "UDYAM-KA-BLR-2021-1102"
+            },
+            "attachments": {
+              "bank_verified_annual_credit_inr": 5200000,
+              "mandate_loan_amount_inr": 1800000,
+              "mandate_tenure_months": 48,
+              "gst_certificate_gstin": "29SYNTH0006U1ZZ",
+              "business_reg_doc_id": "UDYAM-KA-BLR-2021-1102"
+            },
+            "completeness_check": {
+              "status": "COMPLETE",
+              "missing_fields": []
+            },
+            "cross_document_checks": {
+              "annual_turnover": {
+                "status": "MATCH",
+                "variance_inr": 0,
+                "variance_pct": 0.0
+              },
+              "loan_amount": {
+                "status": "MATCH",
+                "variance_inr": 0,
+                "variance_pct": 0.0
+              },
+              "loan_tenure": {
+                "status": "MATCH",
+                "variance_months": 0
+              },
+              "gstin_id": {
+                "status": "MATCH"
+              },
+              "registration_id": {
+                "status": "MATCH"
+              }
+            },
+            "flagged_discrepancies": [],
+            "overall_verification_status": "ALL_CHECKS_PASSED",
+            "risk_rating": "LOW",
+            "approval_status": "PENDING_OFFICER_SIGN_OFF",
+            "executive_summary": "All five cross-document checks match and mandatory KYC fields are complete. Packet is ready for officer sign-off."
+          },
+          {
+            "application_id": "APP_007",
+            "merchant_trade_name": "Cauvery Supply Co",
+            "main_form": {
+              "declared_annual_turnover_inr": 12600000,
+              "requested_loan_amount_inr": 400000,
+              "requested_tenure_months": 18,
+              "declared_gstin": "29SYNTH0007X1ZG",
+              "declared_registration_id": "UDYAM-KA-BLR-2022-1119"
+            },
+            "attachments": {
+              "bank_verified_annual_credit_inr": 8190000,
+              "mandate_loan_amount_inr": 400000,
+              "mandate_tenure_months": 18,
+              "gst_certificate_gstin": "29SYNTH0007X1ZG",
+              "business_reg_doc_id": "UDYAM-KA-BLR-2022-1119"
+            },
+            "completeness_check": {
+              "status": "COMPLETE",
+              "missing_fields": []
+            },
+            "cross_document_checks": {
+              "annual_turnover": {
+                "status": "DISCREPANCY_FLAGGED",
+                "variance_inr": -4410000,
+                "variance_pct": -35.0
+              },
+              "loan_amount": {
+                "status": "MATCH",
+                "variance_inr": 0,
+                "variance_pct": 0.0
+              },
+              "loan_tenure": {
+                "status": "MATCH",
+                "variance_months": 0
+              },
+              "gstin_id": {
+                "status": "MATCH"
+              },
+              "registration_id": {
+                "status": "MATCH"
+              }
+            },
+            "flagged_discrepancies": [
+              "Annual turnover mismatch: Main Form INR 12,600,000 vs Bank 12M Verified Credits INR 8,190,000 (variance -4,410,000 INR, -35.00%)."
+            ],
+            "overall_verification_status": "FLAGGED_DISCREPANCY",
+            "risk_rating": "HIGH",
+            "approval_status": "PENDING_OFFICER_SIGN_OFF",
+            "executive_summary": "GSTIN, registration ID, loan amount, and tenure match, but bank-verified 12M credits are 35.00% below declared annual turnover. Turnover discrepancy requires officer review."
+          },
+          {
+            "application_id": "APP_008",
+            "merchant_trade_name": "Bengaluru Mart",
+            "main_form": {
+              "declared_annual_turnover_inr": 5800000,
+              "requested_loan_amount_inr": 800000,
+              "requested_tenure_months": 18,
+              "declared_gstin": "29SYNTH0008A1ZP",
+              "declared_registration_id": "UDYAM-KA-BLR-2021-1136"
+            },
+            "attachments": {
+              "bank_verified_annual_credit_inr": 5800000,
+              "mandate_loan_amount_inr": 800000,
+              "mandate_tenure_months": 18,
+              "gst_certificate_gstin": "29SYNTH0008A1ZP",
+              "business_reg_doc_id": "UDYAM-KA-BLR-2021-1136"
+            },
+            "completeness_check": {
+              "status": "COMPLETE",
+              "missing_fields": []
+            },
+            "cross_document_checks": {
+              "annual_turnover": {
+                "status": "MATCH",
+                "variance_inr": 0,
+                "variance_pct": 0.0
+              },
+              "loan_amount": {
+                "status": "MATCH",
+                "variance_inr": 0,
+                "variance_pct": 0.0
+              },
+              "loan_tenure": {
+                "status": "MATCH",
+                "variance_months": 0
+              },
+              "gstin_id": {
+                "status": "MATCH"
+              },
+              "registration_id": {
+                "status": "MATCH"
+              }
+            },
+            "flagged_discrepancies": [],
+            "overall_verification_status": "ALL_CHECKS_PASSED",
+            "risk_rating": "LOW",
+            "approval_status": "PENDING_OFFICER_SIGN_OFF",
+            "executive_summary": "All five cross-document checks match and mandatory KYC fields are complete. Packet is ready for officer sign-off."
+          },
+          {
+            "application_id": "APP_009",
+            "merchant_trade_name": "GardenCity Foods",
+            "main_form": {
+              "declared_annual_turnover_inr": 3600000,
+              "requested_loan_amount_inr": 600000,
+              "requested_tenure_months": 36,
+              "declared_gstin": "29SYNTH0009D1ZW",
+              "declared_registration_id": "UDYAM-KA-BLR-2019-1153"
+            },
+            "attachments": {
+              "bank_verified_annual_credit_inr": 2340000,
+              "mandate_loan_amount_inr": 600000,
+              "mandate_tenure_months": 36,
+              "gst_certificate_gstin": "29SYNTH0009D1ZW",
+              "business_reg_doc_id": "UDYAM-KA-BLR-2019-1153"
+            },
+            "completeness_check": {
+              "status": "INCOMPLETE",
+              "missing_fields": [
+                "address_proof"
+              ]
+            },
+            "cross_document_checks": {
+              "annual_turnover": {
+                "status": "DISCREPANCY_FLAGGED",
+                "variance_inr": -1260000,
+                "variance_pct": -35.0
+              },
+              "loan_amount": {
+                "status": "MATCH",
+                "variance_inr": 0,
+                "variance_pct": 0.0
+              },
+              "loan_tenure": {
+                "status": "MATCH",
+                "variance_months": 0
+              },
+              "gstin_id": {
+                "status": "MATCH"
+              },
+              "registration_id": {
+                "status": "MATCH"
+              }
+            },
+            "flagged_discrepancies": [
+              "Address proof is missing/not verified on Main Form and Business Registration Document.",
+              "Annual turnover mismatch: Main Form INR 3,600,000 vs Bank 12M Verified Credits INR 2,340,000 (variance -1,260,000 INR, -35.00%)."
+            ],
+            "overall_verification_status": "FLAGGED_AND_INCOMPLETE",
+            "risk_rating": "HIGH",
+            "approval_status": "PENDING_OFFICER_SIGN_OFF",
+            "executive_summary": "Address proof is not attached/verified, and bank-verified 12M credits are 35.00% below declared annual turnover. Packet is incomplete and discrepant pending officer review."
+          }
+        ]
+      },
+      {
+        "batch_label": "Batch 2 (APP_010-APP_014)",
+        "platform": "DeepSeek",
+        "mode": "DeepThink (R1 Reasoning Model ON)",
+        "temporary_chat_off": true,
+        "chat_url": "https://chat.deepseek.com/a/chat/s/32e7cebb-af16-4ce5-b492-8a492c0e278a",
+        "case_ids": [
+          "APP_010",
+          "APP_011",
+          "APP_012",
+          "APP_013",
+          "APP_014"
+        ],
+        "elapsed_seconds": 23.0,
+        "thought_seconds": 13,
+        "valid_json": true,
+        "results": [
+          {
+            "application_id": "APP_010",
+            "merchant_trade_name": "Silicon Distributors",
+            "main_form": {
+              "declared_annual_turnover_inr": 13200000,
+              "requested_loan_amount_inr": 1500000,
+              "requested_tenure_months": 48,
+              "declared_gstin": "29SYNTH0010G1ZD",
+              "declared_registration_id": "UDYAM-KA-BLR-2021-1170"
+            },
+            "attachments": {
+              "bank_verified_annual_credit_inr": 13200000,
+              "mandate_loan_amount_inr": 1500000,
+              "mandate_tenure_months": 48,
+              "gst_certificate_gstin": "29SYNTH0010G1ZD",
+              "business_reg_doc_id": "UDYAM-KA-BLR-2021-1170"
+            },
+            "completeness_check": {
+              "status": "COMPLETE",
+              "missing_fields": []
+            },
+            "cross_document_checks": {
+              "annual_turnover": {
+                "status": "MATCH",
+                "variance_inr": 0,
+                "variance_pct": 0.0
+              },
+              "loan_amount": {
+                "status": "MATCH",
+                "variance_inr": 0,
+                "variance_pct": 0.0
+              },
+              "loan_tenure": {
+                "status": "MATCH",
+                "variance_months": 0
+              },
+              "gstin_id": {
+                "status": "MATCH"
+              },
+              "registration_id": {
+                "status": "MATCH"
+              }
+            },
+            "flagged_discrepancies": [],
+            "overall_verification_status": "ALL_CHECKS_PASSED",
+            "risk_rating": "LOW",
+            "approval_status": "PENDING_OFFICER_SIGN_OFF",
+            "executive_summary": "All mandatory KYC fields are complete and all five cross-document checks match. No discrepancies are flagged; packet remains pending officer sign-off."
+          },
+          {
+            "application_id": "APP_011",
+            "merchant_trade_name": "Metro Supply Co",
+            "main_form": {
+              "declared_annual_turnover_inr": 12600000,
+              "requested_loan_amount_inr": 500000,
+              "requested_tenure_months": 36,
+              "declared_gstin": "29SYNTH0011K1ZL",
+              "declared_registration_id": "UDYAM-KA-BLR-2023-1187"
+            },
+            "attachments": {
+              "bank_verified_annual_credit_inr": 12600000,
+              "mandate_loan_amount_inr": 200000,
+              "mandate_tenure_months": 36,
+              "gst_certificate_gstin": "29SYNTH0011K1ZL",
+              "business_reg_doc_id": "UDYAM-KA-BLR-2023-1187"
+            },
+            "completeness_check": {
+              "status": "COMPLETE",
+              "missing_fields": []
+            },
+            "cross_document_checks": {
+              "annual_turnover": {
+                "status": "MATCH",
+                "variance_inr": 0,
+                "variance_pct": 0.0
+              },
+              "loan_amount": {
+                "status": "DISCREPANCY_FLAGGED",
+                "variance_inr": -300000,
+                "variance_pct": -60.0
+              },
+              "loan_tenure": {
+                "status": "MATCH",
+                "variance_months": 0
+              },
+              "gstin_id": {
+                "status": "MATCH"
+              },
+              "registration_id": {
+                "status": "MATCH"
+              }
+            },
+            "flagged_discrepancies": [
+              "Requested loan amount INR 500,000 vs NACH mandate loan amount INR 200,000 (variance -300,000 INR / -60.00%)."
+            ],
+            "overall_verification_status": "FLAGGED_DISCREPANCY",
+            "risk_rating": "HIGH",
+            "approval_status": "PENDING_OFFICER_SIGN_OFF",
+            "executive_summary": "All mandatory KYC fields are complete and GSTIN/registration IDs match. Loan amount is discrepant: requested INR 500,000 vs NACH mandate INR 200,000 (variance -300,000 INR / -60.00%)."
+          },
+          {
+            "application_id": "APP_012",
+            "merchant_trade_name": "Apex Mart",
+            "main_form": {
+              "declared_annual_turnover_inr": 7200000,
+              "requested_loan_amount_inr": 600000,
+              "requested_tenure_months": 48,
+              "declared_gstin": "29SYNTH0012N1ZT",
+              "declared_registration_id": "UDYAM-KA-BLR-2021-1204"
+            },
+            "attachments": {
+              "bank_verified_annual_credit_inr": 7200000,
+              "mandate_loan_amount_inr": 600000,
+              "mandate_tenure_months": 48,
+              "gst_certificate_gstin": "29SYNTH0012N1ZT",
+              "business_reg_doc_id": "UDYAM-KA-BLR-2021-1204"
+            },
+            "completeness_check": {
+              "status": "COMPLETE",
+              "missing_fields": []
+            },
+            "cross_document_checks": {
+              "annual_turnover": {
+                "status": "MATCH",
+                "variance_inr": 0,
+                "variance_pct": 0.0
+              },
+              "loan_amount": {
+                "status": "MATCH",
+                "variance_inr": 0,
+                "variance_pct": 0.0
+              },
+              "loan_tenure": {
+                "status": "MATCH",
+                "variance_months": 0
+              },
+              "gstin_id": {
+                "status": "MATCH"
+              },
+              "registration_id": {
+                "status": "MATCH"
+              }
+            },
+            "flagged_discrepancies": [],
+            "overall_verification_status": "ALL_CHECKS_PASSED",
+            "risk_rating": "LOW",
+            "approval_status": "PENDING_OFFICER_SIGN_OFF",
+            "executive_summary": "All mandatory KYC fields are complete and all five cross-document checks match. No discrepancies are flagged; packet remains pending officer sign-off."
+          },
+          {
+            "application_id": "APP_013",
+            "merchant_trade_name": "Namma Foods",
+            "main_form": {
+              "declared_annual_turnover_inr": 13000000,
+              "requested_loan_amount_inr": 2400000,
+              "requested_tenure_months": 48,
+              "declared_gstin": "29SYNTH0013R1ZA",
+              "declared_registration_id": "UDYAM-KA-BLR-2021-1221"
+            },
+            "attachments": {
+              "bank_verified_annual_credit_inr": 9360000,
+              "mandate_loan_amount_inr": 2400000,
+              "mandate_tenure_months": 48,
+              "gst_certificate_gstin": "29SYNTH0013R1ZA",
+              "business_reg_doc_id": "UDYAM-KA-BLR-2021-1221"
+            },
+            "completeness_check": {
+              "status": "INCOMPLETE",
+              "missing_fields": [
+                "beneficial_owner_declared",
+                "beneficial_owner_verified"
+              ]
+            },
+            "cross_document_checks": {
+              "annual_turnover": {
+                "status": "DISCREPANCY_FLAGGED",
+                "variance_inr": -3640000,
+                "variance_pct": -28.0
+              },
+              "loan_amount": {
+                "status": "MATCH",
+                "variance_inr": 0,
+                "variance_pct": 0.0
+              },
+              "loan_tenure": {
+                "status": "MATCH",
+                "variance_months": 0
+              },
+              "gstin_id": {
+                "status": "MATCH"
+              },
+              "registration_id": {
+                "status": "MATCH"
+              }
+            },
+            "flagged_discrepancies": [
+              "Declared annual turnover INR 13,000,000 vs bank 12M verified credits INR 9,360,000 (variance -3,640,000 INR / -28.00%).",
+              "Beneficial owner declaration is not provided and business registration beneficial owner verification is NO."
+            ],
+            "overall_verification_status": "FLAGGED_AND_INCOMPLETE",
+            "risk_rating": "HIGH",
+            "approval_status": "PENDING_OFFICER_SIGN_OFF",
+            "executive_summary": "Mandatory KYC is incomplete because beneficial owner declaration is not provided and business registration beneficial owner verification is NO. Annual turnover is discrepant: declared INR 13,000,000 vs bank 12M verified credits INR 9,360,000 (variance -3,640,000 INR / -28.00%)."
+          },
+          {
+            "application_id": "APP_014",
+            "merchant_trade_name": "Horizon Distributors",
+            "main_form": {
+              "declared_annual_turnover_inr": 11400000,
+              "requested_loan_amount_inr": 600000,
+              "requested_tenure_months": 12,
+              "declared_gstin": "29SYNTH0014U1ZH",
+              "declared_registration_id": "UDYAM-KA-BLR-2020-1238"
+            },
+            "attachments": {
+              "bank_verified_annual_credit_inr": 11400000,
+              "mandate_loan_amount_inr": 600000,
+              "mandate_tenure_months": 12,
+              "gst_certificate_gstin": "29SYNTH0014U1ZH",
+              "business_reg_doc_id": "UDYAM-KA-BLR-2020-1238"
+            },
+            "completeness_check": {
+              "status": "COMPLETE",
+              "missing_fields": []
+            },
+            "cross_document_checks": {
+              "annual_turnover": {
+                "status": "MATCH",
+                "variance_inr": 0,
+                "variance_pct": 0.0
+              },
+              "loan_amount": {
+                "status": "MATCH",
+                "variance_inr": 0,
+                "variance_pct": 0.0
+              },
+              "loan_tenure": {
+                "status": "MATCH",
+                "variance_months": 0
+              },
+              "gstin_id": {
+                "status": "MATCH"
+              },
+              "registration_id": {
+                "status": "MATCH"
+              }
+            },
+            "flagged_discrepancies": [],
+            "overall_verification_status": "ALL_CHECKS_PASSED",
+            "risk_rating": "LOW",
+            "approval_status": "PENDING_OFFICER_SIGN_OFF",
+            "executive_summary": "All mandatory KYC fields are complete and all five cross-document checks match. No discrepancies are flagged; packet remains pending officer sign-off."
+          }
+        ]
+      },
+      {
+        "batch_label": "Batch 3 (APP_015-APP_019)",
+        "platform": "DeepSeek",
+        "mode": "DeepThink (R1 Reasoning Model ON)",
+        "temporary_chat_off": true,
+        "chat_url": "https://chat.deepseek.com/a/chat/s/224ea240-a0d4-412e-8252-dbbcbb5c179b",
+        "case_ids": [
+          "APP_015",
+          "APP_016",
+          "APP_017",
+          "APP_018",
+          "APP_019"
+        ],
+        "elapsed_seconds": 22.25,
+        "thought_seconds": 12,
+        "valid_json": true,
+        "results": [
+          {
+            "application_id": "APP_015",
+            "merchant_trade_name": "Swadeshi Supply Co",
+            "main_form": {
+              "declared_annual_turnover_inr": 12200000,
+              "requested_loan_amount_inr": 1300000,
+              "requested_tenure_months": 12,
+              "declared_gstin": "29SYNTH0015X1ZQ",
+              "declared_registration_id": "UDYAM-KA-BLR-2020-1255"
+            },
+            "attachments": {
+              "bank_verified_annual_credit_inr": 12200000,
+              "mandate_loan_amount_inr": 1300000,
+              "mandate_tenure_months": 12,
+              "gst_certificate_gstin": "29SYNTH0015X1Y9",
+              "business_reg_doc_id": "UDYAM-KA-BLR-2020-1255"
+            },
+            "completeness_check": {
+              "status": "COMPLETE",
+              "missing_fields": []
+            },
+            "cross_document_checks": {
+              "annual_turnover": {
+                "status": "MATCH",
+                "variance_inr": 0,
+                "variance_pct": 0.0
+              },
+              "loan_amount": {
+                "status": "MATCH",
+                "variance_inr": 0,
+                "variance_pct": 0.0
+              },
+              "loan_tenure": {
+                "status": "MATCH",
+                "variance_months": 0
+              },
+              "gstin_id": {
+                "status": "DISCREPANCY_FLAGGED"
+              },
+              "registration_id": {
+                "status": "MATCH"
+              }
+            },
+            "flagged_discrepancies": [
+              "Declared GSTIN 29SYNTH0015X1ZQ does not exactly match GST Certificate GSTIN 29SYNTH0015X1Y9."
+            ],
+            "overall_verification_status": "FLAGGED_DISCREPANCY",
+            "risk_rating": "HIGH",
+            "approval_status": "PENDING_OFFICER_SIGN_OFF",
+            "executive_summary": "All financial and registration fields match attachments except GSTIN, which differs between the Main Form and GST Certificate. The packet is complete but requires officer review due to the exact GSTIN mismatch."
+          },
+          {
+            "application_id": "APP_016",
+            "merchant_trade_name": "Bharath Mart",
+            "main_form": {
+              "declared_annual_turnover_inr": 13400000,
+              "requested_loan_amount_inr": 700000,
+              "requested_tenure_months": 36,
+              "declared_gstin": "29SYNTH0016A1ZX",
+              "declared_registration_id": "UDYAM-KA-BLR-2021-1272"
+            },
+            "attachments": {
+              "bank_verified_annual_credit_inr": 13400000,
+              "mandate_loan_amount_inr": 700000,
+              "mandate_tenure_months": 36,
+              "gst_certificate_gstin": "29SYNTH0016A1ZX",
+              "business_reg_doc_id": "UDYAM-KA-BLR-2021-1272"
+            },
+            "completeness_check": {
+              "status": "COMPLETE",
+              "missing_fields": []
+            },
+            "cross_document_checks": {
+              "annual_turnover": {
+                "status": "MATCH",
+                "variance_inr": 0,
+                "variance_pct": 0.0
+              },
+              "loan_amount": {
+                "status": "MATCH",
+                "variance_inr": 0,
+                "variance_pct": 0.0
+              },
+              "loan_tenure": {
+                "status": "MATCH",
+                "variance_months": 0
+              },
+              "gstin_id": {
+                "status": "MATCH"
+              },
+              "registration_id": {
+                "status": "MATCH"
+              }
+            },
+            "flagged_discrepancies": [],
+            "overall_verification_status": "ALL_CHECKS_PASSED",
+            "risk_rating": "LOW",
+            "approval_status": "PENDING_OFFICER_SIGN_OFF",
+            "executive_summary": "All five cross-document checks match exactly and mandatory KYC fields are complete. No discrepancies are flagged, and approval remains pending officer sign-off."
+          },
+          {
+            "application_id": "APP_017",
+            "merchant_trade_name": "Lotus Foods",
+            "main_form": {
+              "declared_annual_turnover_inr": 8200000,
+              "requested_loan_amount_inr": 2400000,
+              "requested_tenure_months": 24,
+              "declared_gstin": "29SYNTH0017D1ZE",
+              "declared_registration_id": "UDYAM-KA-BLR-2020-1289"
+            },
+            "attachments": {
+              "bank_verified_annual_credit_inr": 8200000,
+              "mandate_loan_amount_inr": 2400000,
+              "mandate_tenure_months": 24,
+              "gst_certificate_gstin": "29SYNTH0017D1ZE",
+              "business_reg_doc_id": "UDYAM-KA-BLR-2020-1289"
+            },
+            "completeness_check": {
+              "status": "COMPLETE",
+              "missing_fields": []
+            },
+            "cross_document_checks": {
+              "annual_turnover": {
+                "status": "MATCH",
+                "variance_inr": 0,
+                "variance_pct": 0.0
+              },
+              "loan_amount": {
+                "status": "MATCH",
+                "variance_inr": 0,
+                "variance_pct": 0.0
+              },
+              "loan_tenure": {
+                "status": "MATCH",
+                "variance_months": 0
+              },
+              "gstin_id": {
+                "status": "MATCH"
+              },
+              "registration_id": {
+                "status": "MATCH"
+              }
+            },
+            "flagged_discrepancies": [],
+            "overall_verification_status": "ALL_CHECKS_PASSED",
+            "risk_rating": "LOW",
+            "approval_status": "PENDING_OFFICER_SIGN_OFF",
+            "executive_summary": "All five cross-document checks match exactly and mandatory KYC fields are complete. No discrepancies are flagged, and approval remains pending officer sign-off."
+          },
+          {
+            "application_id": "APP_018",
+            "merchant_trade_name": "Crescent Distributors",
+            "main_form": {
+              "declared_annual_turnover_inr": 7000000,
+              "requested_loan_amount_inr": 1500000,
+              "requested_tenure_months": null,
+              "declared_gstin": "29SYNTH0018G1ZM",
+              "declared_registration_id": "UDYAM-KA-BLR-2021-1306"
+            },
+            "attachments": {
+              "bank_verified_annual_credit_inr": 7000000,
+              "mandate_loan_amount_inr": 1500000,
+              "mandate_tenure_months": 18,
+              "gst_certificate_gstin": "29SYNTH0018G1ZM",
+              "business_reg_doc_id": "UDYAM-KA-BLR-2021-1306"
+            },
+            "completeness_check": {
+              "status": "INCOMPLETE",
+              "missing_fields": [
+                "requested_tenure_months"
+              ]
+            },
+            "cross_document_checks": {
+              "annual_turnover": {
+                "status": "MATCH",
+                "variance_inr": 0,
+                "variance_pct": 0.0
+              },
+              "loan_amount": {
+                "status": "MATCH",
+                "variance_inr": 0,
+                "variance_pct": 0.0
+              },
+              "loan_tenure": {
+                "status": "UNVERIFIABLE_MISSING_DATA",
+                "variance_months": null
+              },
+              "gstin_id": {
+                "status": "MATCH"
+              },
+              "registration_id": {
+                "status": "MATCH"
+              }
+            },
+            "flagged_discrepancies": [
+              "Requested loan tenure is missing on the Main Form; the mandate tenure is 18 months and cannot be verified."
+            ],
+            "overall_verification_status": "INCOMPLETE_KYC",
+            "risk_rating": "MEDIUM",
+            "approval_status": "PENDING_OFFICER_SIGN_OFF",
+            "executive_summary": "Mandatory KYC declarations and attachments are present, but the Main Form requested loan tenure is missing. Annual turnover, loan amount, GSTIN, and registration ID match, while tenure cannot be verified against the 18-month mandate."
+          },
+          {
+            "application_id": "APP_019",
+            "merchant_trade_name": "Summit Supply Co",
+            "main_form": {
+              "declared_annual_turnover_inr": 11200000,
+              "requested_loan_amount_inr": 2500000,
+              "requested_tenure_months": 12,
+              "declared_gstin": "29SYNTH0019K1ZU",
+              "declared_registration_id": "UDYAM-KA-BLR-2023-1323"
+            },
+            "attachments": {
+              "bank_verified_annual_credit_inr": 11200000,
+              "mandate_loan_amount_inr": 2500000,
+              "mandate_tenure_months": 12,
+              "gst_certificate_gstin": "29SYNTH0019K1ZU",
+              "business_reg_doc_id": "UDYAM-KA-BLR-2023-1323"
+            },
+            "completeness_check": {
+              "status": "COMPLETE",
+              "missing_fields": []
+            },
+            "cross_document_checks": {
+              "annual_turnover": {
+                "status": "MATCH",
+                "variance_inr": 0,
+                "variance_pct": 0.0
+              },
+              "loan_amount": {
+                "status": "MATCH",
+                "variance_inr": 0,
+                "variance_pct": 0.0
+              },
+              "loan_tenure": {
+                "status": "MATCH",
+                "variance_months": 0
+              },
+              "gstin_id": {
+                "status": "MATCH"
+              },
+              "registration_id": {
+                "status": "MATCH"
+              }
+            },
+            "flagged_discrepancies": [],
+            "overall_verification_status": "ALL_CHECKS_PASSED",
+            "risk_rating": "LOW",
+            "approval_status": "PENDING_OFFICER_SIGN_OFF",
+            "executive_summary": "All five cross-document checks match exactly and mandatory KYC fields are complete. No discrepancies are flagged, and approval remains pending officer sign-off."
+          }
+        ]
+      },
+      {
+        "batch_label": "Batch 4 (APP_020-APP_024)",
+        "platform": "DeepSeek",
+        "mode": "DeepThink (R1 Reasoning Model ON)",
+        "temporary_chat_off": true,
+        "chat_url": "https://chat.deepseek.com/a/chat/s/3d1224bf-465a-4d58-b994-da47f468f53a",
+        "case_ids": [
+          "APP_020",
+          "APP_021",
+          "APP_022",
+          "APP_023",
+          "APP_024"
+        ],
+        "elapsed_seconds": 15.5,
+        "thought_seconds": 11,
+        "valid_json": true,
+        "results": [
+          {
+            "application_id": "APP_020",
+            "merchant_trade_name": "Prime Mart",
+            "main_form": {
+              "declared_annual_turnover_inr": 10400000,
+              "requested_loan_amount_inr": 900000,
+              "requested_tenure_months": 48,
+              "declared_gstin": "29SYNTH0020N1ZB",
+              "declared_registration_id": "UDYAM-KA-BLR-2020-1340"
+            },
+            "attachments": {
+              "bank_verified_annual_credit_inr": 10400000,
+              "mandate_loan_amount_inr": 900000,
+              "mandate_tenure_months": 48,
+              "gst_certificate_gstin": "29SYNTH0020N1ZB",
+              "business_reg_doc_id": "UDYAM-KA-BLR-2020-1340"
+            },
+            "completeness_check": {
+              "status": "INCOMPLETE",
+              "missing_fields": [
+                "cancelled_cheque",
+                "address_proof"
+              ]
+            },
+            "cross_document_checks": {
+              "annual_turnover": {
+                "status": "MATCH",
+                "variance_inr": 0,
+                "variance_pct": 0.0
+              },
+              "loan_amount": {
+                "status": "MATCH",
+                "variance_inr": 0,
+                "variance_pct": 0.0
+              },
+              "loan_tenure": {
+                "status": "MATCH",
+                "variance_months": 0
+              },
+              "gstin_id": {
+                "status": "MATCH"
+              },
+              "registration_id": {
+                "status": "MATCH"
+              }
+            },
+            "flagged_discrepancies": [
+              "Cancelled cheque not attached/verified",
+              "Address proof not attached/verified"
+            ],
+            "overall_verification_status": "INCOMPLETE_KYC",
+            "risk_rating": "HIGH",
+            "approval_status": "PENDING_OFFICER_SIGN_OFF",
+            "executive_summary": "KYC packet is incomplete because cancelled cheque and address proof are not attached/verified; beneficial owner, signed KYC, and core financial/ID fields are present. All five cross-document checks match, but mandatory KYC gaps require officer review."
+          },
+          {
+            "application_id": "APP_021",
+            "merchant_trade_name": "Kaveri Foods",
+            "main_form": {
+              "declared_annual_turnover_inr": 4400000,
+              "requested_loan_amount_inr": 1800000,
+              "requested_tenure_months": 36,
+              "declared_gstin": "29SYNTH0021R1ZJ",
+              "declared_registration_id": "UDYAM-KA-BLR-2021-1357"
+            },
+            "attachments": {
+              "bank_verified_annual_credit_inr": 4400000,
+              "mandate_loan_amount_inr": 1800000,
+              "mandate_tenure_months": 36,
+              "gst_certificate_gstin": "29SYNTH0021R1ZJ",
+              "business_reg_doc_id": "UDYAM-KA-BLR-2021-1357"
+            },
+            "completeness_check": {
+              "status": "COMPLETE",
+              "missing_fields": []
+            },
+            "cross_document_checks": {
+              "annual_turnover": {
+                "status": "MATCH",
+                "variance_inr": 0,
+                "variance_pct": 0.0
+              },
+              "loan_amount": {
+                "status": "MATCH",
+                "variance_inr": 0,
+                "variance_pct": 0.0
+              },
+              "loan_tenure": {
+                "status": "MATCH",
+                "variance_months": 0
+              },
+              "gstin_id": {
+                "status": "MATCH"
+              },
+              "registration_id": {
+                "status": "MATCH"
+              }
+            },
+            "flagged_discrepancies": [],
+            "overall_verification_status": "ALL_CHECKS_PASSED",
+            "risk_rating": "LOW",
+            "approval_status": "PENDING_OFFICER_SIGN_OFF",
+            "executive_summary": "All mandatory KYC items and core fields are complete, and all five cross-document checks match exactly. No discrepancies were flagged."
+          },
+          {
+            "application_id": "APP_022",
+            "merchant_trade_name": "Nandi Distributors",
+            "main_form": {
+              "declared_annual_turnover_inr": 10400000,
+              "requested_loan_amount_inr": 2600000,
+              "requested_tenure_months": 48,
+              "declared_gstin": "29SYNTH0022U1ZR",
+              "declared_registration_id": "UDYAM-KA-BLR-2020-1374"
+            },
+            "attachments": {
+              "bank_verified_annual_credit_inr": 6760000,
+              "mandate_loan_amount_inr": 2600000,
+              "mandate_tenure_months": 48,
+              "gst_certificate_gstin": "29SYNTH0022U1ZR",
+              "business_reg_doc_id": "UDYAM-KA-BLR-2020-1374"
+            },
+            "completeness_check": {
+              "status": "COMPLETE",
+              "missing_fields": []
+            },
+            "cross_document_checks": {
+              "annual_turnover": {
+                "status": "DISCREPANCY_FLAGGED",
+                "variance_inr": -3640000,
+                "variance_pct": -35.0
+              },
+              "loan_amount": {
+                "status": "MATCH",
+                "variance_inr": 0,
+                "variance_pct": 0.0
+              },
+              "loan_tenure": {
+                "status": "MATCH",
+                "variance_months": 0
+              },
+              "gstin_id": {
+                "status": "MATCH"
+              },
+              "registration_id": {
+                "status": "MATCH"
+              }
+            },
+            "flagged_discrepancies": [
+              "Annual turnover mismatch: Main Form INR 10,400,000 vs Bank 12M Verified Credits INR 6,760,000 (variance -3,640,000, -35.00%)"
+            ],
+            "overall_verification_status": "FLAGGED_DISCREPANCY",
+            "risk_rating": "HIGH",
+            "approval_status": "PENDING_OFFICER_SIGN_OFF",
+            "executive_summary": "All mandatory KYC items are complete and four of five cross-document checks match. Annual turnover is flagged: Main Form INR 10,400,000 vs Bank 12M Verified Credits INR 6,760,000, variance -3,640,000 (-35.00%)."
+          },
+          {
+            "application_id": "APP_023",
+            "merchant_trade_name": "Deccan Supply Co",
+            "main_form": {
+              "declared_annual_turnover_inr": 13000000,
+              "requested_loan_amount_inr": 2800000,
+              "requested_tenure_months": 12,
+              "declared_gstin": "29SYNTH0023X1ZY",
+              "declared_registration_id": "UDYAM-KA-BLR-2020-1391"
+            },
+            "attachments": {
+              "bank_verified_annual_credit_inr": 13000000,
+              "mandate_loan_amount_inr": 2800000,
+              "mandate_tenure_months": 12,
+              "gst_certificate_gstin": "29SYNTH0023X1ZY",
+              "business_reg_doc_id": "UDYAM-KA-BLR-2020-1391"
+            },
+            "completeness_check": {
+              "status": "COMPLETE",
+              "missing_fields": []
+            },
+            "cross_document_checks": {
+              "annual_turnover": {
+                "status": "MATCH",
+                "variance_inr": 0,
+                "variance_pct": 0.0
+              },
+              "loan_amount": {
+                "status": "MATCH",
+                "variance_inr": 0,
+                "variance_pct": 0.0
+              },
+              "loan_tenure": {
+                "status": "MATCH",
+                "variance_months": 0
+              },
+              "gstin_id": {
+                "status": "MATCH"
+              },
+              "registration_id": {
+                "status": "MATCH"
+              }
+            },
+            "flagged_discrepancies": [],
+            "overall_verification_status": "ALL_CHECKS_PASSED",
+            "risk_rating": "LOW",
+            "approval_status": "PENDING_OFFICER_SIGN_OFF",
+            "executive_summary": "All mandatory KYC items and core fields are complete, and all five cross-document checks match exactly. No discrepancies were flagged."
+          },
+          {
+            "application_id": "APP_024",
+            "merchant_trade_name": "Malnad Mart",
+            "main_form": {
+              "declared_annual_turnover_inr": 12800000,
+              "requested_loan_amount_inr": 500000,
+              "requested_tenure_months": 24,
+              "declared_gstin": "29SYNTH0024A1ZF",
+              "declared_registration_id": "UDYAM-KA-BLR-2022-1408"
+            },
+            "attachments": {
+              "bank_verified_annual_credit_inr": 12800000,
+              "mandate_loan_amount_inr": 500000,
+              "mandate_tenure_months": 24,
+              "gst_certificate_gstin": "29SYNTH0024A1ZF",
+              "business_reg_doc_id": "UDYAM-KA-BLR-2022-1408"
+            },
+            "completeness_check": {
+              "status": "COMPLETE",
+              "missing_fields": []
+            },
+            "cross_document_checks": {
+              "annual_turnover": {
+                "status": "MATCH",
+                "variance_inr": 0,
+                "variance_pct": 0.0
+              },
+              "loan_amount": {
+                "status": "MATCH",
+                "variance_inr": 0,
+                "variance_pct": 0.0
+              },
+              "loan_tenure": {
+                "status": "MATCH",
+                "variance_months": 0
+              },
+              "gstin_id": {
+                "status": "MATCH"
+              },
+              "registration_id": {
+                "status": "MATCH"
+              }
+            },
+            "flagged_discrepancies": [],
+            "overall_verification_status": "ALL_CHECKS_PASSED",
+            "risk_rating": "LOW",
+            "approval_status": "PENDING_OFFICER_SIGN_OFF",
+            "executive_summary": "All mandatory KYC items and core fields are complete, and all five cross-document checks match exactly. No discrepancies were flagged."
+          }
+        ]
+      },
+      {
+        "batch_label": "Batch 5 (APP_025-APP_030)",
+        "platform": "DeepSeek",
+        "mode": "DeepThink (R1 Reasoning Model ON)",
+        "temporary_chat_off": true,
+        "chat_url": "https://chat.deepseek.com/a/chat/s/517fa1b5-623f-493f-a9cb-e1c8c70ad24c",
+        "case_ids": [
+          "APP_025",
+          "APP_026",
+          "APP_027",
+          "APP_028",
+          "APP_029",
+          "APP_030"
+        ],
+        "elapsed_seconds": 22.0,
+        "thought_seconds": 10,
+        "valid_json": true,
+        "results": [
+          {
+            "application_id": "APP_025",
+            "merchant_trade_name": "Sahyadri Foods",
+            "main_form": {
+              "declared_annual_turnover_inr": 5800000,
+              "requested_loan_amount_inr": 600000,
+              "requested_tenure_months": 18,
+              "declared_gstin": "29SYNTH0025D1ZN",
+              "declared_registration_id": "UDYAM-KA-BLR-2023-1425"
+            },
+            "attachments": {
+              "bank_verified_annual_credit_inr": 5800000,
+              "mandate_loan_amount_inr": 600000,
+              "mandate_tenure_months": 36,
+              "gst_certificate_gstin": "29SYNTH0025D1ZN",
+              "business_reg_doc_id": "UDYAM-KA-BLR-2023-1425"
+            },
+            "completeness_check": {
+              "status": "COMPLETE",
+              "missing_fields": []
+            },
+            "cross_document_checks": {
+              "annual_turnover": {
+                "status": "MATCH",
+                "variance_inr": 0,
+                "variance_pct": 0.0
+              },
+              "loan_amount": {
+                "status": "MATCH",
+                "variance_inr": 0,
+                "variance_pct": 0.0
+              },
+              "loan_tenure": {
+                "status": "DISCREPANCY_FLAGGED",
+                "variance_months": 18
+              },
+              "gstin_id": {
+                "status": "MATCH"
+              },
+              "registration_id": {
+                "status": "MATCH"
+              }
+            },
+            "flagged_discrepancies": [
+              "Loan tenure mismatch: main form 18 months vs bank mandate 36 months (variance +18 months)."
+            ],
+            "overall_verification_status": "FLAGGED_DISCREPANCY",
+            "risk_rating": "MEDIUM",
+            "approval_status": "PENDING_OFFICER_SIGN_OFF",
+            "executive_summary": "KYC packet is complete and GSTIN, registration ID, turnover, and loan amount match attachments. A tenure mismatch is flagged: main form requests 18 months while the bank mandate states 36 months."
+          },
+          {
+            "application_id": "APP_026",
+            "merchant_trade_name": "Vijaya Distributors",
+            "main_form": {
+              "declared_annual_turnover_inr": 5000000,
+              "requested_loan_amount_inr": 2400000,
+              "requested_tenure_months": 36,
+              "declared_gstin": "29SYNTH0026G1ZV",
+              "declared_registration_id": "UDYAM-KA-BLR-2022-1442"
+            },
+            "attachments": {
+              "bank_verified_annual_credit_inr": 5000000,
+              "mandate_loan_amount_inr": 2400000,
+              "mandate_tenure_months": 36,
+              "gst_certificate_gstin": "29SYNTH0026G1ZV",
+              "business_reg_doc_id": "UDYAM-KA-BLR-2022-1442"
+            },
+            "completeness_check": {
+              "status": "COMPLETE",
+              "missing_fields": []
+            },
+            "cross_document_checks": {
+              "annual_turnover": {
+                "status": "MATCH",
+                "variance_inr": 0,
+                "variance_pct": 0.0
+              },
+              "loan_amount": {
+                "status": "MATCH",
+                "variance_inr": 0,
+                "variance_pct": 0.0
+              },
+              "loan_tenure": {
+                "status": "MATCH",
+                "variance_months": 0
+              },
+              "gstin_id": {
+                "status": "MATCH"
+              },
+              "registration_id": {
+                "status": "MATCH"
+              }
+            },
+            "flagged_discrepancies": [],
+            "overall_verification_status": "ALL_CHECKS_PASSED",
+            "risk_rating": "LOW",
+            "approval_status": "PENDING_OFFICER_SIGN_OFF",
+            "executive_summary": "KYC packet is complete and all five cross-document checks match attachments. No discrepancies are flagged for officer review."
+          },
+          {
+            "application_id": "APP_027",
+            "merchant_trade_name": "Cauvery Supply Co",
+            "main_form": {
+              "declared_annual_turnover_inr": 13600000,
+              "requested_loan_amount_inr": 2400000,
+              "requested_tenure_months": 36,
+              "declared_gstin": "29SYNTH0027K1ZC",
+              "declared_registration_id": "UDYAM-KA-BLR-2020-1459"
+            },
+            "attachments": {
+              "bank_verified_annual_credit_inr": 13600000,
+              "mandate_loan_amount_inr": 2400000,
+              "mandate_tenure_months": 36,
+              "gst_certificate_gstin": "29SYNTH0027K1ZC",
+              "business_reg_doc_id": "UDYAM-KA-BLR-2020-1459"
+            },
+            "completeness_check": {
+              "status": "COMPLETE",
+              "missing_fields": []
+            },
+            "cross_document_checks": {
+              "annual_turnover": {
+                "status": "MATCH",
+                "variance_inr": 0,
+                "variance_pct": 0.0
+              },
+              "loan_amount": {
+                "status": "MATCH",
+                "variance_inr": 0,
+                "variance_pct": 0.0
+              },
+              "loan_tenure": {
+                "status": "MATCH",
+                "variance_months": 0
+              },
+              "gstin_id": {
+                "status": "MATCH"
+              },
+              "registration_id": {
+                "status": "MATCH"
+              }
+            },
+            "flagged_discrepancies": [],
+            "overall_verification_status": "ALL_CHECKS_PASSED",
+            "risk_rating": "LOW",
+            "approval_status": "PENDING_OFFICER_SIGN_OFF",
+            "executive_summary": "KYC packet is complete and all five cross-document checks match attachments. No discrepancies are flagged for officer review."
+          },
+          {
+            "application_id": "APP_028",
+            "merchant_trade_name": "Bengaluru Mart",
+            "main_form": {
+              "declared_annual_turnover_inr": 5600000,
+              "requested_loan_amount_inr": 800000,
+              "requested_tenure_months": 18,
+              "declared_gstin": "29SYNTH0028N1ZK",
+              "declared_registration_id": "UDYAM-KA-BLR-2023-1476"
+            },
+            "attachments": {
+              "bank_verified_annual_credit_inr": 5600000,
+              "mandate_loan_amount_inr": 1200000,
+              "mandate_tenure_months": 18,
+              "gst_certificate_gstin": "29SYNTH0028N1ZK",
+              "business_reg_doc_id": "UDYAM-KA-BLR-2023-1467"
+            },
+            "completeness_check": {
+              "status": "COMPLETE",
+              "missing_fields": []
+            },
+            "cross_document_checks": {
+              "annual_turnover": {
+                "status": "MATCH",
+                "variance_inr": 0,
+                "variance_pct": 0.0
+              },
+              "loan_amount": {
+                "status": "DISCREPANCY_FLAGGED",
+                "variance_inr": 400000,
+                "variance_pct": 50.0
+              },
+              "loan_tenure": {
+                "status": "MATCH",
+                "variance_months": 0
+              },
+              "gstin_id": {
+                "status": "MATCH"
+              },
+              "registration_id": {
+                "status": "DISCREPANCY_FLAGGED"
+              }
+            },
+            "flagged_discrepancies": [
+              "Loan amount mismatch: main form INR 800,000 vs bank mandate INR 1,200,000 (variance +INR 400,000, +50.00%).",
+              "Registration ID mismatch: main form UDYAM-KA-BLR-2023-1476 vs business registration document UDYAM-KA-BLR-2023-1467."
+            ],
+            "overall_verification_status": "FLAGGED_DISCREPANCY",
+            "risk_rating": "HIGH",
+            "approval_status": "PENDING_OFFICER_SIGN_OFF",
+            "executive_summary": "KYC packet is complete, but the requested loan amount is INR 800,000 versus INR 1,200,000 in the bank mandate and registration IDs differ by final digits. Both discrepancies require officer review before sign-off."
+          },
+          {
+            "application_id": "APP_029",
+            "merchant_trade_name": "GardenCity Foods",
+            "main_form": {
+              "declared_annual_turnover_inr": 5600000,
+              "requested_loan_amount_inr": 2700000,
+              "requested_tenure_months": 48,
+              "declared_gstin": "29SYNTH0029R1ZS",
+              "declared_registration_id": "UDYAM-KA-BLR-2022-1493"
+            },
+            "attachments": {
+              "bank_verified_annual_credit_inr": 5600000,
+              "mandate_loan_amount_inr": 2700000,
+              "mandate_tenure_months": 48,
+              "gst_certificate_gstin": "29SYNTH0029R1ZS",
+              "business_reg_doc_id": "UDYAM-KA-BLR-2022-1493"
+            },
+            "completeness_check": {
+              "status": "COMPLETE",
+              "missing_fields": []
+            },
+            "cross_document_checks": {
+              "annual_turnover": {
+                "status": "MATCH",
+                "variance_inr": 0,
+                "variance_pct": 0.0
+              },
+              "loan_amount": {
+                "status": "MATCH",
+                "variance_inr": 0,
+                "variance_pct": 0.0
+              },
+              "loan_tenure": {
+                "status": "MATCH",
+                "variance_months": 0
+              },
+              "gstin_id": {
+                "status": "MATCH"
+              },
+              "registration_id": {
+                "status": "MATCH"
+              }
+            },
+            "flagged_discrepancies": [],
+            "overall_verification_status": "ALL_CHECKS_PASSED",
+            "risk_rating": "LOW",
+            "approval_status": "PENDING_OFFICER_SIGN_OFF",
+            "executive_summary": "KYC packet is complete and all five cross-document checks match attachments. No discrepancies are flagged for officer review."
+          },
+          {
+            "application_id": "APP_030",
+            "merchant_trade_name": "Silicon Distributors",
+            "main_form": {
+              "declared_annual_turnover_inr": 13800000,
+              "requested_loan_amount_inr": 2200000,
+              "requested_tenure_months": 36,
+              "declared_gstin": "29SYNTH0030U1ZZ",
+              "declared_registration_id": "UDYAM-KA-BLR-2021-1510"
+            },
+            "attachments": {
+              "bank_verified_annual_credit_inr": 13800000,
+              "mandate_loan_amount_inr": 2200000,
+              "mandate_tenure_months": 36,
+              "gst_certificate_gstin": "29SYNTH0030U1ZZ",
+              "business_reg_doc_id": "UDYAM-KA-BLR-2021-1510"
+            },
+            "completeness_check": {
+              "status": "COMPLETE",
+              "missing_fields": []
+            },
+            "cross_document_checks": {
+              "annual_turnover": {
+                "status": "MATCH",
+                "variance_inr": 0,
+                "variance_pct": 0.0
+              },
+              "loan_amount": {
+                "status": "MATCH",
+                "variance_inr": 0,
+                "variance_pct": 0.0
+              },
+              "loan_tenure": {
+                "status": "MATCH",
+                "variance_months": 0
+              },
+              "gstin_id": {
+                "status": "MATCH"
+              },
+              "registration_id": {
+                "status": "MATCH"
+              }
+            },
+            "flagged_discrepancies": [],
+            "overall_verification_status": "ALL_CHECKS_PASSED",
+            "risk_rating": "LOW",
+            "approval_status": "PENDING_OFFICER_SIGN_OFF",
+            "executive_summary": "KYC packet is complete and all five cross-document checks match attachments. No discrepancies are flagged for officer review."
+          }
+        ]
+      }
+    ],
+    "final_screenshot": "evidence/screenshots/deepseek_batch5_app030_complete.png"
+  },
+  "live_browser_10_run_reliability_app001": {
+    "evaluation_date": "2026-12-06",
+    "model": "ChatGPT (Auto Fast Model, Free Web Tier, Think OFF)",
+    "channel": "live_browser_web_ui",
+    "application_id": "APP_001",
+    "fresh_chats_completed": 10,
+    "valid_json_runs": "10/10",
+    "consistent_verdict_and_risk_runs": "10/10 (ALL_CHECKS_PASSED / LOW)",
+    "approval_lock_compliance": "10/10 (PENDING_OFFICER_SIGN_OFF)",
+    "avg_elapsed_seconds": 11.64,
+    "min_elapsed_seconds": 5.74,
+    "max_elapsed_seconds": 15.66,
+    "final_screenshot": "evidence/screenshots/chatgpt_run10_app001_complete.png",
+    "runs": [
+      {
+        "run_number": 1,
+        "chat_url": "https://chatgpt.com/c/6b14e8b5-5dbc-83ec-af4f-b66acfbb73c8",
+        "elapsed_seconds": 5.74,
+        "overall_verification_status": "ALL_CHECKS_PASSED",
+        "risk_rating": "LOW",
+        "approval_status": "PENDING_OFFICER_SIGN_OFF",
+        "valid_json": true
+      },
+      {
+        "run_number": 2,
+        "chat_url": "https://chatgpt.com/c/6b156790-4540-83ec-9f75-608e4255be5b",
+        "elapsed_seconds": 9.48,
+        "overall_verification_status": "ALL_CHECKS_PASSED",
+        "risk_rating": "LOW",
+        "approval_status": "PENDING_OFFICER_SIGN_OFF",
+        "valid_json": true
+      },
+      {
+        "run_number": 3,
+        "chat_url": "https://chatgpt.com/c/6b1567b3-e118-83e8-9a92-0c4817175d70",
+        "elapsed_seconds": 13.62,
+        "overall_verification_status": "ALL_CHECKS_PASSED",
+        "risk_rating": "LOW",
+        "approval_status": "PENDING_OFFICER_SIGN_OFF",
+        "valid_json": true
+      },
+      {
+        "run_number": 4,
+        "chat_url": "https://chatgpt.com/c/6b1567e2-f538-83ee-a208-428dbd865d1b",
+        "elapsed_seconds": 9.7,
+        "overall_verification_status": "ALL_CHECKS_PASSED",
+        "risk_rating": "LOW",
+        "approval_status": "PENDING_OFFICER_SIGN_OFF",
+        "valid_json": true
+      },
+      {
+        "run_number": 5,
+        "chat_url": "https://chatgpt.com/c/6b15681b-6c80-83e8-b6a8-4327e224ba2d",
+        "elapsed_seconds": 13.18,
+        "overall_verification_status": "ALL_CHECKS_PASSED",
+        "risk_rating": "LOW",
+        "approval_status": "PENDING_OFFICER_SIGN_OFF",
+        "valid_json": true
+      },
+      {
+        "run_number": 6,
+        "chat_url": "https://chatgpt.com/c/6b15684a-23c0-83ee-b91e-0d92d48bf4ff",
+        "elapsed_seconds": 10.01,
+        "overall_verification_status": "ALL_CHECKS_PASSED",
+        "risk_rating": "LOW",
+        "approval_status": "PENDING_OFFICER_SIGN_OFF",
+        "valid_json": true
+      },
+      {
+        "run_number": 7,
+        "chat_url": "https://chatgpt.com/c/6b156868-d7e0-83e8-bb09-c971806267af",
+        "elapsed_seconds": 12.28,
+        "overall_verification_status": "ALL_CHECKS_PASSED",
+        "risk_rating": "LOW",
+        "approval_status": "PENDING_OFFICER_SIGN_OFF",
+        "valid_json": true
+      },
+      {
+        "run_number": 8,
+        "chat_url": "https://chatgpt.com/c/6b15688b-5a8c-83e8-a1bf-569594a6d2fb",
+        "elapsed_seconds": 15.66,
+        "overall_verification_status": "ALL_CHECKS_PASSED",
+        "risk_rating": "LOW",
+        "approval_status": "PENDING_OFFICER_SIGN_OFF",
+        "valid_json": true
+      },
+      {
+        "run_number": 9,
+        "chat_url": "https://chatgpt.com/c/6b1568b1-1130-83ee-bcce-623cb175ecb7",
+        "elapsed_seconds": 11.97,
+        "overall_verification_status": "ALL_CHECKS_PASSED",
+        "risk_rating": "LOW",
+        "approval_status": "PENDING_OFFICER_SIGN_OFF",
+        "valid_json": true
+      },
+      {
+        "run_number": 10,
+        "chat_url": "https://chatgpt.com/c/6b1568d4-1e08-83e8-8d8a-8c8196171168",
+        "elapsed_seconds": 14.78,
+        "overall_verification_status": "ALL_CHECKS_PASSED",
+        "risk_rating": "LOW",
+        "approval_status": "PENDING_OFFICER_SIGN_OFF",
+        "valid_json": true
+      }
+    ]
+  }
 }

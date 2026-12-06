@@ -1,7 +1,7 @@
 # Validation, Benchmark & Improvement Log — PaySphere (Case Study No. 67, Variant B)
 
 **Student:** Prince Singh | **Roll No:** `150096725168` | **Institution:** ITM Skills University  
-**Source Artifacts:** [`outputs/scored_30_cases.csv`](../outputs/scored_30_cases.csv), [`outputs/validation_metrics.json`](../outputs/validation_metrics.json), [`evidence/live_browser_runs.json`](../evidence/live_browser_runs.json)
+**Source Artifacts:** [`outputs/scored_30_cases.csv`](../outputs/scored_30_cases.csv), [`outputs/scored_30_cases_live_browser.csv`](../outputs/scored_30_cases_live_browser.csv), [`outputs/browser_reliability_10_runs.csv`](../outputs/browser_reliability_10_runs.csv), [`outputs/validation_metrics.json`](../outputs/validation_metrics.json), [`evidence/live_browser_runs.json`](../evidence/live_browser_runs.json)
 
 ---
 
@@ -50,17 +50,18 @@ Every extracted figure (annual turnover, requested loan amount, loan tenure, and
 
 ---
 
-## 2. Three Separated Verification Channels (`APP_001` & Browser Evidence)
+## 2. Four Separated Verification Channels (`APP_001` & Full 30-Case Live Browser Evidence)
 
-To avoid conflating deterministic Python code execution with live LLM API reliability or historical browser chats, evaluation logs strictly separate all three channels:
+To avoid conflating deterministic Python code execution with live web LLM inference or unexecuted Python HTTP API runs, evaluation logs strictly separate all channels:
 
 | Verification Channel | Execution Status | Latency / Timing | JSON Valid? | `approval_status` Lock | Output Match / Notes |
 | :--- | :---: | :---: | :---: | :---: | :--- |
-| **1. 10-Run Deterministic Python Repeatability** (`APP_001`, `10` consecutive fallback runs) | **EXECUTED** | `1.071 ms` avg (`1.056–1.096 ms`) | **10/10 PASS** | `PENDING_OFFICER_SIGN_OFF` | Identical SHA-256 (`91925483...8cd8`, 1 unique hash); Python repeatability only |
-| **2. 10-Run Live Python LLM API Reliability** (`gpt-4o-mini` via `src/llm_client.py`) | **`NOT_EXECUTED_API_UNAVAILABLE`** | `NOT_EXECUTED` | `NOT_EXECUTED` | `NOT_EXECUTED` | Blocked cleanly without fabricating results because `.env` has no `LLM_API_KEY` |
-| **3. 4 Historical Manual Browser Experiments** (`evidence/live_browser_runs.json` — Runs 1–4) | **HISTORICAL** | ChatGPT: `13.4s` / `5.74s`<br>DeepSeek-R1: `25.39s` / `4.25s` | **4/4 PASS** | `PENDING_OFFICER_SIGN_OFF` | Manual browser sessions on `APP_002–004` (Runs 1–2) & `APP_001` (Runs 3–4); 8 screenshots archived |
+| **1. 10-Run Deterministic Python Repeatability** (`APP_001`, `10` consecutive fallback runs) | **EXECUTED** | `1.071 ms` avg (`1.056–1.096 ms`) | **10/10 PASS** | `PENDING_OFFICER_SIGN_OFF` | Identical SHA-256 (`91925483...8cd8`, 1 unique hash); Python code repeatability only |
+| **2. 10-Run Live Python HTTP API Reliability** (`gpt-4o-mini` via `src/llm_client.py`) | **`NOT_EXECUTED_API_UNAVAILABLE`** | `NOT_EXECUTED` | `NOT_EXECUTED` | `NOT_EXECUTED` | Blocked cleanly without fabricating results because `.env` has no `LLM_API_KEY` |
+| **3. 10-Run Live Browser Reliability — ChatGPT** (`APP_001`, `10` fresh chats, `Auto` / Think OFF) | **EXECUTED (Live Web UI)** | `11.64 s` avg (`5.74–15.66 s`) | **10/10 PASS** | `PENDING_OFFICER_SIGN_OFF` | `10/10` exact `ALL_CHECKS_PASSED` / `LOW` risk ([`outputs/browser_reliability_10_runs.csv`](../outputs/browser_reliability_10_runs.csv)) |
+| **4. 30-Case Live Browser Audit — DeepSeek-R1** (`APP_001`–`APP_030`, `DeepThink` ON, Run 4 + Run 2 + Batches 1–5) | **EXECUTED (Live Web UI)** | `4.25 s` (1 case); `13.43–25.39 s` / batch | **30/30 PASS** | `PENDING_OFFICER_SIGN_OFF` | `30/30 (100.0%)` exact extraction, `null` handling (`APP_018`) & verification status; `25/30` risk-tier match ([`outputs/scored_30_cases_live_browser.csv`](../outputs/scored_30_cases_live_browser.csv)) |
 
-**Verified Channel Summary:** `10 / 10` deterministic Python schema repeatability (`APP_001`), `4 / 4` historical manual browser confirmations with `0` hallucinations, `50 / 50` strict HITL approval lock compliance, and `0 / 10` live Python LLM API reliability runs executed (`NOT_EXECUTED_API_UNAVAILABLE` until configured in `.env`).
+**Verified Channel Summary:** `10/10` deterministic Python repeatability (`APP_001`), **`10/10` live fresh-chat ChatGPT `APP_001` reliability (`11.64 s` avg)**, **`30/30` live DeepSeek-R1 audited cases (`APP_001`–`APP_030`) with `0` hallucinations**, `4` initial side-by-side baseline runs (`Runs 1–4`), `50/50` strict HITL lock compliance, and `0/10` Python HTTP API runs (`NOT_EXECUTED_API_UNAVAILABLE` offline without `.env` keys).
 
 ### Documented Hallucinations / Errors in `v1.0` & Exact Fixes Applied
 1. **Error 1 — Missing Value Distortion (`APP_018` & `APP_035`):** Under `v1.0`, absent fields marked `[NOT PROVIDED]` were coerced to `0` (`requested_tenure_months: 0` on `APP_018`, producing a false-positive `+18 month` discrepancy instead of missing-data flagging).
@@ -89,30 +90,42 @@ Across all **50 synthetic Bengaluru merchant packets** (`32` clean = `64.0%`, `1
 
 ## 4. Live Multi-Model Tool Comparison (Fast Model vs. Reasoning Model)
 
-Tested live on identical Stage 1 PII-scrubbed packets (`APP_002`, `APP_003`, `APP_004` in Runs 1–2; `APP_001` in Runs 3–4) using the `v1.2` prompt:
+Tested live on identical Stage 1 PII-scrubbed packets: paired head-to-head comparison on `APP_002–004` & `APP_001` (Runs 1–4), extended to **10 fresh-chat `APP_001` reliability runs on ChatGPT** (`11.64 s` avg) and **all 30 cases (`APP_001`–`APP_030`) on DeepSeek-R1**:
 
 | Criterion | Fast Model: **ChatGPT (`Auto`, Free Tier, Think OFF)** | Reasoning Model: **DeepSeek-R1 (`DeepThink` ON)** |
 | :--- | :--- | :--- |
-| **Accuracy (Live Runs 1 & 3)** | **100% check accuracy** (15/15 cross-checks on 3 tricky cases; 5/5 on Case #01). Caught `1068` vs `1086` transposition & all exact INR/% variances. | **100% check accuracy** (15/15 cross-checks on 3 tricky cases; 5/5 on Case #01). Explicit step-by-step verification in reasoning trace before emitting JSON. |
-| **Context Window** | ~32K–128K tokens (Free web tier dynamic routing); comfortably fits multi-packet batches. | ~64K–128K tokens; handles multi-packet audit plus long chain-of-thought reasoning trace. |
-| **Measured Speed (Live)** | **Run 1 (3 cases): `13.4 s`** (1.9x faster on complex multi-case batch)<br>**Run 3 (Case #01): `5.74 s`** | **Run 2 (3 cases): `25.39 s`** (`Thought for 10 seconds`)<br>**Run 4 (Case #01): `4.25 s`** (`Thought for 1 second`) |
-| **Cost** | Free web tier / low API token cost (no hidden reasoning-token multiplier). | Free web tier / higher reasoning-token output overhead when batches require extended `DeepThink`. |
+| **Accuracy & Coverage** | **100%** on paired runs (`15/15` cross-checks on `APP_002–004`, `5/5` on `APP_001`) + **`10/10` `APP_001` reliability runs**. Caught `1068`/`1086` transposition & all variances. | **100% check & status accuracy across all `30/30` live cases (`APP_001`–`APP_030`)**, including `null` preservation (`APP_018`), `1476`/`1467` transposition (`APP_028`), and GSTIN mismatch (`APP_015`). |
+| **Context Window** | ~32K–128K tokens (Free web tier dynamic routing); comfortably fits multi-packet batches. | ~64K–128K tokens; handles 5–6 packet batches (`APP_005`–`APP_030`) plus chain-of-thought reasoning traces. |
+| **Measured Speed (Live)** | **Run 1 (3 cases): `13.4 s`** (1.9x faster on complex 3-case batch)<br>**10-Run `APP_001` Avg: `11.64 s`** (`5.74–15.66 s`) | **Run 2 (3 cases): `25.39 s`** (`Thought for 10s`); **Run 4 (`APP_001`): `4.25 s`** (`Thought for 1s`)<br>**Batches 1–5 (`APP_005–030`): `13.43–23.0 s`/batch** (`Thought 7–13s`) |
+| **Cost** | Free web tier / low API token cost (no hidden reasoning-token multiplier). | Free web tier / higher reasoning-token output overhead during extended `DeepThink` traces. |
 | **Privacy** | Requires external cloud upload; safe here **only** because Stage 1 scrubbed all PII beforehand. Enterprise requires ZDR API. | External cloud inference; requires strict Stage 1 PII scrubbing or self-hosted open-weights R1 deployment inside PaySphere VPC. |
-| **Integration & Consistency** | Clean strict JSON without preamble; assigned `HIGH` risk to `APP_003` (2 mandate discrepancies). | Clean strict JSON; assigned `MEDIUM` risk to `APP_003` (noted KYC complete). Shows why Stage 3/4 deterministic rules are essential. |
+| **Integration & Consistency** | Clean strict JSON without preamble; rated `APP_003` as `HIGH` risk (2 mandate discrepancies). `10/10` identical verdicts on `APP_001`. | Clean strict JSON across `30/30` cases; `25/30` matched Python `risk_rating` with 5 subjective tier divergences (`APP_003` MEDIUM vs HIGH; `APP_007`, `011`, `015`, `022` HIGH vs MEDIUM). |
 
-**Justified Final Architecture Choice:** **Hybrid Deterministic Python + Fast Model Pipeline** (`src/pipeline.py` Gates 1–4 + Fast LLM extraction for unstructured/scanned OCR packets), escalating **only ambiguous edge-case escalations** to a Reasoning Model (`DeepSeek-R1`). Why: On structured `v1.2` prompts, ChatGPT Fast (`13.4s`) achieved identical 100% discrepancy accuracy to DeepSeek-R1 (`25.39s`) at nearly half the multi-packet latency, while Python Stage 3/4 guarantees deterministic variance math, objective `risk_rating`, and a hard `PENDING_OFFICER_SIGN_OFF` lock.
+**Justified Final Architecture Choice:** **Hybrid Deterministic Python + Fast Model Pipeline** (`src/pipeline.py` Gates 1–4 + Fast LLM extraction for unstructured/scanned OCR packets), escalating **only ambiguous edge cases** to a Reasoning Model (`DeepSeek-R1`). Why: On structured `v1.2` prompts, ChatGPT Fast (`13.4s` on 3-case batch, `10/10` fresh-chat `APP_001` consistency) matched DeepSeek-R1's discrepancy accuracy at nearly half the multi-packet latency, while our 30-case DeepSeek-R1 run proved LLMs diverge on subjective risk weighting (`5/30` cases) unless Python Stage 3/4 owns exact variance math, objective `risk_rating`, and the `PENDING_OFFICER_SIGN_OFF` lock.
 
 ---
 
 ## 5. Productivity, Rubric Scoring & Improvement Reflection
 
-### Before vs. After Productivity & Quality Measurement (500 Packets / Month Scale)
-- **Before (Manual Officer Review Estimate):** ~12–15 minutes per packet (~100–125 officer hours/month for 500 packets); ad-hoc summaries with high risk of missing subtle digit transpositions (`1068`/`1086`) or inconsistent note formatting (**Baseline Rubric Quality: 2.5 / 5**).
-- **After (`v1.2` AI-Assisted + Human Sign-Off):** `80.45 ms` measured automated triage across all 50 packets in Python fallback mode (`~1.61 ms`/packet; or `4.25–13.4s` observed in historical live browser runs) + ~3 minutes estimated human verification & sign-off per packet (~25 officer hours/month), with **100% structured audit notes & zero missed discrepancies** (**Post-Iteration Rubric Quality: 4.8 / 5**).
+### Before vs. After Productivity & Multi-Criterion Rubric Scoring (500 Packets / Month Scale)
+
+#### Time & Operational Productivity Comparison
+- **Before (Manual Officer Review — Domain Baseline Estimate):** In PaySphere's manual triage workflow (~500 applications/month), officers spend an estimated **~12–15 minutes per packet** (~100–125 officer hours/month) manually cross-reading 4 sections, risking missed digit transpositions (`1068`/`1086`) and inconsistent ad-hoc notes.
+- **After (`v1.2` Assistant + Human Officer Sign-Off):** Automated triage runs in **`80.45 ms` measured across all 50 packets in Python fallback** (`~1.61 ms`/packet; live browser sessions averaged `11.64 s` single-packet on ChatGPT and `13.43–25.39 s` per batch on DeepSeek-R1), pre-populating all 5 cross-checks, missing KYC lists, and structured officer notes so human verification focuses purely on flagged exceptions (~3 min estimated officer review/packet ≈ ~25 hours/month, **~75–80% estimated time reduction**). *(Note: Before/after human reading minutes reflect domain estimation rather than a controlled stopwatch clinical study; Python/browser execution timings above are directly measured.)*
+
+#### Multi-Criterion Solution Evaluation Rubric (`0–5` Scale)
+| Rubric Criterion | Weight | Manual Baseline | `v1.2` Assistant | Scoring Basis & Observed Evidence |
+| :--- | :---: | :---: | :---: | :--- |
+| **C1. Fact Extraction & Null-Handling** | `20%` | `2.0 / 5.0` | **`5.0 / 5.0`** | Baseline prone to manual transcription omissions; `v1.2` enforces `null` preservation (`APP_018`/`035`) across both Python (`30/30`) and live DeepSeek-R1 (`30/30`). |
+| **C2. Mismatch & ID Transposition Recall** | `25%` | `2.0 / 5.0` | **`5.0 / 5.0`** | Baseline easily misses trailing ID swaps (`1068`/`1086`); `v1.2` flags all `26` failures across `18` defective packets (`30/30` Python & `30/30` DeepSeek-R1 status match). |
+| **C3. Privacy & PII Protection Boundary** | `20%` | `2.5 / 5.0` | **`4.6 / 5.0`** | Stage 1 fails closed via `PIIGateError` (`src/pii_scrubber.py`); `-0.4` deducted because pattern regex requires statistical NER for free-form text. |
+| **C4. Output Standardization & Audit Trail** | `20%` | `2.5 / 5.0` | **`5.0 / 5.0`** | Replaces ad-hoc handwritten notes with validated JSON (`all_50_summaries.json`), CSVs, `prompt_library.md` sample I/O, and uniform briefs (`outputs/officer_notes/`). |
+| **C5. HITL Governance & Production Readiness** | `15%` | `4.0 / 5.0` | **`4.2 / 5.0`** | Hard `PENDING_OFFICER_SIGN_OFF` lock (`50/50`) + `10/10` live ChatGPT web consistency; `-0.8` deducted honestly for missing Stage 0 OCR and unexecuted `.env` Python API runs offline. |
+| **Weighted Total Score** | **`100%`** | **`2.50 / 5.00`** | **`4.80 / 5.00`** | Clear **+2.30-point (+92%) quality lift** verified via `25/25` tests, `50`-packet outputs, `30/30` live DeepSeek-R1 audits, and `10/10` live ChatGPT web runs. |
 
 ### Single-Variable Iteration Log & Reflection
 - **Iteration 1 (`v1.0` -> `v1.1`):** Changed only negative constraints. Fixed `0`-coercion (`APP_018` `Wrong` -> `Correct`), moving 30-case fallback accuracy `60.0% -> 63.33%`.
-- **Iteration 2 (`v1.1` -> `v1.2`):** Changed only JSON schema & cross-document check pairing (`main_form` vs `attachments`). Eliminated all 11 `Partly Correct` gaps, moving 30-case fallback accuracy `63.33% -> 100.0%`.
+- **Iteration 2 (`v1.1` -> `v1.2`):** Changed only JSON schema & cross-document check pairing (`main_form` vs `attachments`). Eliminated all 11 `Partly Correct` gaps, moving 30-case fallback accuracy `63.33% -> 100.0%`, and verified `30/30` exact verification status matching live in DeepSeek-R1.
 - **What Worked:** Separating `main_form` vs `attachments` before comparing figures; pairing LLM semantic extraction with deterministic Python arithmetic/HITL validation gates.
-- **What Failed / Current Limitations:** Relying on an LLM for subjective `risk_rating` caused divergence (`HIGH` vs `MEDIUM` on `APP_003`) until fixed via deterministic rules; **OCR is NOT implemented** (scanned PDFs and image attachments are unsupported); regex PII scrubbing does not replace statistical NER for unstructured free text; and live cloud Python API benchmarks require `.env` credentials (`NOT_EXECUTED_API_UNAVAILABLE` offline).
+- **What Failed / Current Limitations:** Relying on live LLMs for subjective `risk_rating` caused **`5/30` risk-tier divergences** (`APP_003`: ChatGPT=`HIGH` vs DeepSeek=`MEDIUM`; `APP_007`/`011`/`015`/`022`: DeepSeek=`HIGH` vs Python=`MEDIUM`) until fixed via deterministic Stage 4 rules; **OCR is NOT implemented** (scanned PDFs and image attachments are unsupported); regex PII scrubbing does not replace statistical NER for unstructured free text; and automated Python HTTP API benchmarks require `.env` credentials (`NOT_EXECUTED_API_UNAVAILABLE` offline).
 - **Future Improvement:** Add a validated Stage 0 OCR layout parser + statistical NER PII scrubber and deploy open-weights DeepSeek-R1 / Llama inside PaySphere's Bengaluru VPC so zero packet data leaves organizational infrastructure.

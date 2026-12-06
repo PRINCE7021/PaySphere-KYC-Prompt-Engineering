@@ -61,6 +61,22 @@ class TestEvaluationSuite(unittest.TestCase):
             self.assertEqual(metrics["deterministic_python_repeatability_app_001"]["runs"], 10)
             self.assertEqual(metrics["historical_manual_browser_runs_count"], 4)
 
+    def test_live_browser_30_case_and_10_run_archives(self) -> None:
+        evidence = json.loads((REPO_ROOT / "evidence" / "live_browser_runs.json").read_text(encoding="utf-8"))
+        self.assertEqual(evidence["live_browser_30_case_coverage"]["cases_evaluated"], 30)
+        self.assertEqual(evidence["live_browser_10_run_reliability_app001"]["fresh_chats_completed"], 10)
+
+        with (REPO_ROOT / "outputs" / "scored_30_cases_live_browser.csv").open(encoding="utf-8") as fh:
+            live_30 = list(csv.DictReader(fh))
+        self.assertEqual(len(live_30), 30)
+        self.assertTrue(all(r["status_match"] == "YES" for r in live_30))
+        self.assertTrue(all(r["approval_status"] == "PENDING_OFFICER_SIGN_OFF" for r in live_30))
+
+        with (REPO_ROOT / "outputs" / "browser_reliability_10_runs.csv").open(encoding="utf-8") as fh:
+            live_10 = list(csv.DictReader(fh))
+        self.assertEqual(len(live_10), 10)
+        self.assertTrue(all(r["status"] == "COMPLETED" and r["json_validity"] == "PASS" for r in live_10))
+
 
 if __name__ == "__main__":
     unittest.main()

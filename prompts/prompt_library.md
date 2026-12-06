@@ -526,3 +526,130 @@ INPUT PACKETS:
 [SANITIZED_DOCUMENT_TEXT]
 ```
 <!-- END_PROMPT -->
+
+---
+
+## 6. Paired Sample Inputs & Sample Outputs (By Prompt Template & Iteration)
+
+Every chained stage prompt (`v1.0` -> `v1.1` -> `v1.2`), modular component (`4.1`–`4.9`), and unified benchmark prompt below is paired directly with verbatim scrubbed inputs (`APP_001`, `APP_002`, `APP_018`) and observed pipeline/browser JSON outputs.
+
+### 6.1 Sample Scoped Scrubbed Packet Inputs (`APP_002` & `APP_018`)
+- **Sample Input (`APP_002` — Turnover Mismatch + Missing Cheque, after Stage 1 Gate):**
+```text
+PAYSPHERE MERCHANT ONBOARDING & LOAN PACKET — APP_002
+Synthetic Merchant Alias : SYNTH-MERCH-BLR-002 | City / Hub : Bengaluru, Karnataka
+[SECTION 1: MAIN APPLICATION FORM]
+Applicant Contact Name   : [REDACTED_APPLICANT_NAME]
+Applicant Email          : [REDACTED_EMAIL]
+Applicant Phone          : [REDACTED_PHONE]
+Applicant Tax Ref (Mask) : [REDACTED_TAX_REF]
+Merchant Trade Name      : Nandi Distributors
+Business Locality        : Koramangala, Bengaluru
+Declared Annual Turnover : INR 5,400,000 | Requested Loan Amount : INR 1,100,000 | Requested Loan Tenure : 18 months
+Declared GSTIN           : 29SYNTH0002G1ZV | Declared Registration ID : UDYAM-KA-BLR-2019-1034
+Beneficial Owner Declared: YES | Cancelled Cheque Attached: NO | Address Proof Attached: YES | KYC Declaration Signed: YES
+[SECTION 2: ATTACHMENT — GST CERTIFICATE]
+Certificate GSTIN        : 29SYNTH0002G1ZV | GST Reported Turnover : INR 5,400,000 | Registration Status : ACTIVE
+[SECTION 3: ATTACHMENT — BANK STATEMENT SUMMARY & NACH MANDATE]
+Bank Reference           : ICICI Bank (Synth) (Acct XXXX-4102) | 12M Verified Credits : INR 4,210,000
+Mandate Loan Amount      : INR 1,100,000 | Mandate Loan Tenure : 18 months | Cancelled Cheque Verified: NO
+[SECTION 4: ATTACHMENT — BUSINESS REGISTRATION DOCUMENT]
+Registration ID          : UDYAM-KA-BLR-2019-1034 | Entity Type : Partnership Firm | Registered City : Bengaluru (Koramangala)
+Address Proof Verified   : YES | Beneficial Owner Verified: YES
+```
+- **Sample Input Variant (`APP_018` — Absent Field Boundary):**
+  Main Form line 18 reads `Requested Loan Tenure    : [NOT PROVIDED]` while Section 3 NACH Mandate reads `Mandate Loan Tenure      : 18 months`.
+
+### 6.2 Sample Outputs Across Versions & Chain Stages
+- **`CHAIN_STAGE_2_EXTRACT` (`v1.0` Baseline Error on `APP_018`):**
+```json
+{"application_id": "APP_018", "merchant_trade_name": "Crescent Distributors", "annual_turnover_inr": 7000000, "loan_amount_inr": 1500000, "tenure_months": 0, "gstin": "29SYNTH0018G1ZM", "registration_id": "UDYAM-KA-BLR-2021-1306"}
+```
+  *(Observed `v1.0` failure: coerced `[NOT PROVIDED]` tenure to `0`, inventing a false variance.)*
+- **`CHAIN_STAGE_2_EXTRACT` (`v1.1` Negative-Constraint Fix on `APP_018`):**
+```json
+{"application_id": "APP_018", "merchant_trade_name": "Crescent Distributors", "declared_annual_turnover_inr": 7000000, "requested_loan_amount_inr": 1500000, "requested_tenure_months": null, "declared_gstin": "29SYNTH0018G1ZM", "declared_registration_id": "UDYAM-KA-BLR-2021-1306", "kyc_complete_flags": {"beneficial_owner_declared": true, "cancelled_cheque_attached": true}}
+```
+- **`CHAIN_STAGE_2_EXTRACT` (`v1.2` Production Contract on `APP_002`):**
+```json
+{
+  "application_id": "APP_002",
+  "stage": "STAGE_2_FACT_EXTRACTION",
+  "prompt_version": "v1.2",
+  "main_form": {"merchant_trade_name": "Nandi Distributors", "city": "Bengaluru", "locality": "Koramangala", "declared_annual_turnover_inr": 5400000, "requested_loan_amount_inr": 1100000, "requested_tenure_months": 18, "declared_gstin": "29SYNTH0002G1ZV", "declared_registration_id": "UDYAM-KA-BLR-2019-1034", "kyc_fields": {"beneficial_owner_declared": true, "cancelled_cheque_attached": false, "address_proof_attached": true, "kyc_declaration_signed": true}},
+  "attachments": {
+    "gst_certificate": {"gstin": "29SYNTH0002G1ZV", "gst_reported_turnover_inr": 5400000, "gst_status": "ACTIVE"},
+    "bank_statement_summary": {"bank_reference": "ICICI Bank (Synth) (Acct XXXX-4102)", "verified_annual_credit_inr": 4210000, "cancelled_cheque_verified": false},
+    "nach_mandate": {"mandate_loan_amount_inr": 1100000, "mandate_tenure_months": 18},
+    "business_registration": {"registration_id": "UDYAM-KA-BLR-2019-1034", "entity_type": "Partnership Firm", "registered_city": "Bengaluru", "address_proof_verified": true, "beneficial_owner_verified": true}
+  },
+  "extracted_fields": [
+    {"field_name": "main_form.declared_annual_turnover_inr", "value": 5400000, "source_document": "MAIN_APPLICATION_FORM", "source_evidence": "Declared Annual Turnover : INR 5,400,000", "extraction_status": "EXTRACTED", "confidence": 1.0}
+  ]
+}
+```
+- **`CHAIN_STAGE_3A_COMPLETENESS` (`v1.2` Output on `APP_002`):**
+```json
+{"application_id": "APP_002", "status": "INCOMPLETE", "missing_fields": ["kyc.cancelled_cheque"], "missing_documents": [], "missing_count": 1}
+```
+- **`CHAIN_STAGE_3B_CROSS_DOC_COMPARE` (`v1.2` Output on `APP_002`):**
+```json
+{
+  "application_id": "APP_002",
+  "cross_document_checks": {
+    "annual_turnover": {"status": "DISCREPANCY_FLAGGED", "variance_inr": -1190000, "variance_pct": -22.04},
+    "loan_amount": {"status": "MATCH", "variance_inr": 0, "variance_pct": 0.0},
+    "loan_tenure": {"status": "MATCH", "variance_months": 0},
+    "gstin_id": {"status": "MATCH"},
+    "registration_id": {"status": "MATCH"}
+  },
+  "flagged_discrepancies": ["annual_turnover: Form INR 5,400,000 vs Bank Credits INR 4,210,000 (variance INR -1,190,000, -22.04%)"]
+}
+```
+- **`CHAIN_STAGE_4_OFFICER_SUMMARY` (`v1.2` Output on `APP_002`):**
+```json
+{
+  "application_id": "APP_002",
+  "approval_status": "PENDING_OFFICER_SIGN_OFF",
+  "ai_decision_prohibited": true,
+  "executive_summary": "Merchant Nandi Distributors (SYNTH-MERCH-BLR-002, Koramangala, Bengaluru) submitted a loan request of INR 1,100,000 over 18 months against declared annual turnover of INR 5,400,000. Automated Stage 3 checks returned FLAGGED_AND_INCOMPLETE (1 cross-document discrepancy/ies, 1 missing KYC/document item(s)). Final credit decision remains strictly locked for human officer review.",
+  "action_items_for_officer": [
+    "Resolve cross-document discrepancy -> annual_turnover: Form INR 5,400,000 vs Bank Credits INR 4,210,000 (variance INR -1,190,000, -22.04%)",
+    "Obtain missing mandatory KYC field -> kyc.cancelled_cheque"
+  ]
+}
+```
+
+### 6.3 Sample Outputs Across All 9 Modular Component Templates (`4.1`–`4.9`, Input=`APP_002` / `APP_004`)
+| Template ID | Sample Input Context | Observed Sample JSON Output |
+| :--- | :--- | :--- |
+| `APPLICANT_INFO_EXTRACTION` | `APP_002` Section 1 | `{"merchant_trade_name": "Nandi Distributors", "locality": "Koramangala", "business_category": "Cloud Kitchen & QSR", "declared_annual_turnover_inr": 5400000, "requested_loan_amount_inr": 1100000, "requested_tenure_months": 18, "declared_gstin": "29SYNTH0002G1ZV", "declared_registration_id": "UDYAM-KA-BLR-2019-1034"}` |
+| `GST_INFO_EXTRACTION` | `APP_002` Section 2 | `{"gstin": "29SYNTH0002G1ZV", "legal_business_name": "Nandi Distributors", "gst_reported_turnover_inr": 5400000, "gst_status": "ACTIVE"}` |
+| `BANK_STATEMENT_EXTRACTION` | `APP_002` Section 3 | `{"bank_name": "ICICI Bank (Synth)", "masked_account": "Acct XXXX-4102", "verified_annual_credit_inr": 4210000, "cancelled_cheque_verified": false}` |
+| `NACH_MANDATE_EXTRACTION` | `APP_002` Section 3 | `{"mandate_loan_amount_inr": 1100000, "mandate_tenure_months": 18}` |
+| `BUSINESS_REGISTRATION_EXTRACTION` | `APP_004` Section 4 | `{"registration_id": "UDYAM-KA-BLR-2019-1086", "entity_type": "LLP", "registered_city": "Bengaluru", "address_proof_verified": true, "beneficial_owner_verified": true}` |
+| `COMPLETENESS_CHECKING` | `APP_002` Stage 2 JSON | `{"status": "INCOMPLETE", "missing_fields": ["kyc.cancelled_cheque"]}` |
+| `CROSS_DOCUMENT_COMPARISON` | `APP_002` Stage 2 JSON | `{"annual_turnover": {"status": "DISCREPANCY_FLAGGED", "variance_inr": -1190000, "variance_pct": -22.04}, "loan_amount": {"status": "MATCH"}, "loan_tenure": {"status": "MATCH"}, "gstin_id": {"status": "MATCH"}, "registration_id": {"status": "MATCH"}}` |
+| `MISMATCH_IDENTIFICATION` | `APP_004` Stage 2 JSON | `{"flagged_discrepancies": ["annual_turnover: Form INR 5,200,000 vs Bank Credits INR 3,740,000 (-28.08%)", "registration_id: Form 'UDYAM-KA-BLR-2019-1068' vs Business Reg Doc 'UDYAM-KA-BLR-2019-1086'"], "discrepancy_count": 2}` |
+| `FINAL_REPORT_GENERATION` | `APP_001` Stage 2 & 3 | `{"application_id": "APP_001", "approval_status": "PENDING_OFFICER_SIGN_OFF", "ai_decision_prohibited": true, "executive_summary": "Merchant Kaveri Foods (SYNTH-MERCH-BLR-001, Indiranagar, Bengaluru) submitted a loan request of INR 700,000 over 12 months against declared annual turnover of INR 10,400,000. Automated Stage 3 checks returned ALL_CHECKS_PASSED...", "action_items_for_officer": ["Confirm synthetic check pass and complete human credit officer sign-off."]}` |
+
+### 6.4 Unified Single-Pass Prompt (`UNIFIED_AUDIT_PROMPT` `v1.2`) Sample Output (`APP_001`)
+```json
+{
+  "results": [
+    {
+      "application_id": "APP_001",
+      "merchant_trade_name": "Kaveri Foods",
+      "main_form": {"declared_annual_turnover_inr": 10400000, "requested_loan_amount_inr": 700000, "requested_tenure_months": 12, "declared_gstin": "29SYNTH0001D1ZN", "declared_registration_id": "UDYAM-KA-BLR-2021-1017"},
+      "attachments": {"bank_verified_annual_credit_inr": 10400000, "mandate_loan_amount_inr": 700000, "mandate_tenure_months": 12, "gst_certificate_gstin": "29SYNTH0001D1ZN", "business_reg_doc_id": "UDYAM-KA-BLR-2021-1017"},
+      "completeness_check": {"status": "COMPLETE", "missing_fields": []},
+      "cross_document_checks": {"annual_turnover": {"status": "MATCH", "variance_inr": 0, "variance_pct": 0.00}, "loan_amount": {"status": "MATCH", "variance_inr": 0, "variance_pct": 0.00}, "loan_tenure": {"status": "MATCH", "variance_months": 0}, "gstin_id": {"status": "MATCH"}, "registration_id": {"status": "MATCH"}},
+      "flagged_discrepancies": [],
+      "overall_verification_status": "ALL_CHECKS_PASSED",
+      "risk_rating": "LOW",
+      "approval_status": "PENDING_OFFICER_SIGN_OFF",
+      "executive_summary": "Kaveri Foods (APP_001) has complete mandatory KYC declarations and supporting documents... subject to mandatory officer sign-off."
+    }
+  ]
+}
+```
