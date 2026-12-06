@@ -7,6 +7,7 @@ Business Category  : Retail Grocery & Kirana
 Verification Status: FLAGGED_DISCREPANCY
 Risk Rating        : MEDIUM
 Approval Lock      : PENDING_OFFICER_SIGN_OFF (AI Auto-Decision Prohibited)
+Extraction Method  : deterministic_python_fallback (Model: None / Deterministic Python)
 ------------------------------------------------------------------------
 EXTRACTED & CROSS-CHECKED FIGURES (MAIN FORM vs. ATTACHMENTS)
 ------------------------------------------------------------------------
@@ -16,13 +17,13 @@ EXTRACTED & CROSS-CHECKED FIGURES (MAIN FORM vs. ATTACHMENTS)
 4. GSTIN           : MATCH | Form=29SYNTH0025D1ZN | Cert=29SYNTH0025D1ZN
 5. Registration ID : MATCH | Form=UDYAM-KA-BLR-2023-1425 | RegDoc=UDYAM-KA-BLR-2023-1425
 ------------------------------------------------------------------------
-COMPLETENESS CHECK : COMPLETE (Missing: None)
+COMPLETENESS CHECK : COMPLETE (Missing Fields: None | Missing Docs: None)
 ------------------------------------------------------------------------
 EXECUTIVE SUMMARY:
-Merchant Sahyadri Foods (SYNTH-MERCH-BLR-025, Indiranagar, Bengaluru) submitted a loan request of INR 600,000 over 18 months against declared annual turnover of INR 5,800,000. Automated Stage 3 checks returned FLAGGED_DISCREPANCY (1 cross-document discrepancy/ies, 0 missing KYC field(s)). Final credit decision remains strictly locked for human officer review.
+Merchant Sahyadri Foods (SYNTH-MERCH-BLR-025, Indiranagar, Bengaluru) submitted a loan request of INR 600,000 over 18 months against declared annual turnover of INR 5,800,000. Automated Stage 3 checks returned FLAGGED_DISCREPANCY (1 cross-document discrepancy/ies, 0 missing KYC/document item(s)). Final credit decision remains strictly locked for human officer review.
 
 OFFICER ACTION ITEMS:
-  1. Resolve cross-document discrepancy -> loan_tenure: Form 18 months vs Bank Mandate 36 months (variance 18 months)
+  1. Resolve cross-document discrepancy -> loan_tenure: Form 18 months vs NACH Mandate 36 months (variance 18 months)
 ------------------------------------------------------------------------
 Pipeline Audit Gates: S1=PASS | S2=PASS | S3=PASS | S4=PASS | Prompt=v1.2
 Officer Sign-Off    : ___________________________   Date: ____________

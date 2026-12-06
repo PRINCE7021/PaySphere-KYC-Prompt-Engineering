@@ -2,6 +2,7 @@
   "total_cases": 50,
   "clean_cases": 32,
   "flagged_or_incomplete_cases": 18,
+  "extraction_method_v1_2": "deterministic_python_fallback",
   "overall_status_breakdown": {
     "ALL_CHECKS_PASSED": 32,
     "FLAGGED_AND_INCOMPLETE": 3,
@@ -28,12 +29,12 @@
       "pct_of_50_apps": 12.0
     },
     {
-      "check_name": "Loan Amount Mismatch (Form vs Bank Mandate)",
+      "check_name": "Loan Amount Mismatch (Form vs NACH Mandate)",
       "failure_count": 4,
       "pct_of_50_apps": 8.0
     },
     {
-      "check_name": "Loan Tenure Mismatch (Form vs Bank Mandate)",
+      "check_name": "Loan Tenure Mismatch (Form vs NACH Mandate)",
       "failure_count": 3,
       "pct_of_50_apps": 6.0
     },
@@ -57,7 +58,8 @@
   },
   "version_comparison_30_cases": {
     "v1.0": {
-      "total_50_runtime_ms": 16.55,
+      "evaluation_channel": "deterministic_python_fallback",
+      "total_50_runtime_ms": 53.75,
       "scored_30_counts": {
         "Correct": 18,
         "Partly Correct": 11,
@@ -67,7 +69,8 @@
       "accuracy_30_pct": 60.0
     },
     "v1.1": {
-      "total_50_runtime_ms": 15.65,
+      "evaluation_channel": "deterministic_python_fallback",
+      "total_50_runtime_ms": 50.25,
       "scored_30_counts": {
         "Correct": 19,
         "Partly Correct": 11,
@@ -77,7 +80,8 @@
       "accuracy_30_pct": 63.33
     },
     "v1.2": {
-      "total_50_runtime_ms": 21.95,
+      "evaluation_channel": "deterministic_python_fallback",
+      "total_50_runtime_ms": 72.87,
       "scored_30_counts": {
         "Correct": 30,
         "Partly Correct": 0,
@@ -87,13 +91,21 @@
       "accuracy_30_pct": 100.0
     }
   },
-  "local_10_run_determinism_app_001": {
+  "deterministic_python_repeatability_app_001": {
     "runs": 10,
     "unique_sha256_hashes": 1,
-    "sha256_hash": "b3dbb0f9381b29d2b9fa588a6168d4ec0357a218d60126146fef69640def8a97",
+    "sha256_hash": "64d4d2b120373c1236f6438fef99888355b8f86339116be64593db169af58cbe",
     "schema_valid_runs": 10,
-    "avg_runtime_ms": 0.277,
-    "min_runtime_ms": 0.267,
-    "max_runtime_ms": 0.285
-  }
+    "avg_runtime_ms": 0.983,
+    "min_runtime_ms": 0.951,
+    "max_runtime_ms": 1.066,
+    "note": "Deterministic Python code repeatability only; separate from LLM reliability."
+  },
+  "llm_10_run_reliability": {
+    "llm_api_10_run_status": "NOT_EXECUTED_API_UNAVAILABLE",
+    "executed_runs": 0,
+    "model_name": "gpt-4o-mini",
+    "note": "Configure LLM_API_KEY in `.env` and re-run `evaluate_benchmark.py` to execute 10 live LLM API runs."
+  },
+  "historical_manual_browser_runs_count": 4
 }

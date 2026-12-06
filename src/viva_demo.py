@@ -2,11 +2,12 @@
 
 Demonstrates the 4-stage KYC & loan verification pipeline live on any synthetic
 merchant packet (APP_001..APP_050) without modifying saved dataset/output files:
-  1. Stage 1: Displays PII-scrubbed input text and redaction verification
-  2. Stage 2: Displays separated `main_form` vs. `attachments` JSON
-  3. Stage 3: Evaluates cross-document discrepancies under a live-configurable
-     INR variance tolerance threshold (e.g., 0% strict vs. 5% or custom %)
-  4. Stage 4: Displays the officer summary locked at PENDING_OFFICER_SIGN_OFF
+  1. Stage 1 (`pii_scrubber.py`): Displays PII-scrubbed input & redaction count
+  2. Stage 2 (`fact_extraction.py`): Displays separated `main_form` vs `attachments`
+     JSON, provenance evidence, and extraction method (`llm_api` vs `deterministic_python_fallback`)
+  3. Stage 3 (`validation.py`): Evaluates cross-document discrepancies under a
+     live-configurable INR variance tolerance threshold (`0%` vs `5%` vs custom %)
+  4. Stage 4 (`pipeline.py`): Displays officer summary locked at `PENDING_OFFICER_SIGN_OFF`
 """
 
 from __future__ import annotations
@@ -15,20 +16,14 @@ import argparse
 import json
 import sys
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List
 
-# Ensure sibling import from src/ works whether invoked as `python3 src/viva_demo.py` or module
 SRC_DIR = Path(__file__).resolve().parent
 if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
-from pipeline import (  # noqa: E402
-    APPS_DIR,
-    run_stage_1,
-    run_stage_2,
-    run_stage_3,
-    run_stage_4,
-)
+from pipeline import APPS_DIR, run_stage_1, run_stage_2, run_stage_3, run_stage_4  # noqa: E402
+from validation import run_completeness_and_consistency  # noqa: E402
 
 
 def _normalize_app_id(raw_input_id: str) -> str:
@@ -44,8 +39,7 @@ def _normalize_app_id(raw_input_id: str) -> str:
 def apply_dynamic_tolerance(stage3_base: Dict[str, Any], tolerance_pct: float) -> Dict[str, Any]:
     """Re-evaluate numeric INR checks (turnover, loan amount) under custom tolerance %.
 
-    ID checks (GSTIN, Registration ID) and loan tenure remain strictly 0-tolerance
-    for compliance integrity.
+    ID checks (GSTIN, Registration ID) and loan tenure remain strictly 0-tolerance.
     """
     updated = json.loads(json.dumps(stage3_base))
     checks = updated["cross_document_checks"]
@@ -57,7 +51,7 @@ def apply_dynamic_tolerance(stage3_base: Dict[str, Any], tolerance_pct: float) -
     ):
         chk = checks[key]
         var_pct = chk.get("variance_pct")
-        if chk["status"] == "UNVERIFIABLE_MISSING_DATA" or var_pct is None:
+        if chk["status"] in {"UNVERIFIABLE_MISSING_DATA", "MISSING_MANDATORY_FIELD"} or var_pct is None:
             continue
         abs_pct = abs(float(var_pct))
         if chk["variance_inr"] == 0:
@@ -108,7 +102,12 @@ def apply_dynamic_tolerance(stage3_base: Dict[str, Any], tolerance_pct: float) -
     return updated
 
 
-def run_demo_case(app_id: str, tolerance_pct: float = 0.0, show_scrubbed_text: bool = True) -> None:
+def run_demo_case(
+    app_id: str,
+    tolerance_pct: float = 0.0,
+    show_scrubbed_text: bool = True,
+    mode: str = "auto",
+) -> None:
     """Execute and print all 4 stages for one application under the requested tolerance."""
     app_id = _normalize_app_id(app_id)
     app_path = APPS_DIR / f"{app_id}.txt"
@@ -118,16 +117,12 @@ def run_demo_case(app_id: str, tolerance_pct: float = 0.0, show_scrubbed_text: b
 
     raw_text = app_path.read_text(encoding="utf-8")
     s1 = run_stage_1(raw_text, app_id)
-    s2 = run_stage_2(s1, prompt_version="v1.2")
-    s3_strict = run_stage_3(s2, prompt_version="v1.2")
-    s3 = apply_dynamic_tolerance(s3_strict, tolerance_pct)
-
-    # Temporarily coerce custom tolerance status only for Stage 4 summary rendering,
-    # while validating Stage 4's strict HITL approval lock!
-    s4 = run_stage_4(s1, s2, s3)
+    s2 = run_stage_2(s1, prompt_version="v1.2", mode=mode)
+    s3 = run_completeness_and_consistency(s2, prompt_version="v1.2", tolerance_pct=tolerance_pct)
+    s4 = run_stage_4(s1, s2, s3, mode=mode)
 
     print("\n" + "=" * 76)
-    print(f"PAYSPHERE LIVE VIVA DEMO — {app_id} | INR Variance Tolerance: {tolerance_pct:g}%")
+    print(f"PAYSPHERE LIVE VIVA DEMO — {app_id} | INR Variance Tolerance: {tolerance_pct:g}% | Mode: {mode}")
     print("=" * 76)
 
     print("\n[STAGE 1] PII SCRUBBING & GATE 1 VERIFICATION")
@@ -140,11 +135,15 @@ def run_demo_case(app_id: str, tolerance_pct: float = 0.0, show_scrubbed_text: b
             print(f"  {line}")
         print("  ... [remaining attachment lines verified] ...")
 
-    print("\n[STAGE 2] EXTRACTED JSON (MAIN FORM vs. ATTACHMENTS)")
+    print(f"\n[STAGE 2] EXTRACTED JSON (Method: {s2['extraction_method']} | API Status: {s2['api_status']})")
     print(json.dumps({"main_form": s2["main_form"], "attachments": s2["attachments"]}, indent=2))
 
     print(f"\n[STAGE 3] CROSS-DOCUMENT AUDIT (INR Tolerance = {tolerance_pct:g}%; IDs & Tenure = 0% Strict)")
-    print(f"  Completeness     : {s3['completeness_check']['status']} | Missing: {s3['completeness_check']['missing_fields']}")
+    print(
+        f"  Completeness     : {s3['completeness_check']['status']} | "
+        f"Missing Fields: {s3['completeness_check']['missing_fields']} | "
+        f"Missing Docs: {s3['completeness_check'].get('missing_documents', [])}"
+    )
     for chk_name, chk_data in s3["cross_document_checks"].items():
         print(f"  - {chk_name:16s}: {json.dumps(chk_data)}")
     print(f"  Flagged Issues   : {s3['flagged_discrepancies'] or ['None']}")
@@ -158,7 +157,7 @@ def run_demo_case(app_id: str, tolerance_pct: float = 0.0, show_scrubbed_text: b
     print("=" * 76 + "\n")
 
 
-def interactive_loop() -> None:
+def interactive_loop(mode: str = "auto") -> None:
     """Run an interactive viva prompt loop for live examiner demonstration."""
     print("\nPaySphere KYC & Loan Summary Assistant — Interactive Viva Demo (Case Study No. 67, Variant B)")
     print("Tip: Try APP_001 (clean), APP_002 (turnover -22.04% + missing cheque), APP_003 (loan/tenure), APP_004 (reg ID 1068 vs 1086), or APP_018 (null tenure).")
@@ -178,20 +177,21 @@ def interactive_loop() -> None:
             print(f"[ERROR] Invalid tolerance '{raw_tol}': {exc}")
             continue
 
-        run_demo_case(app_id, tolerance_pct=tol, show_scrubbed_text=True)
+        run_demo_case(app_id, tolerance_pct=tol, show_scrubbed_text=True, mode=mode)
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Interactive Live Viva Demo for PaySphere Case Study 67.")
     parser.add_argument("--app", type=str, default=None, help="Application ID (e.g. APP_002) for single-run mode.")
     parser.add_argument("--tolerance", type=float, default=0.0, help="INR variance tolerance percentage (default: 0.0).")
+    parser.add_argument("--mode", choices=["auto", "llm", "deterministic"], default="auto", help="Extraction mode.")
     parser.add_argument("--hide-text", action="store_true", help="Hide Stage 1 sanitized text preview.")
     args = parser.parse_args()
 
     if args.app:
-        run_demo_case(args.app, tolerance_pct=args.tolerance, show_scrubbed_text=not args.hide_text)
+        run_demo_case(args.app, tolerance_pct=args.tolerance, show_scrubbed_text=not args.hide_text, mode=args.mode)
     else:
-        interactive_loop()
+        interactive_loop(mode=args.mode)
 
 
 if __name__ == "__main__":

@@ -11,7 +11,7 @@
 
 ## 2. Data Privacy & Secrets Hygiene
 - **Strictly Synthetic Dataset:** All 50 merchant applications in `data/synthetic_applications/` were generated with Python `faker` (`seed=42`) using fictional Bengaluru trade names, `.invalid` email domains (`@example.invalid`), test phone ranges (`+91-90000-10xxx`), and synthetic registration prefixes (`29SYNTH...`, `UDYAM-KA-BLR-...`). Zero real customer PII, Aadhaar/PAN records, bank accounts, passwords, or API keys exist anywhere in the codebase or Git history.
-- **Stage 1 Pre-LLM Redaction Boundary:** Even synthetic contact metadata (`owner_name`, `email`, `phone`, `masked_pan`) is scrubbed by `run_stage_1()` into `[REDACTED_APPLICANT_NAME]`, `[REDACTED_EMAIL]`, `[REDACTED_PHONE]`, and `[REDACTED_TAX_REF]` and verified by Validation Gate 1 **before** any packet text was pasted into ChatGPT or DeepSeek-R1.
+- **Stage 1 Pre-LLM Redaction Boundary (`src/pii_scrubber.py`):** Even synthetic contact metadata (`owner_name`, `email`, `phone`, `masked_pan`, plus optional director/owner/signatory labels, UPI handles, IFSC codes, and unmasked 9–18 digit bank accounts) is scrubbed by `scrub_pii()` into `[REDACTED_*]` tokens and verified by `verify_pii_gate()` (Validation Gate 1) **before** any packet text reaches external LLMs. *(Limitation: pattern/label regex does not replace statistical NER for arbitrary free-text names in production.)*
 
 ## 3. Copyright & Intellectual Property
 - All prompts, synthetic datasets, Python pipeline code, evaluation scripts, and markdown/PDF documentation are original student deliverables authored for ITM Skills University Case Study No. 67 (Variant B).
@@ -29,6 +29,8 @@ In accordance with academic integrity and Responsible AI standards, all AI tools
 - **ChatGPT (OpenAI Free Tier — `Auto` Fast Model):** Used via built-in browser (Temporary Chat OFF) for Live Benchmark Run 1 (3 tricky synthetic packets) and Live Benchmark Run 3 (Case #01 `APP_001` JSON consistency verification).
 - **DeepSeek-R1 (`DeepThink` Reasoning Model):** Used via built-in browser for Live Benchmark Run 2 (3 tricky synthetic packets with 10s reasoning trace) and Live Benchmark Run 4 (Case #01 `APP_001` JSON consistency verification).
 - All Python pipeline code, synthetic `faker` data generation, 50-case bulk evaluations, 30-case ground-truth scoring, and statistical aggregations were computed deterministically in Python (`src/pipeline.py` and `src/evaluate_benchmark.py`), with full-resolution screenshots archived in `evidence/screenshots/`.
+
+- **OCR & Live Credential Boundaries:** This system ingests structured digital text/JSON only (**OCR is NOT implemented**; scanned PDFs and image attachments are unsupported without Stage 0 OCR). API credentials live strictly outside version control in `.env` (`.env.example` template provided); offline runs report `NOT_EXECUTED_API_UNAVAILABLE` rather than mocking live API results. For full security & governance controls, see [`docs/RESPONSIBLE_AI.md`](RESPONSIBLE_AI.md).
 
 ## 6. Deployment Verdict: **CONDITIONAL GO (Pilot Shadow Mode)**
 - **Decision:** **GO for Human-in-the-Loop Officer Triage Pilot**; **NO-GO for Autonomous Credit Decisioning**.

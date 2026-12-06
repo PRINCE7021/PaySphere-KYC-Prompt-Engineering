@@ -7,6 +7,7 @@ Business Category  : Hardware & Electrical Supply
 Verification Status: ALL_CHECKS_PASSED
 Risk Rating        : LOW
 Approval Lock      : PENDING_OFFICER_SIGN_OFF (AI Auto-Decision Prohibited)
+Extraction Method  : deterministic_python_fallback (Model: None / Deterministic Python)
 ------------------------------------------------------------------------
 EXTRACTED & CROSS-CHECKED FIGURES (MAIN FORM vs. ATTACHMENTS)
 ------------------------------------------------------------------------
@@ -16,10 +17,10 @@ EXTRACTED & CROSS-CHECKED FIGURES (MAIN FORM vs. ATTACHMENTS)
 4. GSTIN           : MATCH | Form=29SYNTH0040A1ZX | Cert=29SYNTH0040A1ZX
 5. Registration ID : MATCH | Form=UDYAM-KA-BLR-2023-1680 | RegDoc=UDYAM-KA-BLR-2023-1680
 ------------------------------------------------------------------------
-COMPLETENESS CHECK : COMPLETE (Missing: None)
+COMPLETENESS CHECK : COMPLETE (Missing Fields: None | Missing Docs: None)
 ------------------------------------------------------------------------
 EXECUTIVE SUMMARY:
-Merchant Prime Mart (SYNTH-MERCH-BLR-040, Jayanagar, Bengaluru) submitted a loan request of INR 2,400,000 over 24 months against declared annual turnover of INR 3,600,000. Automated Stage 3 checks returned ALL_CHECKS_PASSED (0 cross-document discrepancy/ies, 0 missing KYC field(s)). Final credit decision remains strictly locked for human officer review.
+Merchant Prime Mart (SYNTH-MERCH-BLR-040, Jayanagar, Bengaluru) submitted a loan request of INR 2,400,000 over 24 months against declared annual turnover of INR 3,600,000. Automated Stage 3 checks returned ALL_CHECKS_PASSED (0 cross-document discrepancy/ies, 0 missing KYC/document item(s)). Final credit decision remains strictly locked for human officer review.
 
 OFFICER ACTION ITEMS:
   1. Confirm synthetic check pass and complete human credit officer sign-off.

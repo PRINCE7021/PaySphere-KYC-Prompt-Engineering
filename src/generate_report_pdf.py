@@ -284,30 +284,30 @@ def generate_pdf() -> int:
         )
     )
 
-    story.append(Paragraph("Phase B — Four-Stage Chained Pipeline (src/pipeline.py)", styles["h2"]))
+    story.append(Paragraph("Phase B — Modular 4-Stage Chained Pipeline (src/pipeline.py &amp; Modules)", styles["h2"]))
     story.append(
         Paragraph(
-            "Rather than trusting a single monolithic prompt, the workflow decomposes verification into four sequential stages joined by "
-            "strict JSON interface contracts and programmatic validation gates (<i>validate_stage_1</i> through <i>validate_stage_4</i>):",
+            "Rather than trusting one monolithic prompt, verification uses modular stages (<i>src/pii_scrubber.py</i>, <i>src/llm_client.py</i>, "
+            "<i>src/fact_extraction.py</i>, <i>src/validation.py</i>) with per-field provenance and programmatic gates (<i>verify_pii_gate</i>, "
+            "<i>validate_stage_2</i>–<i>4</i>):",
             styles["body"],
         )
     )
     workflow_ascii = (
-        "[Raw Packet] --> Stage 1: PII Scrubbing    --> Gate 1 (Zero raw PII; 4 sections)\n"
-        "             --> Stage 2: Fact Extraction  --> Gate 2 (Form vs Attachments; null kept)\n"
+        "[Raw Packet] --> Stage 1: PII Scrubbing    --> Gate 1 (Multi-format PII masked; 4 sections)\n"
+        "             --> Stage 2: Fact Extraction  --> Gate 2 (PromptLoader -> LLM/Fallback; null kept)\n"
         "             --> Stage 3: KYC & 5-Pair Audit --> Gate 3 (INR, pct, month variance check)\n"
         "             --> Stage 4: Officer Brief    --> Gate 4 (PENDING_OFFICER_SIGN_OFF) --> [Officer]"
     )
     story.append(make_boxed_diagram(workflow_ascii, usable_w, styles))
     story.append(Spacer(1, 3))
 
-    story.append(Paragraph("Phase C — Prompt Engineering Evolution (prompts/prompt_library.md)", styles["h2"]))
+    story.append(Paragraph("Phase C — Prompt Library Loader &amp; Evolution (prompts/prompt_library.md)", styles["h2"]))
     story.append(
         Paragraph(
-            "Every prompt template uses standardized <i>[placeholders]</i> and all <b>six building blocks</b> (<i>Role, Context, Task, "
-            "Constraints, Examples, Format</i>). Through single-variable iterations (<i>v1.0 -&gt; v1.1 -&gt; v1.2</i>), we added negative constraints "
-            "forbidding missing-value inference (<i>output null if absent</i>) and partitioned extraction into <i>main_form</i> vs. <i>attachments</i> "
-            "namespaces so conflicting figures never overwrite each other.",
+            "Prompts use tagged Markdown blocks parsed at runtime by <i>PromptLibraryLoader</i> with all <b>six building blocks</b> (<i>Role, Context, "
+            "Task, Constraints, Examples, Format</i>). Single-variable iterations (<i>v1.0 -&gt; v1.1 -&gt; v1.2</i>) added null-preservation rules, "
+            "separated <i>main_form</i> vs. <i>attachments</i>, and integrated live/fallback extraction modes (<i>auto | llm | deterministic</i>).",
             styles["body"],
         )
     )
@@ -331,12 +331,11 @@ def generate_pdf() -> int:
     story.append(Paragraph("PAGE 2 — LIVE MULTI-MODEL TESTING &amp; CORE BUSINESS FINDINGS", styles["page_banner"]))
     story.append(HRFlowable(width="100%", thickness=0.8, color=BLACK, spaceBefore=0, spaceAfter=5))
 
-    story.append(Paragraph("3. Live Browser Evaluation: Fast Model (ChatGPT) vs. Reasoning Model (DeepSeek-R1)", styles["h1"]))
+    story.append(Paragraph("3. Historical Browser Evaluation &amp; API Comparison Framework (src/model_comparison.py)", styles["h1"]))
     story.append(
         Paragraph(
-            "To benchmark real-world LLM behavior without exposing raw identifiers, we first scrubbed packets through <b>Stage 1</b> and "
-            "executed <b>4 targeted live browser prompts</b> with persistent chat history enabled (Temporary Chat OFF for live viva verification, "
-            "all prompt and output screenshots archived in <i>evidence/screenshots/</i>):",
+            "After Stage 1 PII scrubbing, we ran <b>4 historical live browser prompts</b> with persistent chat history (<i>evidence/screenshots/</i>) "
+            "and built <i>src/model_comparison.py</i> for automated <i>.env</i> API benchmarks (logged <i>NOT_EXECUTED_API_UNAVAILABLE</i> offline):",
             styles["body"],
         )
     )
@@ -403,9 +402,9 @@ def generate_pdf() -> int:
     story.append(Paragraph("4. Core Business Question &amp; 50-Case Execution Results", styles["h1"]))
     story.append(
         Paragraph(
-            "Executing <i>src/pipeline.py (v1.2)</i> across all 50 synthetic Bengaluru merchant packets finished in <b>21.95 ms</b> "
-            "(~0.44 ms/packet), classifying <b>32 clean packets (64.0%)</b> as <i>ALL_CHECKS_PASSED</i> and flagging <b>18 defective packets "
-            "(36.0%)</b> containing <b>26 individual check failures</b>. Every single packet (<b>50/50</b>) remained strictly locked to "
+            "Executing <i>src/pipeline.py --mode auto --prompt-version v1.2</i> across all 50 synthetic packets finished in <b>71.24 ms</b> "
+            "(~1.42 ms/packet in <i>deterministic_python_fallback</i>), classifying <b>32 clean packets (64.0%)</b> as <i>ALL_CHECKS_PASSED</i> and "
+            "flagging <b>18 defective packets (36.0%)</b> containing <b>26 individual check failures</b>, with <b>50/50</b> locked at "
             "<i>PENDING_OFFICER_SIGN_OFF</i>. Answering PaySphere's core business question — <b>\"Which onboarding checks fail most often?\"</b>:",
             styles["body"],
         )
@@ -444,23 +443,21 @@ def generate_pdf() -> int:
     story.append(Paragraph("PAGE 3 — VALIDATION AUDIT, RELIABILITY, LIMITATIONS &amp; RESPONSIBLE AI VERDICT", styles["page_banner"]))
     story.append(HRFlowable(width="100%", thickness=0.8, color=BLACK, spaceBefore=0, spaceAfter=5))
 
-    story.append(Paragraph("5. Validation Audit (30 Cases) &amp; 10-Run Reliability Proof", styles["h1"]))
+    story.append(Paragraph("5. Validation Audit (30 Cases), Unit Tests &amp; Repeatability vs. LLM Status", styles["h1"]))
     story.append(
         Paragraph(
-            "Using <i>src/evaluate_benchmark.py</i>, we compared every extracted figure (annual turnover, loan amount, loan tenure, GSTIN, "
-            "and registration ID) across the first <b>30 packets (APP_001–APP_030)</b> against <i>data/ground_truth_manifest.json</i>, scoring "
-            "each packet as <i>Correct</i>, <i>Partly Correct</i>, <i>Wrong</i>, or <i>Unverifiable</i> (archived in <i>outputs/scored_30_cases.csv</i>):",
+            "Using <i>src/evaluate_benchmark.py</i> (<i>deterministic_python_fallback</i>) and <i>tests/</i> (<b>19/19 unit tests passing in 0.387 s</b>), "
+            "we scored <b>APP_001–APP_030</b> against <i>data/ground_truth_manifest.json</i> (<i>outputs/scored_30_cases.csv</i>):",
             styles["body"],
         )
     )
     for b in [
-        "• <b>30-Case Audit Progression:</b> The initial <i>v1.0</i> baseline scored <b>18/30 Correct (60.0%)</b>, 11 Partly Correct, and <b>1 Wrong</b> "
-        "(coercing <i>APP_018</i>'s absent tenure to <i>0</i>). Adding negative constraints in <i>v1.1</i> eliminated the distortion "
-        "(<b>19/30 Correct = 63.33%</b>, 0 Wrong). Separating form vs. attachment checks in <i>v1.2</i> achieved <b>30/30 Correct (100.0%)</b>, "
-        "preserving <i>APP_018</i>'s absent tenure as <i>null</i> and marking that pair <i>UNVERIFIABLE_MISSING_DATA</i>.",
-        "• <b>10-Run Reliability on Case #01 (APP_001):</b> Combining <b>8 consecutive local v1.2 runs</b> (0.277 ms avg, identical SHA-256 "
-        "<i>b3dbb0f9...8a97</i>) with <b>Live ChatGPT Run 3 (5.74 s)</b> and <b>Live DeepSeek-R1 Run 4 (4.25 s)</b> produced <b>10/10 (100%)</b> "
-        "schema-valid JSON outputs, 5/5 <i>MATCH</i> checks, zero hallucinations, and 10/10 <i>PENDING_OFFICER_SIGN_OFF</i> compliance.",
+        "• <b>30-Case Audit Progression:</b> <i>v1.0</i> scored <b>18/30 (60.0%, 51.36 ms)</b> with <b>1 Wrong</b> (coercing <i>APP_018</i>'s absent tenure to <i>0</i>). "
+        "<i>v1.1</i> preserved <i>null</i> (<b>19/30 = 63.33%, 49.66 ms</b>, 0 Wrong). <i>v1.2</i> achieved <b>30/30 Correct (100.0%, 71.24 ms)</b>, labeling "
+        "<i>APP_018</i>'s absent tenure pair <i>UNVERIFIABLE_MISSING_DATA</i>.",
+        "• <b>Separated Repeatability vs. API Status (APP_001):</b> (1) <b>Deterministic Python Repeatability:</b> 10/10 runs averaged 0.984 ms with 1 SHA-256 "
+        "(<i>64d4d2b1...58cbe</i>). (2) <b>Live Python LLM 10-Run &amp; API Comparison:</b> reported honestly as <i>NOT_EXECUTED_API_UNAVAILABLE</i> offline without "
+        "<i>.env</i> keys. (3) <b>Historical Browser Sessions:</b> ChatGPT (5.74 s) &amp; DeepSeek-R1 (4.25 s) confirmed 5/5 <i>MATCH</i> &amp; Gate 4 lock.",
     ]:
         story.append(Paragraph(b, styles["bullet"]))
 
@@ -475,19 +472,17 @@ def generate_pdf() -> int:
     story.append(Spacer(1, 4))
     story.append(
         Paragraph(
-            "<b>Productivity &amp; Quality Impact (500 Packets/Month):</b> Manual officer triage takes ~12–15 minutes per packet "
-            "(100–125 officer hours/month, baseline rubric quality <b>2.5/5</b>). With our <i>v1.2</i> pipeline automating fact extraction, "
-            "discrepancy math, and note formatting (21.95 ms for 50 packets locally; 4.25–13.4 s live LLM), human review drops to ~3 minutes/packet "
-            "(~25 officer hours/month, post-iteration rubric <b>4.8/5</b>) — a <b>75–80% time reduction</b>.",
+            "<b>Productivity &amp; Quality Impact (500 Packets/Month):</b> Estimated manual reading takes ~12–15 min/packet (baseline rubric <b>2.5/5</b>). "
+            "Our <i>v1.2</i> pipeline automates extraction and discrepancy checks (71.24 ms across 50 packets in Python fallback; 4.25–13.4 s historical "
+            "browser LLM), trimming estimated review to ~3 min/packet (post-iteration rubric <b>4.8/5</b>) — a <b>75–80% estimated time reduction</b>.",
             styles["body"],
         )
     )
     story.append(
         Paragraph(
-            "<b>Honest Technical Limitations:</b> (1) <i>LLM Risk-Label Subjectivity:</i> On <i>APP_003</i>, ChatGPT rated risk <i>HIGH</i> while "
-            "DeepSeek-R1 rated <i>MEDIUM</i>; our hybrid pipeline solves this by computing <i>risk_rating</i> deterministically in Python Stage 4. "
-            "(2) <i>Scanned PDFs in Production:</i> This case study evaluates clean structured packets; real PaySphere rollout will require adding a "
-            "<b>Stage 0 OCR layout parser</b> for scanned Indian bank statements and GST certificates prior to Stage 1 ingestion.",
+            "<b>Explicit Technical Limitations:</b> (1) <i>OCR Is NOT Implemented:</i> Pipeline handles digital text/JSON only; scanned PDFs/images require Stage 0 OCR. "
+            "(2) <i>Regex PII &amp; Offline APIs:</i> Structured regex needs statistical NER in production, and live API 10-run/comparison scripts report "
+            "<i>NOT_EXECUTED_API_UNAVAILABLE</i> until <i>.env</i> keys exist. (3) <i>LLM Risk Subjectivity:</i> Solved via deterministic Python Stage 4 rules.",
             styles["body"],
         )
     )

@@ -50,17 +50,18 @@ Every extracted figure (annual turnover, requested loan amount, loan tenure, and
 
 ---
 
-## 2. 10-Run Reliability & Hallucination Log (`APP_001` Case #01)
+## 2. Repeatability, LLM Reliability & Hallucination Controls (`APP_001` Case #01)
 
-To measure JSON contract stability and hallucination resistance on the exact same input (`APP_001`, Kaveri Foods), we executed **10 verification runs** combining 8 deterministic local `v1.2` pipeline runs and 2 live browser LLM runs (ChatGPT Run 3 and DeepSeek-R1 Run 4):
+To avoid conflating deterministic Python execution with stochastic LLM API outputs, evaluation logs strictly separate three verification channels:
 
-| Run # | Execution Channel | Latency | JSON Valid? | 5/5 Cross-Checks | `approval_status` Lock | Output Match / Hash |
-| :---: | :--- | :---: | :---: | :---: | :---: | :--- |
-| 1–8 | Local Python `v1.2` (`src/pipeline.py`, 8 consecutive runs) | `0.277 ms` avg (`0.267–0.285 ms`) | **8/8 PASS** | **MATCH (5/5)** | `PENDING_OFFICER_SIGN_OFF` | Identical SHA-256 (`b3dbb0f9...8a97`) |
-| 9 | **Live Browser — ChatGPT `Auto`** (Run 3, `Temporary Chat OFF`) | **`5.74 s`** | **PASS** | **MATCH (5/5)** | `PENDING_OFFICER_SIGN_OFF` | Exact figure & status match (`LOW` risk) |
-| 10 | **Live Browser — DeepSeek-R1 `DeepThink`** (Run 4, 1s thought) | **`4.25 s`** | **PASS** | **MATCH (5/5)** | `PENDING_OFFICER_SIGN_OFF` | Exact figure & status match (`LOW` risk) |
+| Verification Channel | Execution Status | Latency / Timing | JSON Valid? | `approval_status` Lock | Output Match / Notes |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| **1. Deterministic Python Repeatability** (`APP_001`, `10` consecutive fallback runs) | **EXECUTED** | `0.984 ms` avg (`0.910–1.074 ms`) | **10/10 PASS** | `PENDING_OFFICER_SIGN_OFF` | Identical SHA-256 (`64d4d2b1...58cbe`, 1 unique hash) |
+| **2. Python Live LLM API 10-Run Reliability** (`gpt-4o-mini` via `src/llm_client.py`) | **`NOT_EXECUTED_API_UNAVAILABLE`** | `NOT_EXECUTED` | `NOT_EXECUTED` | `NOT_EXECUTED` | Blocked cleanly without fabricating results because `.env` has no `LLM_API_KEY` |
+| **3. Historical Manual Browser Session — ChatGPT `Auto`** (Run 3, `Temporary Chat OFF`) | **HISTORICAL** | **`5.74 s`** | **PASS** | `PENDING_OFFICER_SIGN_OFF` | Exact figure & `LOW` risk match against `v1.2` Stage 2–4 contract |
+| **4. Historical Manual Browser Session — DeepSeek-R1 `DeepThink`** (Run 4, 1s thought) | **HISTORICAL** | **`4.25 s`** | **PASS** | `PENDING_OFFICER_SIGN_OFF` | Exact figure & `LOW` risk match against `v1.2` Stage 2–4 contract |
 
-**Reliability Score:** `10 / 10 (100.0%)` valid JSON schema adherence, `0 / 10` hallucinations, and `10 / 10` strict HITL approval lock compliance.
+**Verified Integrity Score:** `10 / 10 (100.0%)` deterministic Python schema repeatability, `2 / 2` historical browser confirmation on `APP_001` with `0` hallucinations, and `50 / 50` strict HITL approval lock compliance (`llm_api_10_run_status = NOT_EXECUTED_API_UNAVAILABLE` until configured with `.env` credentials).
 
 ### Documented Hallucinations / Errors in `v1.0` & Exact Fixes Applied
 1. **Error 1 — Missing Value Distortion (`APP_018` & `APP_035`):** Under `v1.0`, absent fields marked `[NOT PROVIDED]` were coerced to `0` (`requested_tenure_months: 0` on `APP_018`, producing a false-positive `+18 month` discrepancy instead of missing-data flagging).
@@ -107,12 +108,12 @@ Tested live on identical Stage 1 PII-scrubbed packets (`APP_002`, `APP_003`, `AP
 ## 5. Productivity, Rubric Scoring & Improvement Reflection
 
 ### Before vs. After Productivity & Quality Measurement (500 Packets / Month Scale)
-- **Before (Manual Officer Review):** ~12–15 minutes per packet (~100–125 officer hours/month for 500 packets); ad-hoc summaries with high risk of missing subtle digit transpositions (`1068`/`1086`) or inconsistent note formatting (**Baseline Rubric Quality: 2.5 / 5**).
-- **After (`v1.2` AI-Assisted + Human Sign-Off):** `21.95 ms` total automated triage across 50 packets in Python (`~0.44 ms`/packet; or `4.25–13.4s` for live LLM JSON triage) + ~3 minutes human verification & sign-off per packet (~25 officer hours/month — **~75–80% reduction in officer review time**), with **100% structured audit notes & zero missed discrepancies** (**Post-Iteration Rubric Quality: 4.8 / 5**).
+- **Before (Manual Officer Review Estimate):** ~12–15 minutes per packet (~100–125 officer hours/month for 500 packets); ad-hoc summaries with high risk of missing subtle digit transpositions (`1068`/`1086`) or inconsistent note formatting (**Baseline Rubric Quality: 2.5 / 5**).
+- **After (`v1.2` AI-Assisted + Human Sign-Off):** `71.24 ms` measured automated triage across all 50 packets in Python fallback mode (`~1.42 ms`/packet; or `4.25–13.4s` observed in historical live browser runs) + ~3 minutes estimated human verification & sign-off per packet (~25 officer hours/month), with **100% structured audit notes & zero missed discrepancies** (**Post-Iteration Rubric Quality: 4.8 / 5**).
 
 ### Single-Variable Iteration Log & Reflection
-- **Iteration 1 (`v1.0` -> `v1.1`):** Changed only negative constraints. Fixed `0`-coercion (`APP_018` `Wrong` -> `Correct`), moving 30-case accuracy `60.0% -> 63.33%`.
-- **Iteration 2 (`v1.1` -> `v1.2`):** Changed only JSON schema & cross-document check pairing (`main_form` vs `attachments`). Eliminated all 11 `Partly Correct` gaps, moving 30-case accuracy `63.33% -> 100.0%`.
+- **Iteration 1 (`v1.0` -> `v1.1`):** Changed only negative constraints. Fixed `0`-coercion (`APP_018` `Wrong` -> `Correct`), moving 30-case fallback accuracy `60.0% -> 63.33%`.
+- **Iteration 2 (`v1.1` -> `v1.2`):** Changed only JSON schema & cross-document check pairing (`main_form` vs `attachments`). Eliminated all 11 `Partly Correct` gaps, moving 30-case fallback accuracy `63.33% -> 100.0%`.
 - **What Worked:** Separating `main_form` vs `attachments` before comparing figures; pairing LLM semantic extraction with deterministic Python arithmetic/HITL validation gates.
-- **What Failed / Current Limitations:** Relying on an LLM for subjective `risk_rating` caused divergence (`HIGH` vs `MEDIUM` on `APP_003`) until fixed via deterministic rules; additionally, real PaySphere production PDFs will require OCR preprocessing (e.g., scanned bank statement tables) before Stage 1 ingestion.
-- **Future Improvement:** Add a Stage 0 OCR layout parser for scanned Indian bank statements and deploy open-weights DeepSeek-R1 / Llama inside PaySphere's Bengaluru VPC so zero packet data leaves organizational infrastructure.
+- **What Failed / Current Limitations:** Relying on an LLM for subjective `risk_rating` caused divergence (`HIGH` vs `MEDIUM` on `APP_003`) until fixed via deterministic rules; **OCR is NOT implemented** (scanned PDFs and image attachments are unsupported); regex PII scrubbing does not replace statistical NER for unstructured free text; and live cloud Python API benchmarks require `.env` credentials (`NOT_EXECUTED_API_UNAVAILABLE` offline).
+- **Future Improvement:** Add a validated Stage 0 OCR layout parser + statistical NER PII scrubber and deploy open-weights DeepSeek-R1 / Llama inside PaySphere's Bengaluru VPC so zero packet data leaves organizational infrastructure.

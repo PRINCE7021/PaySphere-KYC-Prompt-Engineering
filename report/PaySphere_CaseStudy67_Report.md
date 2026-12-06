@@ -27,8 +27,8 @@ Because real customer PII, Aadhaar/PAN records, bank accounts, or secrets must n
 - **32 Clean Packets (64.0%):** All four documents align across turnover, loan amount, tenure, GSTIN, registration ID, and mandatory KYC checklists.
 - **18 Defective Packets (36.0%):** Intentionally injected with realistic audit failures—turnover inflation between the Main Form and Bank Credits, loan amount or tenure drift against the NACH mandate, trailing GSTIN mismatches, two-digit Udyam ID transpositions (`1068` vs `1086`), missing KYC proofs (cancelled cheque, address proof, beneficial ownership), and absent `[NOT PROVIDED]` numeric fields (`APP_018`, `APP_035`).
 
-#### Phase B — 4-Stage Chained Pipeline (`src/pipeline.py`)
-Rather than relying on one fragile monolithic prompt, we decomposed the assistant into four sequential stages joined by strict JSON interface contracts and programmatic validation gates (`validate_stage_1`–`validate_stage_4`):
+#### Phase B — Modular 4-Stage Chained Pipeline (`src/pipeline.py`, `src/pii_scrubber.py`, `src/llm_client.py`, `src/fact_extraction.py`, `src/validation.py`)
+Rather than relying on one fragile monolithic prompt, verification uses modular stages joined by strict JSON interface contracts, field-level provenance, and programmatic gates (`verify_pii_gate` and `validate_stage_2`–`validate_stage_4`):
 
 ```text
 [Raw Packet (.txt)]
@@ -46,13 +46,13 @@ Rather than relying on one fragile monolithic prompt, we decomposed the assistan
 [Officer Note + Human Sign-Off]
 ```
 
-- **Stage 1 (PII Scrubbing Boundary):** Deterministically masks applicant names, `.invalid` emails, phone numbers, and tax references into `[REDACTED_*]` tokens before any extraction model sees the text.
-- **Stage 2 (Separated `main_form` vs. `attachments` Extraction):** Extracts form declarations separately from supporting attachments so conflicting figures never overwrite each other.
-- **Stage 3 (9-Item Completeness & 5-Pair Cross-Document Variance Audit):** Verifies 9 mandatory KYC/form items and checks `annual_turnover`, `loan_amount`, `loan_tenure`, `gstin_id`, and `registration_id` (`MATCH` vs. `DISCREPANCY_FLAGGED` vs. `UNVERIFIABLE_MISSING_DATA`).
-- **Stage 4 (Officer Brief & Hard HITL Lock):** Generates an actionable summary note and enforces `approval_status: "PENDING_OFFICER_SIGN_OFF"`, halting execution if any prohibited disposition (`AUTO_APPROVED`, `AUTO_REJECTED`) appears.
+- **Stage 1 (`src/pii_scrubber.py`):** Masks applicant/director/signatory names, `.invalid` emails, multi-format phones, PAN/Aadhaar patterns, UPI handles, raw bank accounts, and IFSC codes into `[REDACTED_*]` tokens before any extraction model sees the text.
+- **Stage 2 (`src/fact_extraction.py` + `src/llm_client.py`):** Renders `v1.0`/`v1.1`/`v1.2` prompts from `prompts/prompt_library.md` and calls `.env`-configured OpenAI-compatible endpoints (`llm_api`) under `auto|llm`, falling back cleanly to `deterministic_python_fallback` when offline (preserving `extracted_fields` provenance & separate `nach_mandate`).
+- **Stage 3 (`src/validation.py`):** Verifies mandatory KYC/form items and checks `annual_turnover`, `loan_amount`, `loan_tenure`, `gstin_id`, and `registration_id` (`MATCH` vs. `DISCREPANCY_FLAGGED` vs. `UNVERIFIABLE_MISSING_DATA`) with configurable INR tolerance and strict `0%` ID/tenure comparison.
+- **Stage 4 (`src/pipeline.py` & Gate 4):** Generates an objective risk summary (`LOW`, `MEDIUM`, `HIGH`) and enforces `approval_status: "PENDING_OFFICER_SIGN_OFF"`, halting execution if any prohibited disposition (`APPROVED`, `AUTO_APPROVED`, `AUTO_REJECTED`) appears.
 
 #### Phase C — Prompt Engineering Evolution (`prompts/prompt_library.md`)
-We engineered reusable templates parameterized with `[placeholders]` (`[APPLICATION_ID]`, `[SANITIZED_DOCUMENT_TEXT]`) containing all **6 building blocks** (*Role, Context, Task, Constraints, Examples, Format*) and evolved them through single-variable iterations (v1.0 -> v1.1 -> v1.2) to eliminate null-to-zero hallucinations and flat-schema blindness.
+We engineered 9 component templates and versioned stage prompts wrapped in tagged Markdown blocks parsed at runtime by `PromptLibraryLoader`, built with `{VARIABLE}` injection and all **6 building blocks** (*Role, Context, Task, Constraints, Examples, Format*), evolved through single-variable iterations (v1.0 -> v1.1 -> v1.2).
 
 #### Problem Canvas Summary
 
@@ -69,8 +69,8 @@ We engineered reusable templates parameterized with `[placeholders]` (`[APPLICAT
 
 ## Page 2 — Live Multi-Model Testing & Core Business Findings
 
-### 3. Live Browser Evaluation: Fast Model (ChatGPT) vs. Reasoning Model (DeepSeek-R1)
-To validate our `v1.2` prompt against real-world LLMs without risking PII leakage, we first passed packets through **Stage 1 PII scrubbing**, then ran **4 controlled live prompts** in persistent browser sessions (Temporary Chat OFF so chat history remains verifiable during viva, archived in `evidence/screenshots/`):
+### 3. Historical Live Browser Evaluation & Automated Model Comparison (`src/model_comparison.py`)
+To benchmark real-world LLMs without exposing raw identifiers, we passed packets through **Stage 1 PII scrubbing**, then ran **4 controlled historical live browser prompts** (`evidence/live_browser_runs.json`, Temporary Chat OFF, archived in `evidence/screenshots/`), alongside automated `.env` API comparison support (`gpt-4o-mini` vs. `deepseek-reasoner`, logged as `NOT_EXECUTED_API_UNAVAILABLE` offline):
 - **Batch Comparison (Runs 1 & 2):** Both **ChatGPT (`Auto`, Fast Mode, Think OFF)** and **DeepSeek-R1 (`DeepThink` ON)** received identical scrubbed payloads containing 3 tricky defective packets: `APP_002` (turnover mismatch + missing cheque), `APP_003` (loan amount + tenure mismatch), and `APP_004` (turnover mismatch + subtle `1068` vs `1086` Udyam transposition).
 - **Consistency Verification (Runs 3 & 4):** Both models independently audited clean Case #01 (`APP_001`) to verify schema determinism against our local Python baseline.
 
@@ -88,7 +88,7 @@ To validate our `v1.2` prompt against real-world LLMs without risking PII leakag
 ---
 
 ### 4. Core Business Question & 50-Case Execution Results
-Running `src/pipeline.py` (`v1.2`) across all 50 synthetic packets completed in **`21.95 ms`** (`~0.44 ms`/packet), cleanly separating **32 passed packets (64.0%)** from **18 flagged/incomplete packets (36.0%)** containing **26 individual check failures**, with **50/50** locked to `PENDING_OFFICER_SIGN_OFF`.
+Running `src/pipeline.py --mode auto --prompt-version v1.2` across all 50 synthetic packets completed in **`71.24 ms`** (`~1.42 ms`/packet under `deterministic_python_fallback`), cleanly separating **32 passed packets (64.0%)** from **18 flagged/incomplete packets (36.0%)** containing **26 individual check failures**, with **50/50** locked to `PENDING_OFFICER_SIGN_OFF`.
 
 Directly answering PaySphere's core business question — ***"Which onboarding checks fail most often?"***:
 
@@ -107,13 +107,13 @@ Directly answering PaySphere's core business question — ***"Which onboarding c
 
 ## Page 3 — Validation Audit, Reliability, Limitations & Responsible AI Verdict
 
-### 5. Validation Audit (30 Cases) & 10-Run Reliability Proof
-Using `src/evaluate_benchmark.py`, we audited the first **30 packets (`APP_001`–`APP_030`)** figure-by-figure against `data/ground_truth_manifest.json`, scoring each output as *Correct*, *Partly Correct*, *Wrong*, or *Unverifiable*:
-- **`v1.0` Baseline:** **18/30 Correct (60.0%)**, 11 Partly Correct, and **1 Wrong** (`APP_018` coerced missing tenure to `0`, inventing a false discrepancy).
-- **`v1.1` Negative-Constraint Fix:** **19/30 Correct (63.33%)**, 11 Partly Correct, and **0 Wrong** (missing tenure accurately preserved as `null`).
-- **`v1.2` Production Pipeline:** **30/30 Correct (100.0%)**, 0 Partly Correct, 0 Wrong (`APP_018` absent tenure cleanly scored `null` and labeled `UNVERIFIABLE_MISSING_DATA`).
+### 5. Validation Audit (30 Cases), Unit Tests & Repeatability vs. LLM API Status
+Using `src/evaluate_benchmark.py` (`deterministic_python_fallback` channel) and `unittest` (`tests/` — **19/19 tests passing in `0.387 s`**), we audited `APP_001`–`APP_030` against `data/ground_truth_manifest.json` (`outputs/scored_30_cases.csv`) while strictly separating deterministic Python repeatability from live cloud LLM runs:
+- **`v1.0` Baseline:** **18/30 Correct (60.0%, `51.36 ms`)**, 11 Partly Correct, and **1 Wrong** (`APP_018` coerced missing tenure to `0`, inventing a false discrepancy).
+- **`v1.1` Negative-Constraint Fix:** **19/30 Correct (63.33%, `49.66 ms`)**, 11 Partly Correct, and **0 Wrong** (missing tenure accurately preserved as `null`).
+- **`v1.2` Modular Pipeline:** **30/30 Correct (100.0%, `71.24 ms`)**, 0 Partly Correct, 0 Wrong (`APP_018` absent tenure cleanly scored `null` and labeled `UNVERIFIABLE_MISSING_DATA`).
 
-**10-Run Reliability on Case #01 (`APP_001`):** Combining **8 consecutive local `v1.2` pipeline runs** (`0.277 ms` average, 100% identical SHA-256 `b3dbb0f9...8a97`) with **Live ChatGPT Run 3 (`5.74 s`)** and **Live DeepSeek-R1 Run 4 (`4.25 s`)** produced **10/10 (100%)** schema-valid JSON outputs, 5/5 `MATCH` checks, 0 hallucinations, and 10/10 `PENDING_OFFICER_SIGN_OFF` compliance.
+**Separated Repeatability vs. LLM API Verification (`APP_001` Case #01):** (1) **Deterministic Python Repeatability:** `10/10` consecutive fallback runs averaged `0.984 ms` with 1 unique SHA-256 (`64d4d2b1...58cbe`). (2) **Python Live LLM API Reliability & API Comparison:** `NOT_EXECUTED_API_UNAVAILABLE` (`outputs/reliability_10_runs.csv` & `outputs/model_comparison.csv` wait cleanly on `.env` keys rather than fabricating API output). (3) **Historical Browser Confirmations:** ChatGPT (`5.74 s`) and DeepSeek-R1 (`4.25 s`) both returned `5/5 MATCH`, 0 hallucinations, and `PENDING_OFFICER_SIGN_OFF`.
 
 ---
 
@@ -125,10 +125,11 @@ Using `src/evaluate_benchmark.py`, we audited the first **30 packets (`APP_001`�
 | **`v1.0 -> v1.1`** | Added explicit negative constraint (emit `null` when absent) | Eliminated `0`-coercion hallucination (`Wrong` dropped from 1 to 0) | `19/30 (63.33%)` |
 | **`v1.1 -> v1.2`** | Partitioned `main_form` vs. `attachments` + added 5 variance checks | Detected all turnover, loan, tenure, GSTIN & Udyam ID mismatches | `30/30 (100%)` |
 
-- **Productivity & Quality Gain (500 Packets/Month):** Manual packet reading takes **~12–15 min/packet** (~100–125 officer hours/month, baseline rubric quality **2.5 / 5**). With our `v1.2` assistant performing automated extraction, cross-checking, and officer note drafting (`21.95 ms` for 50 packets locally; `4.25–13.4 s` live LLM), officer verification drops to **~3 min/packet** (~25 officer hours/month, post-iteration rubric **4.8 / 5**) — an estimated **75–80% time reduction** with consistent audit trails.
+- **Productivity & Quality Gain (500 Packets/Month):** Manual packet reading takes an estimated **~12–15 min/packet** (~100–125 officer hours/month, baseline rubric quality **2.5 / 5**). With our `v1.2` assistant automating extraction, discrepancy math, and officer note drafting (`71.24 ms` measured across 50 packets in Python fallback; `4.25–13.4 s` historical browser LLM), officer review drops to an estimated **~3 min/packet** (~25 officer hours/month, post-iteration rubric **4.8 / 5**).
 - **Known Technical Limitations:**
-  1. *LLM Risk-Rating Subjectivity:* On `APP_003`, ChatGPT assigned `HIGH` risk while DeepSeek-R1 assigned `MEDIUM` risk for identical discrepancies—solved by computing `risk_rating` deterministically in Python Stage 4.
-  2. *OCR Prerequisite for Production PDFs:* This benchmark processed clean structured text; production rollout at PaySphere requires adding a **Stage 0 OCR layout parser** for scanned Indian bank statements and GST PDFs before Stage 1 ingestion.
+  1. *OCR Is NOT Implemented:* Ingestion supports digital `.txt`/`.json` packets only; scanned PDFs and image attachments are unsupported without adding a Stage 0 OCR layout parser.
+  2. *Regex vs. NER PII & Offline APIs:* `src/pii_scrubber.py` relies on structured pattern matching (requiring statistical NER for free-text names in production), and automated cloud LLM benchmarks report `NOT_EXECUTED_API_UNAVAILABLE` until `.env` keys are added.
+  3. *LLM Risk-Rating Subjectivity:* On `APP_003`, ChatGPT assigned `HIGH` risk while DeepSeek-R1 assigned `MEDIUM` risk—resolved by deterministic Python Stage 4 rules.
 
 ---
 

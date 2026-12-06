@@ -7,6 +7,7 @@ Business Category  : Electronics Sales & Repair
 Verification Status: ALL_CHECKS_PASSED
 Risk Rating        : LOW
 Approval Lock      : PENDING_OFFICER_SIGN_OFF (AI Auto-Decision Prohibited)
+Extraction Method  : deterministic_python_fallback (Model: None / Deterministic Python)
 ------------------------------------------------------------------------
 EXTRACTED & CROSS-CHECKED FIGURES (MAIN FORM vs. ATTACHMENTS)
 ------------------------------------------------------------------------
@@ -16,10 +17,10 @@ EXTRACTED & CROSS-CHECKED FIGURES (MAIN FORM vs. ATTACHMENTS)
 4. GSTIN           : MATCH | Form=29SYNTH0019K1ZU | Cert=29SYNTH0019K1ZU
 5. Registration ID : MATCH | Form=UDYAM-KA-BLR-2023-1323 | RegDoc=UDYAM-KA-BLR-2023-1323
 ------------------------------------------------------------------------
-COMPLETENESS CHECK : COMPLETE (Missing: None)
+COMPLETENESS CHECK : COMPLETE (Missing Fields: None | Missing Docs: None)
 ------------------------------------------------------------------------
 EXECUTIVE SUMMARY:
-Merchant Summit Supply Co (SYNTH-MERCH-BLR-019, Electronic City, Bengaluru) submitted a loan request of INR 2,500,000 over 12 months against declared annual turnover of INR 11,200,000. Automated Stage 3 checks returned ALL_CHECKS_PASSED (0 cross-document discrepancy/ies, 0 missing KYC field(s)). Final credit decision remains strictly locked for human officer review.
+Merchant Summit Supply Co (SYNTH-MERCH-BLR-019, Electronic City, Bengaluru) submitted a loan request of INR 2,500,000 over 12 months against declared annual turnover of INR 11,200,000. Automated Stage 3 checks returned ALL_CHECKS_PASSED (0 cross-document discrepancy/ies, 0 missing KYC/document item(s)). Final credit decision remains strictly locked for human officer review.
 
 OFFICER ACTION ITEMS:
   1. Confirm synthetic check pass and complete human credit officer sign-off.

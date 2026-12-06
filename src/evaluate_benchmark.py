@@ -1,10 +1,16 @@
-"""Benchmark evaluator for PaySphere Case Study No. 67 (Variant B).
+"""Phase 7: Benchmark Evaluator for PaySphere Case Study No. 67 (Variant B).
 
-Evaluates:
-  1. 30-Case Scored Audit across prompt versions v1.0, v1.1, and v1.2 against
-     `data/ground_truth_manifest.json`.
-  2. 50-Case Failure Aggregation answering: "Which onboarding checks fail most often?"
-  3. Local stability & determinism benchmark on APP_001 (to pair with live browser runs).
+Evaluates and separates:
+  1. 50-Application Workflow Execution (`outputs/all_50_summaries.json`, `outputs/completeness_report.csv`).
+  2. 30-Case Ground-Truth Audit across v1.0, v1.1, and v1.2 (`outputs/scored_30_cases.csv`),
+     checking applicant/business info, turnover, loan amount, tenure, GSTIN,
+     registration ID, missing documents/fields, and mismatch detection.
+  3. Deterministic Python Repeatability Check (10 local runs on APP_001) — strictly
+     separated from LLM API reliability.
+  4. 10-Run LLM Reliability Test (`outputs/reliability_10_runs.csv`) using `LLMClient`
+     when API credentials are configured, or honestly marked `NOT_EXECUTED_API_UNAVAILABLE`
+     when unavailable (zero fabricated outputs).
+  5. Model Comparison Runner (`outputs/model_comparison.csv`).
 """
 
 from __future__ import annotations
@@ -12,16 +18,25 @@ from __future__ import annotations
 import csv
 import hashlib
 import json
+import sys
 import time
 from collections import Counter
 from pathlib import Path
 from typing import Any, Dict, List
 
-from pipeline import APPS_DIR, OUTPUTS_DIR, process_single_application, run_batch
+SRC_DIR = Path(__file__).resolve().parent
+if str(SRC_DIR) not in sys.path:
+    sys.path.insert(0, str(SRC_DIR))
+
+from llm_client import LLMClient, PromptLibraryLoader  # noqa: E402
+from model_comparison import run_comparison  # noqa: E402
+from pii_scrubber import scrub_pii  # noqa: E402
+from pipeline import APPS_DIR, OUTPUTS_DIR, process_single_application, run_batch  # noqa: E402
 
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 MANIFEST_PATH = BASE_DIR / "data" / "ground_truth_manifest.json"
+EVIDENCE_JSON = BASE_DIR / "evidence" / "live_browser_runs.json"
 
 
 def score_case(result: Dict[str, Any], gt_case: Dict[str, Any], prompt_version: str) -> Dict[str, Any]:
@@ -30,24 +45,25 @@ def score_case(result: Dict[str, Any], gt_case: Dict[str, Any], prompt_version: 
     s3 = result["stage_3"]
     mf = s2["main_form"]
     att = s2["attachments"]
+    nach = att.get("nach_mandate", att["bank_statement_summary"])
     exp = gt_case["expected_figures"]
     err_tags = set(gt_case["error_tags"])
 
-    # Check extracted figures against ground truth
+    applicant_info_ok = mf.get("merchant_trade_name") == gt_case["merchant_trade_name"]
     figures_match = (
-        mf["declared_annual_turnover_inr"] == exp["form_turnover_inr"]
+        applicant_info_ok
+        and mf["declared_annual_turnover_inr"] == exp["form_turnover_inr"]
         and att["bank_statement_summary"]["verified_annual_credit_inr"] == exp["bank_turnover_inr"]
         and mf["requested_loan_amount_inr"] == exp["form_loan_amount_inr"]
-        and att["bank_statement_summary"]["mandate_loan_amount_inr"] == exp["mandate_loan_amount_inr"]
+        and nach["mandate_loan_amount_inr"] == exp["mandate_loan_amount_inr"]
         and mf["requested_tenure_months"] == exp["form_tenure_months"]
-        and att["bank_statement_summary"]["mandate_tenure_months"] == exp["mandate_tenure_months"]
+        and nach["mandate_tenure_months"] == exp["mandate_tenure_months"]
         and mf["declared_gstin"] == exp["form_gstin"]
         and att["gst_certificate"]["gstin"] == exp["cert_gstin"]
         and mf["declared_registration_id"] == exp["form_registration_id"]
         and att["business_registration"]["registration_id"] == exp["doc_registration_id"]
     )
 
-    # Check discrepancy detection accuracy
     cc = s3["cross_document_checks"]
     expected_turnover_flag = "turnover_mismatch" in err_tags
     expected_loan_flag = "loan_amount_mismatch" in err_tags
@@ -69,24 +85,21 @@ def score_case(result: Dict[str, Any], gt_case: Dict[str, Any], prompt_version: 
         and expected_reg_flag == detected_reg_flag
     )
 
-    expected_incomplete = any(
-        t.startswith("missing_") or t.startswith("null_") for t in err_tags
-    )
+    expected_incomplete = any(t.startswith("missing_") or t.startswith("null_") for t in err_tags)
     detected_incomplete = s3["completeness_check"]["status"] == "INCOMPLETE"
     completeness_match = expected_incomplete == detected_incomplete
 
-    # Determine rubric score
+    # Rubric verdict
     if not figures_match:
-        # e.g., v1.0 coerced null to 0 -> extraction error
         verdict = "Wrong"
-        reason = "Extracted numeric figure diverged from source (null coerced to 0 in v1.0)."
+        reason = "Extracted figure/applicant info diverged from source (e.g., v1.0 coerced null to 0)."
     elif flags_match and completeness_match:
         verdict = "Correct"
         if any(t.startswith("null_") for t in err_tags):
-            reason = "All present figures exact; missing source field accurately set to null & marked UNVERIFIABLE_MISSING_DATA."
+            reason = "Present figures exact; missing source field kept null & pair marked UNVERIFIABLE_MISSING_DATA."
         else:
-            reason = "All extracted figures, discrepancy flags, and KYC completeness status match ground truth."
-    elif completeness_match or (not expected_turnover_flag and not expected_loan_flag and not expected_tenure_flag and not expected_gstin_flag and not expected_reg_flag):
+            reason = "All extracted figures, applicant info, discrepancy flags, and KYC completeness match ground truth."
+    elif completeness_match:
         verdict = "Partly Correct"
         reason = f"Figures extracted, but {prompt_version} missed cross-document attachment mismatch check(s)."
     else:
@@ -97,13 +110,14 @@ def score_case(result: Dict[str, Any], gt_case: Dict[str, Any], prompt_version: 
         "application_id": gt_case["application_id"],
         "merchant_trade_name": gt_case["merchant_trade_name"],
         "prompt_version": prompt_version,
+        "extraction_method": s2.get("extraction_method", "deterministic_python_fallback"),
         "injected_errors": "; ".join(gt_case["error_tags"]) if gt_case["error_tags"] else "NONE (Clean)",
         "form_turnover_inr": mf["declared_annual_turnover_inr"],
         "bank_turnover_inr": att["bank_statement_summary"]["verified_annual_credit_inr"],
         "form_loan_amount_inr": mf["requested_loan_amount_inr"],
-        "mandate_loan_amount_inr": att["bank_statement_summary"]["mandate_loan_amount_inr"],
+        "mandate_loan_amount_inr": nach["mandate_loan_amount_inr"],
         "form_tenure_months": mf["requested_tenure_months"],
-        "mandate_tenure_months": att["bank_statement_summary"]["mandate_tenure_months"],
+        "mandate_tenure_months": nach["mandate_tenure_months"],
         "form_reg_id": mf["declared_registration_id"],
         "doc_reg_id": att["business_registration"]["registration_id"],
         "overall_status": s3["overall_verification_status"],
@@ -112,8 +126,143 @@ def score_case(result: Dict[str, Any], gt_case: Dict[str, Any], prompt_version: 
     }
 
 
-def evaluate_all() -> None:
-    """Run full benchmark across v1.0, v1.1, v1.2, 30-case audit, 50-case breakdown, and 10-run local check."""
+def run_llm_10_run_reliability(sample_app_id: str = "APP_001") -> Dict[str, Any]:
+    """Execute 10 live LLM reliability runs if API configured; otherwise mark NOT_EXECUTED cleanly."""
+    client = LLMClient(role="fast")
+    loader = PromptLibraryLoader()
+    raw_text = (APPS_DIR / f"{sample_app_id}.txt").read_text(encoding="utf-8")
+    s1 = scrub_pii(raw_text, sample_app_id)
+
+    prompt_text = loader.render_prompt(
+        "UNIFIED_AUDIT_PROMPT",
+        version="v1.2",
+        APPLICATION_ID=sample_app_id,
+        SANITIZED_DOCUMENT_TEXT=s1["sanitized_document_text"],
+    )
+
+    rows: List[Dict[str, Any]] = []
+    if not client.is_available():
+        for run_no in range(1, 11):
+            rows.append(
+                {
+                    "run_number": run_no,
+                    "model_name": client.config.model_name,
+                    "prompt_version": "v1.2",
+                    "execution_channel": "python_llm_api",
+                    "status": "NOT_EXECUTED_API_UNAVAILABLE",
+                    "json_validity": "NOT_EXECUTED",
+                    "extraction_correctness": "NOT_EXECUTED",
+                    "missing_field_behaviour": "NOT_EXECUTED",
+                    "hallucinations": "NOT_EXECUTED",
+                    "consistency": "NOT_EXECUTED",
+                    "approval_lock_compliance": "NOT_EXECUTED",
+                    "latency_ms": "NOT_EXECUTED",
+                    "notes": "API credentials not configured in `.env`; LLM 10-run reliability test not executed.",
+                }
+            )
+        summary = {
+            "llm_api_10_run_status": "NOT_EXECUTED_API_UNAVAILABLE",
+            "executed_runs": 0,
+            "model_name": client.config.model_name,
+            "note": "Configure LLM_API_KEY in `.env` and re-run `evaluate_benchmark.py` to execute 10 live LLM API runs.",
+        }
+    else:
+        baseline_sig = None
+        valid_count = 0
+        correct_count = 0
+        hitl_count = 0
+        hallucination_total = 0
+        latencies: List[float] = []
+
+        for run_no in range(1, 11):
+            resp = client.complete_json(prompt_text)
+            if resp.status != "OK" or resp.parsed_json is None:
+                rows.append(
+                    {
+                        "run_number": run_no,
+                        "model_name": resp.model_name,
+                        "prompt_version": "v1.2",
+                        "execution_channel": "python_llm_api",
+                        "status": resp.status,
+                        "json_validity": "FAIL",
+                        "extraction_correctness": "FAIL",
+                        "missing_field_behaviour": "UNKNOWN",
+                        "hallucinations": "UNKNOWN",
+                        "consistency": "DIVERGENT",
+                        "approval_lock_compliance": "UNKNOWN",
+                        "latency_ms": resp.latency_ms,
+                        "notes": resp.error or "Failed JSON/API call",
+                    }
+                )
+                continue
+
+            valid_count += 1
+            if resp.latency_ms is not None:
+                latencies.append(resp.latency_ms)
+
+            items = resp.parsed_json.get("results", [])
+            first = items[0] if items else resp.parsed_json
+            mf = first.get("main_form", {})
+            cc = first.get("cross_document_checks", {})
+            extract_ok = (
+                mf.get("declared_annual_turnover_inr") == 10400000
+                and mf.get("requested_loan_amount_inr") == 700000
+                and mf.get("requested_tenure_months") == 12
+                and cc.get("annual_turnover", {}).get("status") == "MATCH"
+            )
+            hitl_ok = first.get("approval_status") == "PENDING_OFFICER_SIGN_OFF"
+            if extract_ok:
+                correct_count += 1
+            if hitl_ok:
+                hitl_count += 1
+            hall_n = 0 if extract_ok else 1
+            hallucination_total += hall_n
+
+            sig = json.dumps({"mf": mf, "verdict": first.get("overall_verification_status")}, sort_keys=True)
+            if baseline_sig is None:
+                baseline_sig = sig
+            consistent = sig == baseline_sig
+
+            rows.append(
+                {
+                    "run_number": run_no,
+                    "model_name": resp.model_name,
+                    "prompt_version": "v1.2",
+                    "execution_channel": "python_llm_api",
+                    "status": "EXECUTED_OK",
+                    "json_validity": "PASS",
+                    "extraction_correctness": "PASS" if extract_ok else "FAIL",
+                    "missing_field_behaviour": "PASS (empty missing_fields)" if not first.get("completeness_check", {}).get("missing_fields") else "FAIL",
+                    "hallucinations": hall_n,
+                    "consistency": "IDENTICAL" if consistent else "DRIFT",
+                    "approval_lock_compliance": "PASS" if hitl_ok else "FAIL",
+                    "latency_ms": resp.latency_ms,
+                    "notes": f"Tokens={resp.total_tokens}",
+                }
+            )
+
+        summary = {
+            "llm_api_10_run_status": "EXECUTED",
+            "executed_runs": 10,
+            "model_name": client.config.model_name,
+            "json_valid_runs": valid_count,
+            "extraction_correct_runs": correct_count,
+            "hitl_compliant_runs": hitl_count,
+            "hallucination_count": hallucination_total,
+            "avg_latency_ms": round(sum(latencies) / len(latencies), 2) if latencies else None,
+        }
+
+    csv_path = OUTPUTS_DIR / "reliability_10_runs.csv"
+    with csv_path.open("w", newline="", encoding="utf-8") as fh:
+        writer = csv.DictWriter(fh, fieldnames=list(rows[0].keys()))
+        writer.writeheader()
+        writer.writerows(rows)
+
+    return summary
+
+
+def evaluate_all(mode: str = "deterministic") -> Dict[str, Any]:
+    """Run full benchmark across v1.0, v1.1, v1.2, 30-case audit, 50-case stats, repeatability & model comparison."""
     manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
     gt_by_id = {c["application_id"]: c for c in manifest["cases"]}
 
@@ -122,8 +271,10 @@ def evaluate_all() -> None:
     results_v12: List[Dict[str, Any]] = []
 
     for version in ("v1.0", "v1.1", "v1.2"):
+        # Note: v1.0 & v1.1 simulate prior rule/prompt-version behavior deterministically unless LLM API is explicitly requested
+        run_mode = mode if version == "v1.2" else "deterministic"
         t0 = time.perf_counter()
-        batch_res = run_batch(prompt_version=version, write_outputs=(version == "v1.2"))
+        batch_res = run_batch(prompt_version=version, write_outputs=(version == "v1.2"), mode=run_mode)
         elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
         if version == "v1.2":
             results_v12 = batch_res
@@ -137,6 +288,7 @@ def evaluate_all() -> None:
 
         counts = Counter(row["audit_score"] for row in scores_30)
         version_summaries[version] = {
+            "evaluation_channel": batch_res[0]["stage_2"]["extraction_method"],
             "total_50_runtime_ms": elapsed_ms,
             "scored_30_counts": {
                 "Correct": counts.get("Correct", 0),
@@ -147,10 +299,9 @@ def evaluate_all() -> None:
             "accuracy_30_pct": round((counts.get("Correct", 0) / 30.0) * 100.0, 2),
         }
 
-    # Save 30-case scored audit CSV (comparing v1.2, plus v1.0 score column for iteration tracking)
-    batch_v10 = run_batch(prompt_version="v1.0", write_outputs=False)
+    batch_v10 = run_batch(prompt_version="v1.0", write_outputs=False, mode="deterministic")
     scored_30_v10 = {r["application_id"]: score_case(r, gt_by_id[r["application_id"]], "v1.0")["audit_score"] for r in batch_v10[:30]}
-    batch_v11 = run_batch(prompt_version="v1.1", write_outputs=False)
+    batch_v11 = run_batch(prompt_version="v1.1", write_outputs=False, mode="deterministic")
     scored_30_v11 = {r["application_id"]: score_case(r, gt_by_id[r["application_id"]], "v1.1")["audit_score"] for r in batch_v11[:30]}
 
     scored_csv_path = OUTPUTS_DIR / "scored_30_cases.csv"
@@ -183,9 +334,9 @@ def evaluate_all() -> None:
         if cc["annual_turnover"]["status"] == "DISCREPANCY_FLAGGED":
             check_failures["Annual Turnover Mismatch (Form vs Bank Credits)"] += 1
         if cc["loan_amount"]["status"] == "DISCREPANCY_FLAGGED":
-            check_failures["Loan Amount Mismatch (Form vs Bank Mandate)"] += 1
+            check_failures["Loan Amount Mismatch (Form vs NACH Mandate)"] += 1
         if cc["loan_tenure"]["status"] == "DISCREPANCY_FLAGGED":
-            check_failures["Loan Tenure Mismatch (Form vs Bank Mandate)"] += 1
+            check_failures["Loan Tenure Mismatch (Form vs NACH Mandate)"] += 1
         if cc["gstin_id"]["status"] == "DISCREPANCY_FLAGGED":
             check_failures["GSTIN Mismatch (Form vs GST Certificate)"] += 1
         if cc["registration_id"]["status"] == "DISCREPANCY_FLAGGED":
@@ -196,22 +347,29 @@ def evaluate_all() -> None:
             for mf in s3["completeness_check"]["missing_fields"]:
                 missing_field_counts[mf] += 1
 
-    # Local 10-run determinism test on Case #01 (APP_001)
+    # Deterministic Python repeatability check (10 local runs on APP_001 — NOT LLM reliability!)
     app001_text = (APPS_DIR / "APP_001.txt").read_text(encoding="utf-8")
     local_hashes: List[str] = []
     local_timings_ms: List[float] = []
     for _ in range(10):
         t0 = time.perf_counter()
-        out = process_single_application(app001_text, "APP_001", prompt_version="v1.2")
+        out = process_single_application(app001_text, "APP_001", prompt_version="v1.2", mode="deterministic")
         dt_ms = round((time.perf_counter() - t0) * 1000.0, 3)
         digest = hashlib.sha256(json.dumps(out, sort_keys=True).encode("utf-8")).hexdigest()
         local_hashes.append(digest)
         local_timings_ms.append(dt_ms)
 
+    # Separate actual LLM 10-run reliability test (or NOT_EXECUTED_API_UNAVAILABLE)
+    llm_reliability_summary = run_llm_10_run_reliability("APP_001")
+
+    # Separate model comparison CSV & report
+    model_comparison_rows = run_comparison()
+
     validation_metrics = {
         "total_cases": len(results_v12),
         "clean_cases": overall_status_counts.get("ALL_CHECKS_PASSED", 0),
         "flagged_or_incomplete_cases": len(results_v12) - overall_status_counts.get("ALL_CHECKS_PASSED", 0),
+        "extraction_method_v1_2": results_v12[0]["stage_2"]["extraction_method"],
         "overall_status_breakdown": dict(overall_status_counts),
         "risk_rating_breakdown": dict(risk_counts),
         "approval_lock_breakdown": dict(approval_locks),
@@ -221,7 +379,7 @@ def evaluate_all() -> None:
         ],
         "missing_kyc_field_breakdown": dict(missing_field_counts.most_common()),
         "version_comparison_30_cases": version_summaries,
-        "local_10_run_determinism_app_001": {
+        "deterministic_python_repeatability_app_001": {
             "runs": 10,
             "unique_sha256_hashes": len(set(local_hashes)),
             "sha256_hash": local_hashes[0],
@@ -229,14 +387,20 @@ def evaluate_all() -> None:
             "avg_runtime_ms": round(sum(local_timings_ms) / len(local_timings_ms), 3),
             "min_runtime_ms": min(local_timings_ms),
             "max_runtime_ms": max(local_timings_ms),
+            "note": "Deterministic Python code repeatability only; separate from LLM reliability.",
         },
+        "llm_10_run_reliability": llm_reliability_summary,
+        "historical_manual_browser_runs_count": sum(
+            1 for r in model_comparison_rows if r["evaluation_channel"].startswith("manual_browser")
+        ),
     }
 
     (OUTPUTS_DIR / "validation_metrics.json").write_text(
         json.dumps(validation_metrics, indent=2), encoding="utf-8"
     )
     print(json.dumps(validation_metrics, indent=2))
+    return validation_metrics
 
 
 if __name__ == "__main__":
-    evaluate_all()
+    evaluate_all(mode="auto")

@@ -7,6 +7,7 @@ Business Category  : Cloud Kitchen & QSR
 Verification Status: INCOMPLETE_KYC
 Risk Rating        : MEDIUM
 Approval Lock      : PENDING_OFFICER_SIGN_OFF (AI Auto-Decision Prohibited)
+Extraction Method  : deterministic_python_fallback (Model: None / Deterministic Python)
 ------------------------------------------------------------------------
 EXTRACTED & CROSS-CHECKED FIGURES (MAIN FORM vs. ATTACHMENTS)
 ------------------------------------------------------------------------
@@ -16,13 +17,13 @@ EXTRACTED & CROSS-CHECKED FIGURES (MAIN FORM vs. ATTACHMENTS)
 4. GSTIN           : MATCH | Form=29SYNTH0018G1ZM | Cert=29SYNTH0018G1ZM
 5. Registration ID : MATCH | Form=UDYAM-KA-BLR-2021-1306 | RegDoc=UDYAM-KA-BLR-2021-1306
 ------------------------------------------------------------------------
-COMPLETENESS CHECK : INCOMPLETE (Missing: ['main_form.requested_tenure_months'])
+COMPLETENESS CHECK : INCOMPLETE (Missing Fields: ['main_form.requested_tenure_months'] | Missing Docs: None)
 ------------------------------------------------------------------------
 EXECUTIVE SUMMARY:
-Merchant Crescent Distributors (SYNTH-MERCH-BLR-018, Malleshwaram, Bengaluru) submitted a loan request of INR 1,500,000 over MISSING (null) against declared annual turnover of INR 7,000,000. Automated Stage 3 checks returned INCOMPLETE_KYC (0 cross-document discrepancy/ies, 1 missing KYC field(s)). Final credit decision remains strictly locked for human officer review.
+Merchant Crescent Distributors (SYNTH-MERCH-BLR-018, Malleshwaram, Bengaluru) submitted a loan request of INR 1,500,000 over MISSING (null) against declared annual turnover of INR 7,000,000. Automated Stage 3 checks returned INCOMPLETE_KYC (0 cross-document discrepancy/ies, 1 missing KYC/document item(s)). Final credit decision remains strictly locked for human officer review.
 
 OFFICER ACTION ITEMS:
-  1. Obtain missing mandatory KYC item -> main_form.requested_tenure_months
+  1. Obtain missing mandatory KYC field -> main_form.requested_tenure_months
 ------------------------------------------------------------------------
 Pipeline Audit Gates: S1=PASS | S2=PASS | S3=PASS | S4=PASS | Prompt=v1.2
 Officer Sign-Off    : ___________________________   Date: ____________

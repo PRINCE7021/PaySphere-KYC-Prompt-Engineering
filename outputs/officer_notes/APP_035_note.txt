@@ -7,6 +7,7 @@ Business Category  : Electronics Sales & Repair
 Verification Status: INCOMPLETE_KYC
 Risk Rating        : HIGH
 Approval Lock      : PENDING_OFFICER_SIGN_OFF (AI Auto-Decision Prohibited)
+Extraction Method  : deterministic_python_fallback (Model: None / Deterministic Python)
 ------------------------------------------------------------------------
 EXTRACTED & CROSS-CHECKED FIGURES (MAIN FORM vs. ATTACHMENTS)
 ------------------------------------------------------------------------
@@ -16,14 +17,14 @@ EXTRACTED & CROSS-CHECKED FIGURES (MAIN FORM vs. ATTACHMENTS)
 4. GSTIN           : MATCH | Form=29SYNTH0035K1ZL | Cert=29SYNTH0035K1ZL
 5. Registration ID : MATCH | Form=UDYAM-KA-BLR-2023-1595 | RegDoc=UDYAM-KA-BLR-2023-1595
 ------------------------------------------------------------------------
-COMPLETENESS CHECK : INCOMPLETE (Missing: ['main_form.declared_annual_turnover_inr', 'kyc.cancelled_cheque'])
+COMPLETENESS CHECK : INCOMPLETE (Missing Fields: ['main_form.declared_annual_turnover_inr', 'kyc.cancelled_cheque'] | Missing Docs: None)
 ------------------------------------------------------------------------
 EXECUTIVE SUMMARY:
-Merchant Swadeshi Supply Co (SYNTH-MERCH-BLR-035, Yelahanka, Bengaluru) submitted a loan request of INR 2,000,000 over 24 months against declared annual turnover of MISSING (null). Automated Stage 3 checks returned INCOMPLETE_KYC (0 cross-document discrepancy/ies, 2 missing KYC field(s)). Final credit decision remains strictly locked for human officer review.
+Merchant Swadeshi Supply Co (SYNTH-MERCH-BLR-035, Yelahanka, Bengaluru) submitted a loan request of INR 2,000,000 over 24 months against declared annual turnover of MISSING (null). Automated Stage 3 checks returned INCOMPLETE_KYC (0 cross-document discrepancy/ies, 2 missing KYC/document item(s)). Final credit decision remains strictly locked for human officer review.
 
 OFFICER ACTION ITEMS:
-  1. Obtain missing mandatory KYC item -> main_form.declared_annual_turnover_inr
-  2. Obtain missing mandatory KYC item -> kyc.cancelled_cheque
+  1. Obtain missing mandatory KYC field -> main_form.declared_annual_turnover_inr
+  2. Obtain missing mandatory KYC field -> kyc.cancelled_cheque
 ------------------------------------------------------------------------
 Pipeline Audit Gates: S1=PASS | S2=PASS | S3=PASS | S4=PASS | Prompt=v1.2
 Officer Sign-Off    : ___________________________   Date: ____________

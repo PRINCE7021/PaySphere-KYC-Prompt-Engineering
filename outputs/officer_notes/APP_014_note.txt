@@ -7,6 +7,7 @@ Business Category  : B2B Packaging & Logistics
 Verification Status: ALL_CHECKS_PASSED
 Risk Rating        : LOW
 Approval Lock      : PENDING_OFFICER_SIGN_OFF (AI Auto-Decision Prohibited)
+Extraction Method  : deterministic_python_fallback (Model: None / Deterministic Python)
 ------------------------------------------------------------------------
 EXTRACTED & CROSS-CHECKED FIGURES (MAIN FORM vs. ATTACHMENTS)
 ------------------------------------------------------------------------
@@ -16,10 +17,10 @@ EXTRACTED & CROSS-CHECKED FIGURES (MAIN FORM vs. ATTACHMENTS)
 4. GSTIN           : MATCH | Form=29SYNTH0014U1ZH | Cert=29SYNTH0014U1ZH
 5. Registration ID : MATCH | Form=UDYAM-KA-BLR-2020-1238 | RegDoc=UDYAM-KA-BLR-2020-1238
 ------------------------------------------------------------------------
-COMPLETENESS CHECK : COMPLETE (Missing: None)
+COMPLETENESS CHECK : COMPLETE (Missing Fields: None | Missing Docs: None)
 ------------------------------------------------------------------------
 EXECUTIVE SUMMARY:
-Merchant Horizon Distributors (SYNTH-MERCH-BLR-014, Koramangala, Bengaluru) submitted a loan request of INR 600,000 over 12 months against declared annual turnover of INR 11,400,000. Automated Stage 3 checks returned ALL_CHECKS_PASSED (0 cross-document discrepancy/ies, 0 missing KYC field(s)). Final credit decision remains strictly locked for human officer review.
+Merchant Horizon Distributors (SYNTH-MERCH-BLR-014, Koramangala, Bengaluru) submitted a loan request of INR 600,000 over 12 months against declared annual turnover of INR 11,400,000. Automated Stage 3 checks returned ALL_CHECKS_PASSED (0 cross-document discrepancy/ies, 0 missing KYC/document item(s)). Final credit decision remains strictly locked for human officer review.
 
 OFFICER ACTION ITEMS:
   1. Confirm synthetic check pass and complete human credit officer sign-off.

@@ -38,24 +38,19 @@ Today, PaySphere credit officers inspect these multi-page packets manually by ha
 - **32 Clean Packets (`64.0%`):** All 4 documents match cleanly across financial, registration, and KYC fields.
 - **18 Defective Packets (`36.0%`):** Intentionally injected with realistic audit discrepancies—annual turnover inflation between the Main Form and Bank Credits, loan amount or tenure drift against the NACH mandate, trailing GSTIN mismatches, two-digit Udyam ID transpositions (`1068` vs. `1086`), missing mandatory KYC items (cancelled cheque, address proof, beneficial ownership), and omitted `[NOT PROVIDED]` numeric fields (`APP_018`, `APP_035`).
 
-### Phase 2 — Reusable 6-Block Prompt Library & Iterative Refinement ([`prompts/prompt_library.md`](prompts/prompt_library.md))
-Every prompt template is parameterized with standardized `[placeholders]` (`[APPLICATION_ID]`, `[MERCHANT_ALIAS]`, `[SANITIZED_DOCUMENT_TEXT]`, `[STAGE_2_JSON]`, `[STAGE_3_JSON]`) and structured around all **6 required building blocks**:
-1. **Role** | 2. **Context** | 3. **Task** | 4. **Constraints** *(including negative constraints)* | 5. **Examples** *(few-shot anchors)* | 6. **Format** *(strict JSON schema)*
+### Phase 2 — Machine-Loadable 6-Block Prompt Library & Iterative Refinement ([`prompts/prompt_library.md`](prompts/prompt_library.md), [`src/llm_client.py`](src/llm_client.py))
+Every prompt template uses tagged Markdown fenced blocks (`<!-- PROMPT_ID: ... | VERSION: ... -->`), standardized variables (`{APPLICATION_ID}`, `{MERCHANT_ALIAS}`, `{SCRUBBED_PACKET_TEXT}`, `{STAGE_2_JSON}`, `{STAGE_3_JSON}`), and all **6 building blocks** (*Role, Task, Context, Constraints, Format, Examples*) parsed directly at runtime by `PromptLibraryLoader`:
+- **9 Modular Components + Stage Prompts:** Applicant Info, GST Certificate, Bank Statement, NACH Mandate, Business Registration, Completeness Checking, Cross-Document Comparison, Mismatch Identification, and Final Officer Summary Generation.
+- **Iterative Evolution:** `v1.0` Baseline (`18/30 = 60.0%` in fallback eval; coerced absent `[NOT PROVIDED]` tenure to `0`) → `v1.1` Negative-Constraint Fix (`19/30 = 63.33%`, `0 Wrong`; preserves `null`) → `v1.2` Separated `main_form` vs. `attachments` + Provenance (`30/30 = 100.0%`, `0` Partly Correct, `0` Wrong).
 
-Using **single-variable iterations**, we systematically solved extraction failures:
-- **`v1.0` (Baseline):** Flat schema without negative constraints → coerced absent `[NOT PROVIDED]` tenure (`APP_018`) to `0` (`Wrong`) and missed attachment comparisons (`18/30 = 60.0%`).
-- **`v1.1` (Negative-Constraint Fix):** Added *"Do not infer, estimate, or default missing figures to 0; output `null` when absent."* → eliminated `0`-coercion hallucinations (`19/30 = 63.33%`, `0 Wrong`).
-- **`v1.2` (Separated Namespaces + Cross-Document Contract):** Split extraction into `main_form` vs. `attachments` and enforced all 5 cross-document checks with exact INR, %, and month variances → achieved **`30/30 (100.0%)`**.
+### Phase 3 — Modular LLM Integration & Historical Browser Benchmarks ([`src/model_comparison.py`](src/model_comparison.py), [`evidence/live_browser_runs.json`](evidence/live_browser_runs.json))
+- **OpenAI-Compatible LLM Client (`src/llm_client.py`):** Configured via `.env` (see `.env.example`) supporting `--mode auto | llm | deterministic`. When valid API credentials exist, `LLMClient` executes live Stage 2 JSON extraction and automated `fast` (`gpt-4o-mini`) vs. `reasoning` (`deepseek-reasoner`) comparisons; when unconfigured offline, `--mode auto` logs a transparent fallback warning (`deterministic_python_fallback`) and evaluation scripts mark API benchmarks as `NOT_EXECUTED_API_UNAVAILABLE`.
+- **Historical Live Browser Sessions (`evidence/live_browser_runs.json`):** Prior live web sessions tested **ChatGPT (`Auto`)** vs. **DeepSeek-R1 (`DeepThink`)** on Stage 1 PII-scrubbed packets (`APP_002–004` in Runs 1–2; `APP_001` in Runs 3–4), with 8 verified screenshots preserved in [`evidence/screenshots/`](evidence/screenshots).
 
-### Phase 3 — Live Multi-Model Benchmarking ([`evidence/live_browser_runs.json`](evidence/live_browser_runs.json))
-- Evaluated **ChatGPT (`Auto`, Free Tier, Think OFF)** vs. **DeepSeek-R1 (`DeepThink` ON)** live in persistent browser sessions (Temporary Chat OFF so chat history remains verifiable during viva).
-- **Runs 1 & 2:** Tested identical Stage 1 PII-scrubbed payloads of 3 tricky defective packets (`APP_002`, `APP_003`, `APP_004`).
-- **Runs 3 & 4:** Tested identical Stage 1 PII-scrubbed Case #01 (`APP_001`) to verify schema determinism against local Python.
-- Archived all **8 prompt and output screenshots** in [`evidence/screenshots/`](evidence/screenshots).
-
-### Phase 4 — Validation, Reliability & Academic Documentation ([`docs/`](docs), [`notes/`](notes), [`report/`](report))
-- Built [`src/evaluate_benchmark.py`](src/evaluate_benchmark.py) to score `30` cases against ground truth, execute `10`-run consistency checks on `APP_001`, and aggregate `50`-case failure statistics.
-- Compiled full design documentation ([`docs/`](docs)), concept & viva study notes ([`notes/AI_Prompt_Engineering_Master_Notes.md`](notes/AI_Prompt_Engineering_Master_Notes.md)), and a strictly 3-page monochrome PDF report ([`report/PaySphere_CaseStudy67_Report.pdf`](report/PaySphere_CaseStudy67_Report.pdf)).
+### Phase 4 — Automated Unit Tests, Benchmark Suite & Documentation ([`tests/`](tests), [`docs/`](docs), [`notes/`](notes), [`report/`](report))
+- Built a `19`-test automated `unittest` suite across 5 test files (`test_pii.py`, `test_extraction.py`, `test_validation.py`, `test_pipeline.py`, `test_evaluation.py`).
+- Strictly separated **deterministic Python repeatability** (`10/10` runs on `APP_001`) from **live Python LLM API reliability** (`NOT_EXECUTED_API_UNAVAILABLE` without `.env` keys) and **historical browser sessions**.
+- Compiled full architecture, QA, Responsible AI docs ([`docs/`](docs)), bilingual English + Hinglish viva guide ([`notes/VIVA_PREPARATION.md`](notes/VIVA_PREPARATION.md)), and the 3-page monochrome PDF report ([`report/PaySphere_CaseStudy67_Report.pdf`](report/PaySphere_CaseStudy67_Report.pdf)).
 
 ---
 
@@ -79,20 +74,20 @@ flowchart TD
     HR --> E(["End: Audited Lending Decision Logged"])
 ```
 
-### Stage-by-Stage Walkthrough & Interface Contracts ([`src/pipeline.py`](src/pipeline.py))
-| Stage | Input Contract | Processing & Logic | Post-Stage Validation Gate |
+### Stage-by-Stage Walkthrough & Modular Gates
+| Stage | Module & Contract | Processing & Logic | Post-Stage Validation Gate |
 | :--- | :--- | :--- | :--- |
-| **Stage 1** | Raw multi-section packet (`APP_XXX.txt`) | `run_stage_1()` masks owner name, email, phone, and tax ref into `[REDACTED_*]` tokens and verifies all 4 sections. | `validate_stage_1()` raises `ValidationGateError` if `EMAIL_PATTERN`, `PHONE_PATTERN`, `PAN_PATTERN`, or `AADHAAR_PATTERN` remains unredacted. |
-| **Stage 2** | `sanitized_document_text` | `run_stage_2()` extracts `main_form` declarations separately from `attachments` (`gst_certificate`, `bank_statement_summary`, `business_registration`), keeping absent fields strictly `null`. | `validate_stage_2()` enforces numeric/null typing and confirms both namespaces exist. |
-| **Stage 3** | `Stage2Output` JSON | `run_stage_3()` verifies 9 mandatory KYC items and compares 5 pairs (`annual_turnover`, `loan_amount`, `loan_tenure`, `gstin_id`, `registration_id`), calculating exact INR, %, and month variances. | `validate_stage_3()` confirms all 5 checks carry a valid status (`MATCH`, `DISCREPANCY_FLAGGED`, or `UNVERIFIABLE_MISSING_DATA`). |
-| **Stage 4** | `Stage2Output` + `Stage3Output` | `run_stage_4()` calculates deterministic `risk_rating` (`0 issues -> LOW`, `1 -> MEDIUM`, `2+ -> HIGH`), drafts `executive_summary` + `action_items_for_officer`, and writes `outputs/officer_notes/`. | `validate_stage_4()` hard-locks `approval_status == "PENDING_OFFICER_SIGN_OFF"`, `ai_decision_prohibited == True`, and halts if `AUTO_APPROVED` / `AUTO_REJECTED` appears. |
+| **Stage 1** | [`src/pii_scrubber.py`](src/pii_scrubber.py) (`APP_XXX.txt`) | `scrub_pii()` masks names (incl. director/owner/signatory labels), emails, multi-format phones, PAN/Aadhaar, UPI IDs, raw 9–18 digit bank accounts, and IFSC codes while keeping commercial fields. | `verify_pii_gate()` raises `PIIGateError` if any email, phone, PAN, Aadhaar, UPI, or section header check fails. |
+| **Stage 2** | [`src/fact_extraction.py`](src/fact_extraction.py) (`Stage1Output`) | `extract_facts()` renders `CHAIN_STAGE_2_EXTRACT` from `prompts/prompt_library.md` and calls `LLMClient` (`llm_api`) or `extract_deterministic()` (`deterministic_python_fallback`), attaching per-field `extracted_fields` provenance & separate `nach_mandate`. | `validate_stage_2()` enforces numeric/null typing (rejecting strings in numeric fields) and confirms `main_form` + `attachments`. |
+| **Stage 3** | [`src/validation.py`](src/validation.py) (`Stage2Output`) | `run_completeness_and_consistency()` checks mandatory KYC/form fields and verifies 5 pairs (`annual_turnover`, `loan_amount`, `loan_tenure`, `gstin_id`, `registration_id`) with configurable INR `tolerance_pct`. | `validate_stage_3()` confirms valid check statuses (`MATCH`, `DISCREPANCY_FLAGGED`, `UNVERIFIABLE_MISSING_DATA`) and strict `0%` ID/tenure comparison. |
+| **Stage 4** | [`src/pipeline.py`](src/pipeline.py) (`Stage2Output` + `Stage3Output`) | `build_stage_4()` computes deterministic `risk_rating` (`LOW`/`MEDIUM`/`HIGH`), drafts `executive_summary` + officer action items, and exports JSON, CSVs, and `outputs/officer_notes/`. | `validate_stage_4()` locks `approval_status == "PENDING_OFFICER_SIGN_OFF"`, `ai_decision_prohibited == True`, and halts if `APPROVED`/`REJECTED_BY_AI` appears. |
 
 ---
 
 ## 4. Key Results, Business Question Answer & Model Comparison
 
 ### Core Business Question: *"Which onboarding checks fail most often?"*
-Executing `src/pipeline.py` (`v1.2`) across all **50 synthetic Bengaluru merchant packets** completed in **`21.95 ms`** (`~0.44 ms`/packet), separating **32 clean packets (`64.0%`)** from **18 defective packets (`36.0%`)** containing **26 total check failures**:
+Executing `src/pipeline.py --mode auto --prompt-version v1.2` across all **50 synthetic Bengaluru merchant packets** completed in **`71.24 ms`** (`~1.42 ms`/packet under `deterministic_python_fallback`), separating **32 clean packets (`64.0%`)** from **18 defective packets (`36.0%`)** containing **26 total check failures**:
 
 | Rank | Onboarding Check Category | Failed Packets | % of 50 Packets | Share of 26 Failures | Observed Pattern |
 | :---: | :--- | :---: | :---: | :---: | :--- |
@@ -103,11 +98,15 @@ Executing `src/pipeline.py` (`v1.2`) across all **50 synthetic Bengaluru merchan
 | **5** | **Business Registration ID Mismatch (Form vs. Reg Doc)** | **2** | **4.0%** | **7.7%** | Subtle 2-digit transpositions (`UDYAM-KA-BLR-2019-1068` vs. `1086`). |
 | **6** | **GSTIN Mismatch (Form vs. GST Certificate)** | **2** | **4.0%** | **7.7%** | Trailing 2-character mismatch between Main Form and GST Certificate. |
 
-### 30-Case Audit & 10-Run Reliability Summary
-- **30-Case Scored Audit ([`outputs/scored_30_cases.csv`](outputs/scored_30_cases.csv)):** `v1.0` (`18/30 = 60.0%`, `11 Partly Correct`, `1 Wrong`) → `v1.1` (`19/30 = 63.33%`, `11 Partly Correct`, `0 Wrong`) → `v1.2` (**`30/30 = 100.0%`**, `0 Partly Correct`, `0 Wrong`; `APP_018` absent tenure accurately marked `null` / `UNVERIFIABLE_MISSING_DATA`).
-- **10-Run Reliability on Case #01 (`APP_001`):** `8` consecutive local `v1.2` runs (`0.277 ms` avg, identical SHA-256 `b3dbb0f9381b29d2b9fa588a6168d4ec0357a218d60126146fef69640def8a97`) + Live ChatGPT Run 3 (`5.74 s`) + Live DeepSeek-R1 Run 4 (`4.25 s`) = **`10/10 (100%)`** valid JSON, `5/5 MATCH`, `0` hallucinations, and `PENDING_OFFICER_SIGN_OFF`.
+### 30-Case Audit, Deterministic Repeatability & API Evaluation Status
+- **30-Case Scored Audit ([`outputs/scored_30_cases.csv`](outputs/scored_30_cases.csv), `deterministic_python_fallback`):** `v1.0` (`18/30 = 60.0%`, `51.36 ms`, `1 Wrong`) → `v1.1` (`19/30 = 63.33%`, `49.66 ms`, `0 Wrong`) → `v1.2` (**`30/30 = 100.0%`**, `71.24 ms`, `0` Partly Correct, `0` Wrong; `APP_018` absent tenure preserved as `null` / `UNVERIFIABLE_MISSING_DATA`).
+- **Automated Unit Tests (`tests/`):** **`19 / 19 PASSED`** (`0.387 s`) covering Gate 1 PII leak blocking, dynamic `PromptLibraryLoader`, mocked HTTP `LLMClient` extraction, strict mode checks, cross-document validation gates, and full 50-packet batch invariants.
+- **Deterministic Repeatability vs. Live LLM API Reliability (Strictly Separated):**
+  - **Deterministic Python Repeatability (`APP_001`, 10 runs):** `10/10` schema-valid outputs, `1` unique SHA-256 hash (`64d4d2b120373c1236f6438fef99888355b8f86339116be64593db169af58cbe`), `0.984 ms` average.
+  - **Python Live LLM API 10-Run Reliability ([`outputs/reliability_10_runs.csv`](outputs/reliability_10_runs.csv)):** **`NOT_EXECUTED_API_UNAVAILABLE`** (`0/10` executed offline because no `LLM_API_KEY` is configured in `.env`).
+  - **Python Automated API Comparison ([`outputs/model_comparison.csv`](outputs/model_comparison.csv)):** `python_api_fast` (`gpt-4o-mini`) and `python_api_reasoning` (`deepseek-reasoner`) logged as **`NOT_EXECUTED_API_UNAVAILABLE`** until `.env` keys are supplied.
 
-### Live Multi-Model Comparison: Fast Model (`ChatGPT`) vs. Reasoning Model (`DeepSeek-R1`)
+### Historical Live Browser Model Comparison (`evidence/live_browser_runs.json`)
 
 | Criterion | Fast Model: ChatGPT (`Auto`, Free Tier, Think OFF) | Reasoning Model: DeepSeek-R1 (`DeepThink` ON) |
 | :--- | :--- | :--- |
@@ -126,36 +125,57 @@ Executing `src/pipeline.py` (`v1.2`) across all **50 synthetic Bengaluru merchan
 
 ```text
 PaySphere-KYC-Prompt-Engineering/
+├── .env.example                             # Environment template for LLM_API_KEY / REASONING_API_KEY
 ├── README.md
 ├── requirements.txt
 ├── data/
 │   ├── ground_truth_manifest.json             # Exact ground truth & 18 injected error definitions
 │   └── synthetic_applications/                # 50 synthetic Bengaluru packets (.json & .txt)
 ├── prompts/
-│   └── prompt_library.md                      # v1.0, v1.1, v1.2 (all 6 blocks + interface contracts)
+│   └── prompt_library.md                      # Tagged machine-loadable templates (v1.0, v1.1, v1.2 + 9 components)
 ├── src/
 │   ├── generate_synthetic_data.py             # Faker-powered dataset generator (seed=42)
-│   ├── pipeline.py                            # 4-stage pipeline + validation gates + HITL lock
-│   ├── evaluate_benchmark.py                  # 30-case audit, 50-case stats, 10-run determinism
-│   ├── viva_demo.py                           # Interactive live viva demo with dynamic tolerance
+│   ├── pii_scrubber.py                        # Stage 1 multi-format PII scrubbing & Gate 1
+│   ├── llm_client.py                          # .env loader, PromptLibraryLoader & OpenAI-compatible HTTP client
+│   ├── fact_extraction.py                     # Stage 2 extractor (auto | llm | deterministic) + provenance
+│   ├── validation.py                          # Gates 2–4, numeric/ID checks, tolerance & HITL lock
+│   ├── pipeline.py                            # 4-stage orchestrator across all 50 packets
+│   ├── model_comparison.py                    # Fast vs reasoning API benchmark + historical browser loader
+│   ├── evaluate_benchmark.py                  # 30-case audit, repeatability vs LLM API reliability separation
+│   ├── viva_demo.py                           # Interactive live viva demo with dynamic tolerance & mode
 │   └── generate_report_pdf.py                 # Monochrome ReportLab PDF compiler (3 pages)
+├── tests/
+│   ├── test_pii.py                            # Gate 1 leak blocking & multi-format PII masking tests
+│   ├── test_extraction.py                     # PromptLibraryLoader, mocked LLM API, fallback & null tests
+│   ├── test_validation.py                     # Numeric/ID normalization, tolerance & HITL Gate 4 tests
+│   ├── test_pipeline.py                       # End-to-end 50-packet batch & viva_demo tests
+│   └── test_evaluation.py                     # Benchmark CSV/JSON outputs & honest API unavailable tests
 ├── outputs/
-│   ├── all_50_summaries.json                  # Full Stage 1–4 JSON outputs for all 50 packets
+│   ├── all_50_summaries.json                  # Full Stage 1–4 JSON outputs (incl. extraction_method & provenance)
+│   ├── completeness_report.csv                # Bulk 50-packet completeness CSV
 │   ├── completeness_and_failure_report.csv    # Bulk 50-packet completeness & failure CSV
 │   ├── scored_30_cases.csv                    # 30-case ground-truth scoring across v1.0/v1.1/v1.2
-│   ├── validation_metrics.json                # Aggregated metrics & business question counts
+│   ├── model_comparison.csv                   # Automated API rows + historical browser rows
+│   ├── model_comparison_report.md             # Markdown fast vs reasoning summary report
+│   ├── reliability_10_runs.csv                # 10-run LLM API reliability status/metrics CSV
+│   ├── validation_metrics.json                # Aggregated metrics, repeatability & API status
 │   └── officer_notes/                         # 50 individual officer review notes (.txt)
 ├── evidence/
-│   ├── live_browser_runs.json                 # Measured timings, chat URLs & outputs (Runs 1–4)
+│   ├── live_browser_runs.json                 # Historical measured timings, chat URLs & outputs (Runs 1–4)
 │   └── screenshots/                           # 8 verified browser screenshots (prompts & JSON outputs)
 ├── docs/
-│   ├── 01_problem_canvas_and_workflow.md      # Problem Canvas + Mermaid.js 4-stage workflow
-│   ├── 02_validation_and_benchmark.md         # 30-case table, 10-run log, comparison & reflection
+│   ├── PROJECT_AUDIT.md                       # Initial repository gap audit & remediation plan
+│   ├── ARCHITECTURE.md                        # System architecture, Mermaid flow & module contracts
+│   ├── TESTING_REPORT.md                      # Test suite results & repeatability vs API status
+│   ├── RESPONSIBLE_AI.md                      # Privacy, regex vs NER boundary, HITL lock & OCR scope
+│   ├── 01_problem_canvas_and_workflow.md      # Problem Canvas & 4-stage workflow
+│   ├── 02_validation_and_benchmark.md         # 30-case table, separated reliability log & reflection
 │   └── 03_responsible_ai_review.md            # Bias, privacy, HITL justification, Go/No-Go, disclosure
 ├── notes/
-│   ├── AI_Prompt_Engineering_Master_Notes.md          # Complete AI & Prompt Engineering study guide
-│   ├── COMPLETE_PROJECT_WALKTHROUGH_AND_VIVA_GUIDE.md # Start-to-end technical walkthrough & viva prep guide
-│   └── LIVE_VIVA_PLAYBOOK.md                          # Step-by-step live viva presentation & demo playbook
+│   ├── VIVA_PREPARATION.md                    # Complete bilingual (English + Hinglish) beginner viva guide
+│   ├── AI_Prompt_Engineering_Master_Notes.md  # Complete AI & Prompt Engineering study guide
+│   ├── COMPLETE_PROJECT_WALKTHROUGH_AND_VIVA_GUIDE.md # Start-to-end technical walkthrough & Q&As
+│   └── LIVE_VIVA_PLAYBOOK.md                  # Step-by-step live viva presentation & demo playbook
 └── report/
     ├── PaySphere_CaseStudy67_Report.md        # 3-page narrative report source
     └── PaySphere_CaseStudy67_Report.pdf       # Monochrome 3-page narrative report
@@ -163,39 +183,49 @@ PaySphere-KYC-Prompt-Engineering/
 
 ### Quickstart Commands
 
-1. **Install dependencies & run the 4-stage pipeline on all 50 packets:**
+1. **Install dependencies & optionally configure `.env` for live LLM APIs:**
 ```bash
 pip install -r requirements.txt
-python3 src/pipeline.py --prompt-version v1.2
+cp .env.example .env   # Optional: add LLM_API_KEY / REASONING_API_KEY for live HTTP API calls
 ```
 
-2. **Run the 30-case benchmark evaluator & failure aggregation:**
+2. **Run automated unit & integration tests (`19` tests):**
 ```bash
+python3 -m unittest discover -s tests -v
+```
+
+3. **Run the 4-stage pipeline, benchmark evaluator, and model comparison:**
+```bash
+python3 src/pipeline.py --mode auto --prompt-version v1.2
 python3 src/evaluate_benchmark.py
+python3 src/model_comparison.py
 ```
 
-3. **Launch the interactive live viva demo (`src/viva_demo.py`):**
-Inspect any packet (`APP_001`–`APP_050`), view Stage 1 PII scrubbing and separated JSON extraction, and test dynamic INR tolerance thresholds live while GSTIN, Registration ID, and Tenure remain strictly 0-tolerance:
+4. **Launch the interactive live viva demo (`src/viva_demo.py`):**
+Inspect any packet (`APP_001`–`APP_050`), test `--mode auto|deterministic`, view Stage 1 PII scrubbing and provenance, and adjust INR variance tolerance live while GSTIN, Registration ID, and Tenure stay at strict 0% tolerance:
 ```bash
-# Interactive viva prompt menu
 python3 src/viva_demo.py
-
-# Or pass a specific application and INR variance tolerance %
 python3 src/viva_demo.py --app APP_002 --tolerance 0
-python3 src/viva_demo.py --app APP_003 --tolerance 20
+python3 src/viva_demo.py --app APP_003 --tolerance 20 --mode auto
 python3 src/viva_demo.py --app APP_004 --tolerance 0
 ```
 
 ### Documentation, Study Notes & Viva Prep
+- **Bilingual (English + Hinglish) Viva Guide:** [notes/VIVA_PREPARATION.md](notes/VIVA_PREPARATION.md)
+- **Architecture & Testing Reports:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | [docs/TESTING_REPORT.md](docs/TESTING_REPORT.md) | [docs/RESPONSIBLE_AI.md](docs/RESPONSIBLE_AI.md)
 - **Live Viva Presentation & Demo Playbook:** [notes/LIVE_VIVA_PLAYBOOK.md](notes/LIVE_VIVA_PLAYBOOK.md)
 - **Start-to-End Walkthrough & Top 12 Viva Q&As:** [notes/COMPLETE_PROJECT_WALKTHROUGH_AND_VIVA_GUIDE.md](notes/COMPLETE_PROJECT_WALKTHROUGH_AND_VIVA_GUIDE.md)
 - **AI & Prompt Engineering Master Study Notes:** [notes/AI_Prompt_Engineering_Master_Notes.md](notes/AI_Prompt_Engineering_Master_Notes.md)
 
 ---
 
-## 6. Responsible AI Governance & Mandatory AI-Use Disclosure
+## 6. Known Limitations, Governance & Mandatory AI-Use Disclosure
 
-- **Privacy & Bias Hygiene:** Strictly synthetic `faker` identities (`@example.invalid`, `+91-90000-*`, `29SYNTH*`) with Stage 1 regex redaction (`EMAIL`, `PHONE`, `PAN`, `AADHAAR`) prior to external LLM inference. Arithmetic cross-checks enforce identical objective thresholds across all Bengaluru localities and merchant categories.
+- **Explicit Technical Boundaries:**
+  - **OCR is NOT implemented:** All pipeline ingestion targets structured plain-text (`.txt`) and JSON (`.json`) inputs; scanned PDFs, photographs, and handwritten documents are unsupported without a Stage 0 OCR layout parser.
+  - **Regex vs. NER PII Boundary:** `src/pii_scrubber.py` catches structured contact fields, phones, emails, PAN, Aadhaar, UPI, raw bank accounts, and IFSC codes, while free-text personal names inside unstructured paragraphs require statistical NER in production.
+  - **Live API Execution Status:** Without `LLM_API_KEY` / `REASONING_API_KEY` in `.env`, the local batch executes transparently in `deterministic_python_fallback` mode and automated API comparison / 10-run LLM tests record `NOT_EXECUTED_API_UNAVAILABLE` rather than mocking live results.
+- **Privacy & Bias Hygiene:** Strictly synthetic `faker` identities (`@example.invalid`, `+91-90000-*`, `29SYNTH*`) with Stage 1 fail-closed `PIIGateError` verification. Arithmetic cross-checks enforce identical objective thresholds across all Bengaluru localities and merchant categories.
 - **RBI-Aligned Human-in-the-Loop (HITL) Governance:** AI is strictly prohibited from auto-approving or auto-rejecting lending applications. Stage 4 enforces `approval_status == "PENDING_OFFICER_SIGN_OFF"` across all `50/50` outputs (`validate_stage_4`) so clerical mismatches receive human officer reconciliation rather than automated rejection.
-- **Deployment Verdict:** **CONDITIONAL GO** for **Pilot Shadow Mode** (requiring Zero-Data-Retention API or VPC-hosted inference, Stage 0 OCR for scanned bank PDFs, and mandatory human sign-off); **NO-GO** for autonomous AI credit approval or rejection.
-- **Mandatory AI-Use Disclosure:** This study utilized **ChatGPT (OpenAI Free Tier `Auto`)** for Live Browser Benchmark Runs 1 & 3 and **DeepSeek-R1 (`DeepThink`)** for Live Browser Benchmark Runs 2 & 4. All Python pipeline code, synthetic `faker` data generation, `50`-case bulk evaluations, `30`-case ground-truth scoring, and statistical aggregations were computed deterministically in Python, with full-resolution screenshots archived in `evidence/screenshots/`.
+- **Deployment Verdict:** **CONDITIONAL GO** for **Pilot Shadow Mode** (requiring Zero-Data-Retention API or VPC-hosted inference, Stage 0 OCR + NER PII boundary, and mandatory human sign-off); **NO-GO** for autonomous AI credit approval or rejection.
+- **Mandatory AI-Use Disclosure:** This study utilized **ChatGPT (OpenAI Free Tier `Auto`)** for Historical Live Browser Benchmark Runs 1 & 3 and **DeepSeek-R1 (`DeepThink`)** for Historical Live Browser Benchmark Runs 2 & 4. All Python pipeline code, modular validation gates, synthetic `faker` data generation, `19` unit tests, `50`-case bulk evaluations, `30`-case ground-truth scoring, and PDF compilation ran locally and were verified in Python, with full-resolution browser screenshots archived in `evidence/screenshots/`.
