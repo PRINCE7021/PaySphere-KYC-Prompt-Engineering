@@ -84,6 +84,8 @@ PaySphere-KYC-Prompt-Engineering/
 │   └── generate_report_pdf.py              # Monochrome ReportLab PDF compiler (2 pages)
 ├── prompts/
 │   └── prompt_library.md                   # v1.0, v1.1, v1.2 prompts (all 6 building blocks)
+├── notes/
+│   └── AI_Prompt_Engineering_Master_Notes.md  # Complete AI & Prompt Engineering study guide & viva Q&A
 ├── outputs/
 │   ├── all_50_summaries.json               # Full Stage 1–4 outputs for all 50 packets
 │   ├── completeness_and_failure_report.csv # Tabular 50-packet audit report
@@ -113,6 +115,22 @@ python3 src/pipeline.py --prompt-version v1.2
 python3 src/evaluate_benchmark.py
 python3 src/generate_report_pdf.py
 ```
+
+### Interactive Live Viva Demo (`src/viva_demo.py`)
+
+Demonstrate any synthetic packet (`APP_001`–`APP_050`) with live PII-scrubbed Stage 1 output, separated `main_form` vs. `attachments` JSON, dynamic INR tolerance testing (`0%` vs `5%` vs custom `%`), and the hard `PENDING_OFFICER_SIGN_OFF` guardrail:
+
+```bash
+# Interactive viva prompt menu
+python3 src/viva_demo.py
+
+# Or run directly on a specific case with a custom INR variance tolerance
+python3 src/viva_demo.py --app APP_002 --tolerance 0
+python3 src/viva_demo.py --app APP_003 --tolerance 20
+```
+
+### Study Guide & Viva Preparation
+- Read [notes/AI_Prompt_Engineering_Master_Notes.md](notes/AI_Prompt_Engineering_Master_Notes.md) for comprehensive AI & Prompt Engineering theory, architecture trade-offs, and viva Q&As tied directly to this codebase.
 
 ---
 
