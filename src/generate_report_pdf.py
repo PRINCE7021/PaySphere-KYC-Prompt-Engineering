@@ -460,7 +460,7 @@ def generate_pdf() -> int:
     story.append(
         Paragraph(
             "Using <i>src/evaluate_benchmark.py</i> (<b>evaluated via <i>deterministic_python_fallback</i>, NOT a live LLM</b>) and <i>tests/</i> "
-            "(<b>22/22 unit tests passing</b>), we scored <b>APP_001–APP_030</b> against <i>data/ground_truth_manifest.json</i>:",
+            "(<b>24/24 unit tests passing</b>), we scored <b>APP_001–APP_030</b> against <i>data/ground_truth_manifest.json</i>:",
             styles["body"],
         )
     )

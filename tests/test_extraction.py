@@ -200,6 +200,64 @@ class TestExtractionAndPromptLoader(unittest.TestCase):
         self.assertIn("main_form.declared_annual_turnover_inr", s3["completeness_check"]["missing_fields"])
         self.assertEqual(s3["cross_document_checks"]["annual_turnover"]["status"], "UNVERIFIABLE_MISSING_DATA")
 
+    def test_cross_field_or_meaningless_evidence_rejected_safely(self) -> None:
+        raw = (REPO_ROOT / "data/synthetic_applications/APP_002.txt").read_text(encoding="utf-8")
+        s1 = scrub_pii(raw, "APP_002")
+        bad_cite = self._build_valid_llm_payload("APP_002")
+        # Claim cancelled_cheque_attached is True by citing Beneficial Owner line!
+        bad_cite["main_form"]["kyc_fields"]["cancelled_cheque_attached"] = True
+        for item in bad_cite["extracted_fields"]:
+            if item["field_name"] == "main_form.kyc_fields.cancelled_cheque_attached":
+                item["value"] = True
+                item["extraction_status"] = "EXTRACTED"
+                item["source_evidence"] = "Beneficial Owner Declared: YES"
+            elif item["field_name"] == "main_form.merchant_trade_name":
+                # Claim present field is [ABSENT_FROM_DOCUMENT]
+                item["value"] = None
+                item["extraction_status"] = "MISSING"
+                item["source_evidence"] = "Merchant Trade Name : [ABSENT_FROM_DOCUMENT]"
+        bad_cite["main_form"]["merchant_trade_name"] = None
+
+        mock_resp = MagicMock()
+        mock_resp.status_code = 200
+        mock_resp.json.return_value = {"choices": [{"message": {"content": json.dumps(bad_cite)}}]}
+        cfg = LLMConfig("fast", "openai_compatible", "sk-test-1234567890", "https://api.openai.com/v1", "gpt-4o-mini")
+        client = LLMClient(config=cfg)
+        with patch("llm_client.requests.post", return_value=mock_resp):
+            out = extract_facts(s1, prompt_version="v1.2", mode="llm", llm_client=client)
+
+        self.assertEqual(out["api_status"], "OK_WITH_UNVERIFIABLE_FIELDS")
+        self.assertIsNone(out["main_form"]["kyc_fields"]["cancelled_cheque_attached"])
+        prov_chq = next(p for p in out["extracted_fields"] if p["field_name"] == "main_form.kyc_fields.cancelled_cheque_attached")
+        prov_name = next(p for p in out["extracted_fields"] if p["field_name"] == "main_form.merchant_trade_name")
+        self.assertEqual(prov_chq["extraction_status"], "UNVERIFIABLE")
+        self.assertFalse(prov_chq["evidence_verified"])
+        self.assertEqual(prov_name["extraction_status"], "UNVERIFIABLE")
+        self.assertFalse(prov_name["evidence_verified"])
+
+    def test_malformed_api_envelope_or_non_json_does_not_crash(self) -> None:
+        raw = (REPO_ROOT / "data/synthetic_applications/APP_001.txt").read_text(encoding="utf-8")
+        s1 = scrub_pii(raw, "APP_001")
+        cfg = LLMConfig("fast", "openai_compatible", "sk-test-1234567890", "https://api.openai.com/v1", "gpt-4o-mini")
+        client = LLMClient(config=cfg)
+
+        # Case A: HTTP 200 with unexpected JSON envelope (missing 'choices')
+        bad_env = MagicMock()
+        bad_env.status_code = 200
+        bad_env.text = '{"error": "unexpected_gateway_payload"}'
+        bad_env.json.return_value = {"error": "unexpected_gateway_payload"}
+        with patch("llm_client.requests.post", return_value=bad_env):
+            resp = client.complete_json("Return JSON")
+            self.assertEqual(resp.status, "INVALID_JSON")
+            with self.assertRaises(LLMUnavailableError):
+                extract_facts(s1, prompt_version="v1.2", mode="llm", llm_client=client)
+            auto_fb = extract_facts(s1, prompt_version="v1.2", mode="auto", llm_client=client)
+            self.assertEqual(auto_fb["extraction_method"], "deterministic_python_fallback")
+            self.assertEqual(auto_fb["api_status"], "INVALID_JSON_FALLBACK_USED")
+
+        # Case B: HTTP 200 with top-level JSON array instead of dict
+        self.assertIsNone(extract_json_from_text("[1, 2, 3]"))
+
     def test_extract_json_from_text_handles_fences(self) -> None:
         self.assertEqual(extract_json_from_text('```json\n{"a": 1}\n```'), {"a": 1})
 

@@ -22,8 +22,10 @@ SRC_DIR = Path(__file__).resolve().parent
 if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
+from llm_client import LLMUnavailableError  # noqa: E402
+from pii_scrubber import PIIGateError  # noqa: E402
 from pipeline import APPS_DIR, run_stage_1, run_stage_2, run_stage_3, run_stage_4  # noqa: E402
-from validation import run_completeness_and_consistency  # noqa: E402
+from validation import ValidationGateError, run_completeness_and_consistency  # noqa: E402
 
 
 def _normalize_app_id(raw_input_id: str) -> str:
@@ -116,10 +118,14 @@ def run_demo_case(
         return
 
     raw_text = app_path.read_text(encoding="utf-8")
-    s1 = run_stage_1(raw_text, app_id)
-    s2 = run_stage_2(s1, prompt_version="v1.2", mode=mode)
-    s3 = run_completeness_and_consistency(s2, prompt_version="v1.2", tolerance_pct=tolerance_pct)
-    s4 = run_stage_4(s1, s2, s3, mode=mode)
+    try:
+        s1 = run_stage_1(raw_text, app_id)
+        s2 = run_stage_2(s1, prompt_version="v1.2", mode=mode)
+        s3 = run_completeness_and_consistency(s2, prompt_version="v1.2", tolerance_pct=tolerance_pct)
+        s4 = run_stage_4(s1, s2, s3, mode=mode)
+    except (LLMUnavailableError, ValidationGateError, PIIGateError) as exc:
+        print(f"[BLOCKED] Pipeline halted cleanly for {app_id} (mode={mode}): {exc}")
+        return
 
     print("\n" + "=" * 76)
     print(f"PAYSPHERE LIVE VIVA DEMO — {app_id} | INR Variance Tolerance: {tolerance_pct:g}% | Mode: {mode}")

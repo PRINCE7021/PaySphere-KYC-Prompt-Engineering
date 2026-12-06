@@ -51,6 +51,11 @@ class TestValidationGates(unittest.TestCase):
         with self.assertRaises(ValidationGateError):
             validate_stage_2(bad_incomplete_att)
 
+        bad_dup = copy.deepcopy(s2)
+        bad_dup["extracted_fields"].append(copy.deepcopy(bad_dup["extracted_fields"][0]))
+        with self.assertRaises(ValidationGateError):
+            validate_stage_2(bad_dup)
+
     def test_cross_document_checks_detect_transposition_and_variance(self) -> None:
         s2 = self._load_stage2("APP_004")
         s3 = run_completeness_and_consistency(s2, prompt_version="v1.2")

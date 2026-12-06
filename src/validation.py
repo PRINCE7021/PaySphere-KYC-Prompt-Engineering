@@ -210,6 +210,8 @@ def validate_stage_2(stage2_out: Dict[str, Any]) -> None:
             raise ValidationGateError(
                 f"Gate 2 failed: confidence for '{fname}' must be a float in [0.0, 1.0], got {conf!r}."
             )
+        if fname in seen_fields:
+            raise ValidationGateError(f"Gate 2 failed: duplicate provenance entry for '{fname}'.")
         seen_fields.add(fname)
 
     missing_prov = [f for f in CANONICAL_STAGE2_FIELDS if f not in seen_fields]

@@ -83,7 +83,7 @@
 | [`src/model_comparison.py`](../src/model_comparison.py) | Compares `fast` vs `reasoning` API roles (or logs `NOT_EXECUTED_API_UNAVAILABLE`) + reads historical browser logs | `run_comparison()` |
 | [`src/evaluate_benchmark.py`](../src/evaluate_benchmark.py) | Scores `v1.0`->`v1.2` across 30 ground-truth cases, measures 10-run Python repeatability & 10-run LLM API reliability | `evaluate_all()`, `run_llm_10_run_reliability()` |
 | [`src/viva_demo.py`](../src/viva_demo.py) | Live interactive CLI demo inspecting Stages 1–4 on any case (`APP_001`–`APP_050`) with live tolerance & mode toggles | `run_demo_case()`, `apply_dynamic_tolerance()` |
-| [`tests/`](../tests/) | 22 automated `unittest` tests checking PII leakage, PromptLoader, grounded mocked LLM, provenance rejection, invalid Stage 2 rejection, Gate 4 lock, and isolated benchmark CSVs | `python3 -m unittest discover -s tests -v` |
+| [`tests/`](../tests/) | 24 automated `unittest` tests checking PII leakage, PromptLoader, grounded mocked LLM, provenance rejection, cross-field evidence checks, malformed API envelopes, invalid Stage 2 rejection, Gate 4 lock, and isolated benchmark CSVs | `python3 -m unittest discover -s tests -v` |
 
 ---
 
@@ -118,7 +118,7 @@
 ## Part 4 — Live Terminal Commands to Run in Front of Examiner
 
 ```bash
-# 1. Run all 22 automated unit & integration tests (shows PII, Prompt Loader, Mocked LLM, Provenance, Validation, Pipeline)
+# 1. Run all 24 automated unit & integration tests (shows PII, Prompt Loader, Mocked LLM, Provenance, Validation, Pipeline)
 python3 -m unittest discover -s tests -v
 
 # 2. Run 50-packet pipeline (transparently shows fallback warning & outputs)

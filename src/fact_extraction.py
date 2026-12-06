@@ -25,6 +25,35 @@ SECTION_MARKERS: List[Tuple[str, str]] = [
     ("business_registration", "[SECTION 4: ATTACHMENT — BUSINESS REGISTRATION DOCUMENT]"),
 ]
 
+FIELD_EXPECTED_LABELS: Dict[str, Tuple[str, ...]] = {
+    "main_form.merchant_trade_name": ("merchant trade name",),
+    "main_form.city": ("city / hub", "business locality"),
+    "main_form.locality": ("business locality",),
+    "main_form.business_category": ("business category",),
+    "main_form.declared_annual_turnover_inr": ("declared annual turnover",),
+    "main_form.requested_loan_amount_inr": ("requested loan amount",),
+    "main_form.requested_tenure_months": ("requested loan tenure",),
+    "main_form.declared_gstin": ("declared gstin",),
+    "main_form.declared_registration_id": ("declared registration id",),
+    "main_form.kyc_fields.beneficial_owner_declared": ("beneficial owner declared",),
+    "main_form.kyc_fields.cancelled_cheque_attached": ("cancelled cheque attached",),
+    "main_form.kyc_fields.address_proof_attached": ("address proof attached",),
+    "main_form.kyc_fields.kyc_declaration_signed": ("kyc declaration signed",),
+    "gst_certificate.gstin": ("certificate gstin",),
+    "gst_certificate.gst_reported_turnover_inr": ("gst reported turnover",),
+    "gst_certificate.gst_status": ("registration status",),
+    "bank_statement_summary.bank_reference": ("bank reference",),
+    "bank_statement_summary.verified_annual_credit_inr": ("12m verified credits",),
+    "bank_statement_summary.cancelled_cheque_verified": ("cancelled cheque verified",),
+    "nach_mandate.mandate_loan_amount_inr": ("mandate loan amount",),
+    "nach_mandate.mandate_tenure_months": ("mandate loan tenure",),
+    "business_registration.registration_id": ("registration id",),
+    "business_registration.entity_type": ("entity type",),
+    "business_registration.registered_city": ("registered city",),
+    "business_registration.address_proof_verified": ("address proof verified",),
+    "business_registration.beneficial_owner_verified": ("beneficial owner verified",),
+}
+
 
 def split_sections(sanitized_text: str) -> Dict[str, str]:
     """Split sanitized packet text into logical document sections."""
@@ -294,23 +323,43 @@ def _resolve_field_container(stage2_out: Dict[str, Any], canonical_name: str) ->
     return att[blk], key
 
 
-def _evidence_supports_value(value: Any, source_evidence: str, section_text: str) -> Tuple[bool, str]:
-    """Verify source_evidence exists verbatim in section_text and matches claimed value."""
+def _evidence_supports_value(
+    field_name: str,
+    value: Any,
+    source_evidence: str,
+    section_text: str,
+) -> Tuple[bool, str]:
+    """Verify source_evidence is meaningful, field-specific, present in section_text, and matches value."""
     norm_sec = _norm_ws(section_text)
     norm_ev = _norm_ws(source_evidence)
     if not norm_ev:
         return False, "empty source_evidence"
 
-    # Explicit absent sentinel only allowed when value is None
+    expected_labels = FIELD_EXPECTED_LABELS.get(field_name, ())
+
+    # Explicit absent sentinel only allowed when value is None AND field is truly absent/missing in section
     if "[ABSENT_FROM_DOCUMENT]" in source_evidence:
-        if value is None:
-            return True, "absent sentinel for null value"
-        return False, "non-null value cannot cite [ABSENT_FROM_DOCUMENT]"
+        if value is not None:
+            return False, "non-null value cannot cite [ABSENT_FROM_DOCUMENT]"
+        for lbl in expected_labels:
+            pat = re.compile(rf"^{re.escape(lbl)}\s*:\s*(.+)$", re.MULTILINE | re.IGNORECASE)
+            m = pat.search(section_text)
+            if m and m.group(1).strip().upper() not in {"", "[NOT PROVIDED]", "N/A", "NONE", "NULL"}:
+                return False, f"field '{field_name}' claimed [ABSENT_FROM_DOCUMENT] but present in section"
+        return True, "absent sentinel verified against section"
+
+    if ":" not in source_evidence or len(source_evidence.strip()) < 8:
+        return False, "source_evidence lacks meaningful 'Label : Value' citation"
+
+    lhs, rhs_raw = source_evidence.split(":", 1)
+    lhs_norm = _norm_ws(lhs)
+    if expected_labels and not any(lbl in lhs_norm for lbl in expected_labels):
+        return False, f"source_evidence label '{lhs.strip()}' does not match '{field_name}'"
 
     if norm_ev not in norm_sec:
         return False, "source_evidence substring not found in sanitized document section"
 
-    rhs = source_evidence.split(":", 1)[1].strip() if ":" in source_evidence else source_evidence.strip()
+    rhs = rhs_raw.strip()
     rhs_upper = rhs.upper()
     is_missing_marker = rhs_upper in {"", "[NOT PROVIDED]", "N/A", "NONE", "NULL"}
 
@@ -382,7 +431,7 @@ def _validate_and_ground_llm_evidence(
                 continue
 
         sec_text = _section_for_source_document(sanitized_text, sdoc)
-        ok, reason = _evidence_supports_value(val, sevid, sec_text)
+        ok, reason = _evidence_supports_value(fname, val, sevid, sec_text)
         if not ok:
             if fname in CANONICAL_STAGE2_FIELDS:
                 container, leaf_key = _resolve_field_container(parsed, fname)

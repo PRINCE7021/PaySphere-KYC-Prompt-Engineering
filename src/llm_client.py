@@ -167,14 +167,14 @@ def extract_json_from_text(raw_text: str) -> Optional[Dict[str, Any]]:
         cleaned = fence_match.group(1).strip()
     try:
         obj = json.loads(cleaned)
-        return obj if isinstance(obj, dict) else {"data": obj}
+        return obj if isinstance(obj, dict) else None
     except json.JSONDecodeError:
         start = cleaned.find("{")
         end = cleaned.rfind("}")
         if start != -1 and end != -1 and end > start:
             try:
                 obj = json.loads(cleaned[start : end + 1])
-                return obj if isinstance(obj, dict) else {"data": obj}
+                return obj if isinstance(obj, dict) else None
             except json.JSONDecodeError:
                 return None
         return None
@@ -274,9 +274,22 @@ class LLMClient:
                         error=last_err,
                     )
 
-                body = resp.json()
-                raw_text = body["choices"][0]["message"]["content"]
-                usage = body.get("usage", {})
+                try:
+                    body = resp.json()
+                    raw_text = body["choices"][0]["message"]["content"]
+                    if not isinstance(raw_text, str):
+                        raise TypeError("choices[0].message.content must be a string")
+                    usage = body.get("usage", {}) if isinstance(body.get("usage"), dict) else {}
+                except (ValueError, KeyError, IndexError, TypeError) as exc:
+                    return LLMResponse(
+                        available=True,
+                        status="INVALID_JSON",
+                        model_name=self.config.model_name,
+                        provider=self.config.provider,
+                        latency_ms=latency_ms,
+                        raw_text=resp.text[:500] if isinstance(resp.text, str) else "",
+                        error=f"Malformed chat completion response envelope: {exc}",
+                    )
                 parsed = extract_json_from_text(raw_text)
                 if parsed is None:
                     return LLMResponse(
