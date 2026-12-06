@@ -112,7 +112,12 @@ def validate_stage_1(stage1_out: Dict[str, Any]) -> None:
     text = stage1_out.get("sanitized_document_text", "")
     if not stage1_out.get("scrubbing_verified"):
         raise ValidationGateError("Gate 1 failed: scrubbing_verified is False.")
-    if EMAIL_PATTERN.search(text) or PHONE_PATTERN.search(text) or AADHAAR_PATTERN.search(text):
+    if (
+        EMAIL_PATTERN.search(text)
+        or PHONE_PATTERN.search(text)
+        or PAN_PATTERN.search(text)
+        or AADHAAR_PATTERN.search(text)
+    ):
         raise ValidationGateError("Gate 1 failed: unredacted PII pattern detected after scrubbing.")
     if len(stage1_out.get("sections_detected", [])) < 4:
         raise ValidationGateError("Gate 1 failed: missing one or more required packet sections.")

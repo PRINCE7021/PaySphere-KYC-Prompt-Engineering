@@ -468,7 +468,7 @@ def generate_pdf() -> int:
     iter_rows = [
         [Paragraph("Iteration", styles["th"]), Paragraph("Single-Variable Prompt Change", styles["th"]), Paragraph("Failure Fixed / Outcome", styles["th"]), Paragraph("30-Case Score", styles["th_center"])],
         [Paragraph("<b>v1.0 Baseline</b>", styles["td"]), Paragraph("Flat JSON schema, no negative constraint", styles["td"]), Paragraph("Coerced absent tenure (APP_018) to 0; missed bank/mandate/ID checks", styles["td"]), Paragraph("18/30 (60.0%)", styles["td_center"])],
-        [Paragraph("<b>v1.0 &rarr; v1.1</b>", styles["td"]), Paragraph("Added negative constraint (emit null)", styles["td"]), Paragraph("Eliminated 0-coercion hallucination (Wrong dropped from 1 to 0)", styles["td"]), Paragraph("19/30 (63.3%)", styles["td_center"])],
+        [Paragraph("<b>v1.0 &rarr; v1.1</b>", styles["td"]), Paragraph("Added negative constraint (emit null)", styles["td"]), Paragraph("Eliminated 0-coercion hallucination (Wrong dropped from 1 to 0)", styles["td"]), Paragraph("19/30 (63.33%)", styles["td_center"])],
         [Paragraph("<b>v1.1 &rarr; v1.2</b>", styles["td"]), Paragraph("Split main_form vs attachments + 5 checks", styles["td"]), Paragraph("Detected all turnover, loan, tenure, GSTIN &amp; Udyam ID mismatches", styles["td"]), Paragraph("<b>30/30 (100%)</b>", styles["td_center"])],
     ]
     story.append(make_table(iter_rows, [usable_w * 0.16, usable_w * 0.30, usable_w * 0.39, usable_w * 0.15]))

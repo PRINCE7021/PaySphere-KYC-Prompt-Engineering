@@ -39,7 +39,7 @@
       "platform": "ChatGPT",
       "mode": "Auto (Fast Model, Free Tier, Think OFF)",
       "temporary_chat_off": true,
-      "chat_title": "Audit loan documents JSON",
+      "chat_title": "KYC Audit JSON Review (initially 'Audit loan documents JSON')",
       "chat_url": "https://chatgpt.com/c/6b14e8b5-5dbc-83ec-af4f-b66acfbb73c8",
       "inputs": ["APP_001"],
       "elapsed_seconds": 5.74,

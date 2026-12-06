@@ -81,7 +81,8 @@ PaySphere-KYC-Prompt-Engineering/
 │   ├── generate_synthetic_data.py          # Faker-powered dataset generator (seed=42)
 │   ├── pipeline.py                         # 4-stage pipeline + validation gates + HITL lock
 │   ├── evaluate_benchmark.py               # 30-case audit, 50-case stats, 10-run determinism
-│   └── generate_report_pdf.py              # Monochrome ReportLab PDF compiler (2 pages)
+│   ├── generate_report_pdf.py              # Monochrome ReportLab PDF compiler (3 pages)
+│   └── viva_demo.py                        # Interactive live viva demo with dynamic tolerance
 ├── prompts/
 │   └── prompt_library.md                   # v1.0, v1.1, v1.2 prompts (all 6 building blocks)
 ├── notes/
@@ -101,7 +102,7 @@ PaySphere-KYC-Prompt-Engineering/
 │   └── screenshots/                        # 8 verified browser screenshots (prompts & JSON outputs)
 └── report/
     ├── PaySphere_CaseStudy67_Report.md
-    └── PaySphere_CaseStudy67_Report.pdf    # Monochrome 2-page executive report
+    └── PaySphere_CaseStudy67_Report.pdf    # Monochrome 3-page narrative report
 ```
 
 ---
