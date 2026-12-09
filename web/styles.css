@@ -280,6 +280,20 @@ body {
   border-radius: 8px;
 }
 
+.hitl-top-badge.status-approved {
+  border-color: #16a34a;
+  background: #f0fdf4;
+}
+
+.hitl-top-badge.status-approved .lock-value { color: #166534; }
+
+.hitl-top-badge.status-rejected {
+  border-color: #dc2626;
+  background: #fef2f2;
+}
+
+.hitl-top-badge.status-rejected .lock-value { color: #991b1b; }
+
 .lock-icon { font-size: 18px; }
 .lock-title { font-size: 10.5px; text-transform: uppercase; color: var(--muted); font-weight: 700; }
 .lock-value { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--ink); }
@@ -612,6 +626,158 @@ body {
   border-radius: 6px;
   font-size: 12px;
   font-weight: 600;
+}
+
+.stage4-controls-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.officer-console {
+  border: 1.5px solid #93c5fd;
+  background: #f8fbff;
+  border-radius: 8px;
+  padding: 12px;
+}
+
+.officer-console-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.officer-console-head h4 {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.hitl-contrast-pill {
+  font-size: 10.5px;
+  font-weight: 700;
+  background: #dbeafe;
+  color: #1e40af;
+  padding: 2px 7px;
+  border-radius: 999px;
+  text-transform: uppercase;
+}
+
+.officer-console-sub {
+  margin: 0 0 10px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.officer-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.officer-field label {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.officer-field input,
+.officer-field textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  padding: 6px 9px;
+  font-family: inherit;
+  font-size: 12px;
+  background: #fff;
+  color: var(--ink);
+}
+
+.officer-field input:focus,
+.officer-field textarea:focus {
+  outline: 2px solid #93c5fd;
+  border-color: #2563eb;
+}
+
+.officer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 4px;
+}
+
+.btn-officer-approve {
+  border: 1px solid #15803d;
+  background: #16a34a;
+  color: #fff;
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-officer-approve:hover { background: #15803d; }
+
+.btn-officer-reject {
+  border: 1px solid #b91c1c;
+  background: #dc2626;
+  color: #fff;
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-officer-reject:hover { background: #b91c1c; }
+
+.btn-officer-reset {
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  color: var(--muted);
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-officer-reset:hover {
+  background: #f1f5f9;
+  color: var(--ink);
+}
+
+.officer-audit-log {
+  margin-top: 10px;
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-size: 12px;
+  border: 1px solid var(--border);
+  background: #fff;
+}
+
+.officer-audit-log.is-approved {
+  border-color: #86efac;
+  background: #f0fdf4;
+  color: #14532d;
+}
+
+.officer-audit-log.is-rejected {
+  border-color: #fca5a5;
+  background: #fef2f2;
+  color: #7f1d1d;
+}
+
+.audit-log-meta {
+  margin-top: 4px;
+  font-size: 11.5px;
+  line-height: 1.45;
 }
 
 .hidden { display: none; }

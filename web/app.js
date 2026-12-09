@@ -8,6 +8,7 @@ let currentSearch = "";
 let selectedAppId = "APP_004";
 let currentTolerance = 0;
 let currentPromptVer = "v1.2";
+const humanSignOffMap = new Map();
 
 function esc(val) {
   if (val === null || val === undefined) return "null";
@@ -211,7 +212,21 @@ function renderSelectedPacket() {
     ? app.error_tags.map((t) => `<span class="tag-chip">Seeded Error: ${esc(t)}</span>`).join("")
     : '<span class="tag-chip">Seeded Ground Truth: CLEAN PACKET</span>';
 
-  document.getElementById("detail-approval-lock").textContent = app.stage_4.approval_status;
+  const decision = humanSignOffMap.get(app.application_id);
+  const effectiveApprovalStatus = decision ? decision.status : app.stage_4.approval_status;
+  const hitlBadge = document.getElementById("detail-hitl-badge");
+  const lockTitle = document.getElementById("detail-lock-title");
+  document.getElementById("detail-approval-lock").textContent = effectiveApprovalStatus;
+  hitlBadge.classList.remove("status-approved", "status-rejected");
+  if (decision && decision.status === "HUMAN_OFFICER_APPROVED") {
+    hitlBadge.classList.add("status-approved");
+    lockTitle.textContent = "Human Officer Signed Off";
+  } else if (decision && decision.status === "HUMAN_OFFICER_REJECTED") {
+    hitlBadge.classList.add("status-rejected");
+    lockTitle.textContent = "Human Officer Rejected / Held";
+  } else {
+    lockTitle.textContent = "Human-in-the-Loop Locked";
+  }
 
   // Stage 1
   document.getElementById("s1-gate").textContent = `GATE 1: ${app.stage_1.gate_1_status}`;
@@ -331,11 +346,36 @@ function renderSelectedPacket() {
   }
 
   // Stage 4
+  const s4Decision = humanSignOffMap.get(app.application_id);
+  const s4Status = s4Decision ? s4Decision.status : app.stage_4.approval_status;
+  const s4GateBadge = document.getElementById("s4-gate");
+  s4GateBadge.textContent = s4Decision ? `GATE 4: ${s4Status}` : "GATE 4: LOCKED";
+
   document.getElementById("s4-metrics").innerHTML = `
     <span class="s4-chip">Risk Rating: <span class="risk-badge ${badgeClassForRisk(sim.risk)}">${sim.risk}</span></span>
-    <span class="s4-chip">Approval Lock: <code>${esc(app.stage_4.approval_status)}</code></span>
+    <span class="s4-chip">Approval Lock: <code>${esc(s4Status)}</code></span>
     <span class="s4-chip">AI Auto-Decision Prohibited: <strong>${app.stage_4.ai_decision_prohibited}</strong></span>
   `;
+
+  const auditLogEl = document.getElementById("officer-audit-log");
+  auditLogEl.classList.remove("is-approved", "is-rejected");
+  if (s4Decision) {
+    auditLogEl.classList.add(s4Decision.status === "HUMAN_OFFICER_APPROVED" ? "is-approved" : "is-rejected");
+    auditLogEl.innerHTML = `
+      <div><strong>Audit Trail Status:</strong> <code>${esc(s4Decision.status)}</code></div>
+      <div class="audit-log-meta">
+        <div><strong>Officer:</strong> ${esc(s4Decision.officerName)}</div>
+        <div><strong>Timestamp:</strong> ${esc(s4Decision.timestamp)}</div>
+        <div><strong>Review Note:</strong> ${esc(s4Decision.reviewNote)}</div>
+        <div><strong>AI Auto-Decision Prohibited:</strong> <code>${app.stage_4.ai_decision_prohibited}</code> (Gate 4 AI lock enforced)</div>
+      </div>
+    `;
+  } else {
+    auditLogEl.innerHTML = `
+      <div><strong>Audit Trail Status:</strong> <code>${esc(app.stage_4.approval_status)}</code></div>
+      <div class="audit-log-meta">Awaiting authorized human credit officer sign-off. <strong>AI Auto-Decision Prohibited:</strong> <code>${app.stage_4.ai_decision_prohibited}</code>.</div>
+    `;
+  }
 
   document.getElementById("s4-exec-note").innerHTML = `
     <strong>Officer Executive Summary:</strong><br/>${esc(app.stage_4.executive_summary)}
@@ -619,6 +659,33 @@ function wireEvents() {
   document.getElementById("btn-sim-reject").addEventListener("click", () => {
     alertBox.classList.remove("hidden");
     alertBox.textContent = "Gate 4 BLOCKED (ValidationGateError): 'AUTO_REJECTED' is prohibited! Clerical mismatches require human officer sign-off.";
+  });
+
+  const recordOfficerDecision = (status) => {
+    const officerInput = document.getElementById("officer-name-input").value.trim();
+    const noteInput = document.getElementById("officer-note-input").value.trim();
+    const defaultNote =
+      status === "HUMAN_OFFICER_APPROVED"
+        ? "Verified Udyam ID / bank statement manually; cleared for sanction."
+        : "Held/rejected after manual officer audit pending supporting KYC verification.";
+    humanSignOffMap.set(selectedAppId, {
+      status,
+      officerName: officerInput || "Officer: Prince Singh (Credit Desk)",
+      reviewNote: noteInput || defaultNote,
+      timestamp: new Date().toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "medium" }),
+    });
+    renderSelectedPacket();
+  };
+
+  document.getElementById("btn-officer-approve").addEventListener("click", () => {
+    recordOfficerDecision("HUMAN_OFFICER_APPROVED");
+  });
+  document.getElementById("btn-officer-reject").addEventListener("click", () => {
+    recordOfficerDecision("HUMAN_OFFICER_REJECTED");
+  });
+  document.getElementById("btn-officer-reset").addEventListener("click", () => {
+    humanSignOffMap.delete(selectedAppId);
+    renderSelectedPacket();
   });
 
   document.getElementById("custom-input").value = CUSTOM_PRESET_TRICKY;

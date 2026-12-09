@@ -64,10 +64,10 @@
                 <p class="meta-line" id="detail-meta">—</p>
                 <div class="tags-row" id="detail-tags"></div>
               </div>
-              <div class="hitl-top-badge">
+              <div class="hitl-top-badge" id="detail-hitl-badge">
                 <span class="lock-icon">&#128274;</span>
                 <div>
-                  <div class="lock-title">Human-in-the-Loop Locked</div>
+                  <div class="lock-title" id="detail-lock-title">Human-in-the-Loop Locked</div>
                   <div class="lock-value" id="detail-approval-lock">PENDING_OFFICER_SIGN_OFF</div>
                 </div>
               </div>
@@ -175,14 +175,38 @@
                   <div class="exec-note-box" id="s4-exec-note"></div>
                   <div class="live-deepseek-box" id="s4-live-deepseek"></div>
                 </div>
-                <div class="hitl-simulator">
-                  <h4>Live Gate 4 Guardrail Test</h4>
-                  <p>RBI Digital Lending governance prohibits AI auto-approval or rejection. Try clicking below to verify Gate 4 enforcement:</p>
-                  <div class="sim-btns">
-                    <button class="btn-danger-outline" id="btn-sim-approve">Simulate AI Auto-Approve</button>
-                    <button class="btn-danger-outline" id="btn-sim-reject">Simulate AI Auto-Reject</button>
+                <div class="stage4-controls-col">
+                  <div class="hitl-simulator">
+                    <h4>Live Gate 4 Guardrail Test</h4>
+                    <p>RBI Digital Lending governance prohibits AI auto-approval or rejection. Try clicking below to verify Gate 4 enforcement:</p>
+                    <div class="sim-btns">
+                      <button class="btn-danger-outline" id="btn-sim-approve">Simulate AI Auto-Approve</button>
+                      <button class="btn-danger-outline" id="btn-sim-reject">Simulate AI Auto-Reject</button>
+                    </div>
+                    <div class="guardrail-alert hidden" id="guardrail-alert"></div>
                   </div>
-                  <div class="guardrail-alert hidden" id="guardrail-alert"></div>
+
+                  <div class="officer-console" id="officer-console">
+                    <div class="officer-console-head">
+                      <h4>Human Credit Officer Sign-Off Console (Manual HITL Action)</h4>
+                      <span class="hitl-contrast-pill">Authorized Human Desk Only</span>
+                    </div>
+                    <p class="officer-console-sub">Contrast with Gate 4 above: AI cannot decide, while an authorized credit officer records final sanction or rejection with audit metadata.</p>
+                    <div class="officer-field">
+                      <label for="officer-name-input">Officer Name / ID</label>
+                      <input type="text" id="officer-name-input" placeholder="Officer: Prince Singh (Credit Desk)" />
+                    </div>
+                    <div class="officer-field">
+                      <label for="officer-note-input">Officer Review Note</label>
+                      <textarea id="officer-note-input" rows="2" placeholder="Verified Udyam ID / bank statement manually; cleared for sanction."></textarea>
+                    </div>
+                    <div class="officer-actions">
+                      <button type="button" class="btn-officer-approve" id="btn-officer-approve">Officer Sign-Off: APPROVE</button>
+                      <button type="button" class="btn-officer-reject" id="btn-officer-reject">Officer Sign-Off: REJECT / HOLD</button>
+                      <button type="button" class="btn-officer-reset" id="btn-officer-reset">Reset to Pending</button>
+                    </div>
+                    <div class="officer-audit-log" id="officer-audit-log"></div>
+                  </div>
                 </div>
               </div>
             </article>
