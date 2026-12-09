@@ -4,7 +4,7 @@
 ![Case Study](https://img.shields.io/badge/Case%20Study-No.%2067%20(Variant%20B)-111111?style=flat-square)
 ![Pipeline](https://img.shields.io/badge/Architecture-4--Stage%20Chained-111111?style=flat-square)
 ![Live LLMs](https://img.shields.io/badge/Live%20LLMs-ChatGPT%20%7C%20DeepSeek--R1-111111?style=flat-square)
-![Tests](https://img.shields.io/badge/Tests-25%2F25%20Passing-111111?style=flat-square)
+![Tests](https://img.shields.io/badge/Tests-26%2F26%20Passing-111111?style=flat-square)
 ![Governance](https://img.shields.io/badge/Oversight-Human--in--the--Loop-111111?style=flat-square)
 
 **Student Name:** Prince Singh &nbsp;|&nbsp; **Roll No:** `150096725168` &nbsp;|&nbsp; **Institution:** ITM Skills University  
@@ -18,9 +18,10 @@
 If you want to understand the **entire project from start to finish**, read Sections **1 through 5** below:
 1. **[What Was Case Study No. 67 (Variant B)?](#1-what-was-case-study-no-67-variant-b)** — The exact business problem at PaySphere Bengaluru and why manual document checking fails.
 2. **[Start-to-End Engineering Journey (Steps 1–6)](#2-start-to-end-engineering-journey-how-we-built-it)** — Everything we built chronologically: synthetic data generation, the 4-stage pipeline, Python security/validation gates, the 6-block prompt library, single-variable bug fixes (`v1.0` -> `v1.1` -> `v1.2`), and live testing on **ChatGPT** & **DeepSeek-R1**.
-3. **[Results, Business Answer & Separated Verification Proof](#3-results-business-question-answer--verification-channels)** — Exact findings across all `50` synthetic applications, live `30/30` DeepSeek-R1 + `10/10` ChatGPT benchmarks, `25/25` unit tests, and weighted rubric scores (`2.50 -> 4.80 / 5.00`).
-4. **[Responsible AI Review, Limitations & AI-Use Disclosure](#4-responsible-ai-review-limitations--ai-use-disclosure)** — How privacy, neutrality, and RBI-compliant Human-in-the-Loop governance are enforced, plus honest boundaries.
-5. **[Repository Map & How to Run Everything](#5-repository-map--how-to-run-everything)** — Complete annotated file tree and copy-paste commands for testing and live viva demonstrations.
+3. **[Results, Business Answer & Separated Verification Proof](#3-results-business-question-answer--verification-channels)** — Exact findings across all `50` synthetic applications, live `30/30` DeepSeek-R1 + `10/10` ChatGPT benchmarks, `26/26` unit tests, and weighted rubric scores (`2.50 -> 4.80 / 5.00`).
+4. **[Interactive Localhost Frontend Web Workbench (`web/`)](#5-interactive-localhost-frontend-demo--screenshots)** — Pure HTML/CSS/JS dashboard on `http://localhost:8080` with live 50-packet inspector, INR tolerance slider, Gate 4 HITL simulator, and custom browser engine.
+5. **[Responsible AI Review, Limitations & AI-Use Disclosure](#4-responsible-ai-review-limitations--ai-use-disclosure)** — How privacy, neutrality, and RBI-compliant Human-in-the-Loop governance are enforced, plus honest boundaries.
+6. **[Repository Map & How to Run Everything](#6-repository-map--how-to-run-everything)** — Complete annotated file tree and copy-paste commands for launching the localhost web UI and test suite.
 
 ---
 
@@ -123,7 +124,7 @@ After Stage 1 PII scrubbing removed all sensitive contact info, we pasted the ex
 ---
 
 ### Step 6 — Offline Execution Modes & 25 Automated Tests ([`tests/`](tests))
-When `.env` contains API credentials (`LLM_API_KEY` / `REASONING_API_KEY` or a local Ollama URL), `--mode auto` or `--mode llm` executes real HTTP requests via `src/llm_client.py`. Without paid credentials in this offline repository, `--mode auto` logs an explicit warning and runs `deterministic_python_fallback`, while API benchmark scripts honestly record **`NOT_EXECUTED_API_UNAVAILABLE`** in [`outputs/reliability_10_runs.csv`](outputs/reliability_10_runs.csv) and [`outputs/model_comparison.csv`](outputs/model_comparison.csv). All behaviors — PII leak blocking, malformed JSON rejection, missing-provenance rejection, unsupported-evidence downgrading, dynamic tolerance isolation, and archive integrity — are verified by **`25 / 25` passing automated unit & integration tests** (`python3 -m unittest discover -s tests -q`).
+When `.env` contains API credentials (`LLM_API_KEY` / `REASONING_API_KEY` or a local Ollama URL), `--mode auto` or `--mode llm` executes real HTTP requests via `src/llm_client.py`. Without paid credentials in this offline repository, `--mode auto` logs an explicit warning and runs `deterministic_python_fallback`, while API benchmark scripts honestly record **`NOT_EXECUTED_API_UNAVAILABLE`** in [`outputs/reliability_10_runs.csv`](outputs/reliability_10_runs.csv) and [`outputs/model_comparison.csv`](outputs/model_comparison.csv). All behaviors — PII leak blocking, malformed JSON rejection, missing-provenance rejection, unsupported-evidence downgrading, dynamic tolerance isolation, frontend web bundle integrity, and archive verification — are tested by **`26 / 26` passing automated unit & integration tests** (`python3 -m unittest discover -s tests -q`).
 
 ---
 
@@ -185,7 +186,7 @@ We never mix deterministic code repeatability with live browser chats or unexecu
 
 ## 4. Responsible AI Review, Limitations & AI-Use Disclosure
 
-- **Bias & Fairness:** Checks use identical arithmetic variance thresholds across all 12 Bengaluru localities and 8 business categories; `src/viva_demo.py` lets examiners vary INR variance tolerance live (`--tolerance 20`) while tenure, GSTIN, and Registration ID remain fixed at strict `0%`.
+- **Bias & Fairness:** Checks use identical arithmetic variance thresholds across all 12 Bengaluru localities and 8 business categories; the **Localhost Frontend Web Workbench (`http://localhost:8080`)** (and optional CLI `src/viva_demo.py`) lets examiners adjust INR variance tolerance live (`0%–50%`) while tenure, GSTIN, and Registration ID stay fixed at strict `0%`.
 - **Privacy & Secrets Hygiene:** Zero real applicant data and zero committed `.env` secrets (`PIIGateError` blocks leaks before external prompts).
 - **Mandatory Human-in-the-Loop (`HITL`) Governance:** Under RBI Digital Lending compliance, credit approval/rejection stays with human officers. Every packet outputs `"approval_status": "PENDING_OFFICER_SIGN_OFF"` and `"ai_decision_prohibited": true` (`50/50`), ensuring clerical discrepancies like `APP_004` receive human merchant follow-up.
 - **Known Technical Limitations:**
@@ -193,11 +194,37 @@ We never mix deterministic code repeatability with live browser chats or unexecu
   - *Regex vs. NER PII:* `src/pii_scrubber.py` catches structured contact labels and formatted IDs (PAN, Aadhaar, UPI, phone, email, IFSC, bank accounts); production unstructured text requires statistical NER.
   - *Offline Python APIs:* `.env` HTTP API scripts stay cleanly at `NOT_EXECUTED_API_UNAVAILABLE` until credentials are supplied locally.
 - **Deployment Verdict:** **CONDITIONAL GO** for **Pilot Shadow Mode** (requiring Zero-Data-Retention API or self-hosted VPC model, Stage 0 OCR + NER PII boundary, and mandatory officer sign-off); **NO-GO** for autonomous AI credit approval or rejection.
-- **Mandatory AI-Use Disclosure:** Live LLM evaluations were performed strictly using free-tier **ChatGPT (OpenAI `Auto`, Think OFF)** (`10` fresh-chat `APP_001` runs + paired Runs 1 & 3) and **DeepSeek-R1 (`DeepThink ON`)** (`30` live cases `APP_001`–`APP_030` across Run 4, Run 2 & Batches 1–5) on Stage 1 PII-scrubbed inputs. All Python pipeline modules, synthetic `faker` generation, `25` unit tests, CSV/JSON metrics, and the 3-page PDF ran locally in Python, with full screenshots archived in [`evidence/screenshots/`](evidence/screenshots).
+- **Mandatory AI-Use Disclosure:** Live LLM evaluations were performed strictly using free-tier **ChatGPT (OpenAI `Auto`, Think OFF)** (`10` fresh-chat `APP_001` runs + paired Runs 1 & 3) and **DeepSeek-R1 (`DeepThink ON`)** (`30` live cases `APP_001`–`APP_030` across Run 4, Run 2 & Batches 1–5) on Stage 1 PII-scrubbed inputs. All Python pipeline modules, synthetic `faker` generation, `26` unit tests, CSV/JSON metrics, frontend web bundle generation, and the 3-page PDF ran locally in Python, with full screenshots archived in [`evidence/screenshots/`](evidence/screenshots).
 
 ---
 
-## 5. Repository Map & How to Run Everything
+## 5. Interactive Localhost Frontend Demo & Screenshots
+
+To present the entire 4-stage pipeline visually in the browser during viva (zero backend server dependencies — pure HTML/CSS/JS running on `http://localhost:8080`), launch:
+
+```bash
+python3 -m http.server 8080 --directory web
+# Then open http://localhost:8080 in your browser
+```
+
+### What You Can Demonstrate Live in the Frontend Web App (`web/`)
+1. **Tab 1 — 4-Stage Pipeline Inspector (All 50 Packets):**
+   - Filter packets (`All (50)`, `Viva Spotlight`, `Flagged (18)`, `Clean (32)`) and inspect Stage 1 redacted PII chips + highlighted `[REDACTED_*]` text, Stage 2 separated `main_form` vs. `attachments` + `26`-field provenance, Stage 3 5-pair discrepancy table, and Stage 4 Officer Brief.
+   - **Live INR Tolerance Slider (`0%–50%`):** Slide to `30%` on `APP_004` to watch Annual Turnover switch to `MATCH_WITHIN_30%_TOLERANCE` while Business Reg ID (`1068` vs `1086`) stays **`DISCREPANCY_FLAGGED` (Strict 0% Locked)**.
+   - **Prompt Version Toggle (`v1.2` vs `v1.0 Null-Bug`):** Inspect `APP_018` and toggle `v1.0` to demonstrate how omitting the negative constraint turns missing tenure into `0 months (v1.0 BUG)`, then switch back to `v1.2` (`null` safety).
+   - **Gate 4 HITL Guardrail Simulator:** Click *Simulate AI Auto-Approve* or *Auto-Reject* to trigger the live `ValidationGateError` block proving autonomous decisions are prohibited.
+2. **Tab 2 — Live Browser Custom Packet Sandbox:** Paste any 4-section application or load a leak/missing-section preset to execute Stage 1 regex PII scrubbing, Gate 1 validation, Stage 3 math checks, and HITL output entirely client-side.
+3. **Tab 3 — Business Findings, Live LLMs & Rubric Dashboard:** Visual failure-ranking charts, the 4 strictly separated verification channels, ChatGPT vs. DeepSeek-R1 table, and the `2.50 -> 4.80/5.00` weighted rubric.
+
+### Localhost Frontend Screenshots
+
+![PaySphere Localhost 4-Stage Inspector (`APP_004` at 30% INR Tolerance)](evidence/screenshots/localhost_demo_inspector.png)
+
+![PaySphere Localhost Business Findings, Separated Channels & Rubric Dashboard](evidence/screenshots/localhost_demo_analytics.png)
+
+---
+
+## 6. Repository Map & How to Run Everything
 
 ```text
 PaySphere-KYC-Prompt-Engineering/
@@ -219,14 +246,21 @@ PaySphere-KYC-Prompt-Engineering/
 │   ├── pipeline.py                            # 4-stage orchestrator across all 50 applications
 │   ├── model_comparison.py                    # Fast vs reasoning API runner + baseline browser loader
 │   ├── evaluate_benchmark.py                  # 30-case scoring + repeatability vs LLM API status separation
-│   ├── viva_demo.py                           # Interactive CLI demo with live tolerance & mode toggles
+│   ├── viva_demo.py                           # Optional CLI viva demo with live tolerance & mode toggles
+│   ├── build_web_bundle.py                    # Exports verified metrics & 50 packets into web/data/demo_bundle.json
 │   └── generate_report_pdf.py                 # Strictly 3-page monochrome ReportLab PDF compiler
-├── tests/                                     # 25 passing unit & integration tests (unittest)
+├── web/                                       # Pure-frontend localhost workbench (http://localhost:8080)
+│   ├── index.html                             # 3-tab interactive KYC inspector, custom tester & analytics UI
+│   ├── styles.css                             # Monochrome & status-coded enterprise workbench stylesheet
+│   ├── app.js                                 # Client-side tolerance slider, v1.0 bug sim, HITL lock & live engine
+│   └── data/
+│       └── demo_bundle.json                   # Bundled 50 scrubbed packets, provenance, metrics & rubric
+├── tests/                                     # 26 passing unit & integration tests (unittest)
 │   ├── test_pii.py                            # Gate 1 PII leak & masking checks (4 tests)
 │   ├── test_extraction.py                     # PromptLoader, LLM client, provenance & invalid JSON checks (10 tests)
 │   ├── test_validation.py                     # Stage 2 schema, ID normalization & HITL Gate 4 checks (6 tests)
 │   ├── test_pipeline.py                       # End-to-end 50-packet & viva_demo checks (3 tests)
-│   └── test_evaluation.py                     # Isolated benchmark outputs & live browser archive checks (2 tests)
+│   └── test_evaluation.py                     # Benchmark CSVs, browser archives & frontend web bundle checks (3 tests)
 ├── outputs/
 │   ├── all_50_summaries.json                  # Full Stage 1–4 JSON outputs for APP_001..APP_050
 │   ├── completeness_report.csv                # 50-packet completeness CSV
@@ -241,7 +275,7 @@ PaySphere-KYC-Prompt-Engineering/
 │   └── officer_notes/                         # APP_001_note.txt .. APP_050_note.txt
 ├── evidence/
 │   ├── live_browser_runs.json                 # Complete ChatGPT (10 runs) & DeepSeek-R1 (30 cases) evidence
-│   └── screenshots/                           # 10 full-resolution ChatGPT & DeepSeek-R1 verification PNGs
+│   └── screenshots/                           # 12 PNGs (ChatGPT, DeepSeek-R1 & localhost frontend workbench)
 ├── docs/
 │   ├── 01_problem_canvas_and_workflow.md      # Problem Canvas & Mermaid workflow diagram
 │   ├── 02_validation_and_benchmark.md         # 30-case audit table, 4 channels, rubric & reflection
@@ -273,23 +307,24 @@ cp .env.example .env
 # Populate LLM_API_KEY / REASONING_API_KEY locally if desired (.env is git-ignored; never commit real keys)
 ```
 
-3. **Run all `25` automated unit & integration tests:**
+3. **Run all `26` automated unit & integration tests:**
 ```bash
 python3 -m unittest discover -s tests -q
 ```
 
-4. **Run the full 50-packet pipeline, benchmark evaluator, model comparison & PDF compiler:**
+4. **Run the full 50-packet pipeline, benchmark evaluator, model comparison, web bundle & PDF compiler:**
 ```bash
 python3 src/pipeline.py --mode auto --prompt-version v1.2
 python3 src/evaluate_benchmark.py
 python3 src/model_comparison.py
+python3 src/build_web_bundle.py
 python3 src/generate_report_pdf.py
 ```
 
-5. **Run the interactive live viva demonstration (`src/viva_demo.py`):**
-Test any packet (`APP_001`–`APP_050`), inspect Stage 1 PII scrubbing & provenance, and test dynamic INR tolerance while keeping tenure and legal IDs at strict `0%`:
+5. **Launch the Localhost Frontend Web Demo (`http://localhost:8080`):**
+Inspect all `50` packets, adjust the interactive INR variance tolerance slider while tenure and legal IDs stay locked at `0%`, test `v1.0` vs. `v1.2`, test Gate 4 HITL guardrails, and run custom packets in the browser:
 ```bash
-python3 src/viva_demo.py --app APP_002 --tolerance 0
-python3 src/viva_demo.py --app APP_003 --tolerance 20 --mode auto
-python3 src/viva_demo.py --app APP_004 --tolerance 0
+python3 -m http.server 8080 --directory web
+# Open http://localhost:8080
 ```
+*(Optional CLI alternative: `python3 src/viva_demo.py --app APP_004 --tolerance 30`)*

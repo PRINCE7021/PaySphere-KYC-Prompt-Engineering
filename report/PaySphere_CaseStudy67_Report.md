@@ -94,7 +94,7 @@ Executing the full 50-packet workflow in `deterministic_python_fallback` finishe
 | **`v1.0 -> v1.1`** | Added strict `null` negative constraint | Eliminated `0`-coercion hallucination (`Wrong=0`; `APP_018` extracted `null` properly) | `19/30 (63.33%)` (0 Wrong, 11 Partly) |
 | **`v1.1 -> v1.2`** | Split `main_form`/`attachments` + provenance | Caught all bank/mandate/ID mismatches + 26-field grounding; verified 30/30 live DeepSeek-R1 | **`30/30 (100%)`** (Fallback & Live Status) |
 
-- **Four Strictly Separated Verification Channels & `25/25` Unit Tests (`tests/`):**
+- **Four Strictly Separated Verification Channels & `26/26` Unit Tests (`tests/`):**
   1. **10-Run Deterministic Python Repeatability (`APP_001`):** `10/10` runs averaged `1.071 ms` with `1` unique SHA-256 (`91925483...8cd8`).
   2. **10-Run Live ChatGPT Reliability (`APP_001`, `outputs/browser_reliability_10_runs.csv`):** `10/10` fresh chats (`11.64 s` avg) returned valid JSON, `ALL_CHECKS_PASSED`, `LOW` risk & `PENDING_OFFICER_SIGN_OFF`.
   3. **30-Case Live DeepSeek-R1 Audit (`outputs/scored_30_cases_live_browser.csv`):** `30/30` exact extraction & verdict match (`25/30` risk-tier match).
@@ -111,7 +111,7 @@ Executing the full 50-packet workflow in `deterministic_python_fallback` finishe
 | **C3. Privacy & PII Boundary (`20%`)** | `2.5` | **`4.6`** | Gate 1 fails closed via `PIIGateError` (`-0.4`: structured regex requires statistical NER for free text). |
 | **C4. Standardization & Sample I/O (`20%`)** | `2.5` | **`5.0`** | Validated JSON, CSV logs, paired prompt sample I/O (Section 6), and `50` uniform officer notes. |
 | **C5. HITL & Prod Readiness (`15%`)** | `4.0` | **`4.2`** | `50/50` `PENDING` lock + `10/10` live ChatGPT (`-0.8`: no Stage 0 OCR and unexecuted offline `.env` API). |
-| **Weighted Total Score (`100%`)** | **`2.50`** | **`4.80`** | **`+2.30`-point (`+92%`) quality improvement** across `25/25` passing unit & integration tests. |
+| **Weighted Total Score (`100%`)** | **`2.50`** | **`4.80`** | **`+2.30`-point (`+92%`) quality improvement** across `26/26` passing tests & interactive localhost web UI. |
 
 - **Productivity Impact (`500/mo`):** Estimated manual reading drops from **~12–15 min/packet** (~100–125 hrs/mo) to **~3 min/packet** (~25 hrs/mo, **~75–80% estimated savings**) alongside measured triage times of **`80.45 ms`** (Python fallback) and **`11.64–25.39 s`** (live browser).
 - **Known Technical Limitations:** (1) *OCR Is NOT Implemented:* Pipeline ingests digital `.txt`/`.json` packets only; scanned PDFs/images require Stage 0 OCR. (2) *Regex vs. NER PII & Offline Python APIs:* Free-text paragraphs need statistical NER in production, and automated `.env` Python HTTP API benchmarks stay unexecuted (`NOT_EXECUTED_API_UNAVAILABLE`) offline. (3) *LLM Risk Subjectivity:* Resolved cleanly by deterministic Python Stage 4 risk rules.
@@ -120,6 +120,6 @@ Executing the full 50-packet workflow in `deterministic_python_fallback` finishe
 
 ### 7. Responsible AI Governance, Conditional Go Verdict & AI-Use Disclosure
 - **Privacy, Bias & Secrets Hygiene:** All 50 packets use strictly synthetic `faker` identities (`@example.invalid`, `+91-90000-*`, `29SYNTH*`) with zero committed secrets or `.env` files. Gate 1 scrubs applicant PII prior to cloud inference, while objective numeric checks eliminate locality bias.
-- **Human-in-the-Loop (HITL) Accountability:** Under RBI Digital Lending compliance, AI never auto-approves or auto-rejects loans. Stage 4 locks every output at `approval_status: "PENDING_OFFICER_SIGN_OFF"` (`50/50` enforced via `validate_stage_4`) so clerical errors like `APP_004` receive human review.
+- **Human-in-the-Loop (HITL) & Interactive Localhost Demo (`web/`):** Under RBI Digital Lending compliance, AI never auto-approves or auto-rejects loans (`approval_status: "PENDING_OFFICER_SIGN_OFF"`, `50/50` locked). Our pure-frontend **localhost workbench** (`web/index.html` on `http://localhost:8080`) lets examiners inspect all 50 packets, vary INR tolerance dynamically, compare `v1.0` null-bug vs. `v1.2`, trigger Gate 4 HITL blocks, and test custom packets live in the browser.
 - **Deployment Verdict:** **CONDITIONAL GO** for **Pilot Shadow Mode** (requiring Zero-Data-Retention API or self-hosted VPC inference, Stage 0 OCR, and mandatory officer sign-off); **NO-GO** for autonomous AI credit decisioning.
-- **Mandatory AI-Use Disclosure:** Live LLM evaluations were conducted solely using free-tier **ChatGPT (OpenAI Auto, Think OFF)** and **DeepSeek-R1 (DeepThink ON)** on Stage 1 PII-scrubbed packets, with all Python pipeline scripts, `faker` synthetic data generation, `25` automated unit tests, CSV/JSON metric audits, and PDF compilation executed locally in Python (screenshots archived in `evidence/screenshots/`).
+- **Mandatory AI-Use Disclosure:** Live LLM evaluations were conducted solely using free-tier **ChatGPT (OpenAI Auto, Think OFF)** and **DeepSeek-R1 (DeepThink ON)** on Stage 1 PII-scrubbed packets, with all Python pipeline scripts, `faker` synthetic data generation, `26` automated unit tests, frontend workbench bundle generation, and PDF compilation executed locally in Python (screenshots archived in `evidence/screenshots/`).

@@ -83,8 +83,9 @@
 | [`src/pipeline.py`](../src/pipeline.py) | End-to-end orchestrator running Stages 1–4 across all 50 packets and saving JSON, CSVs, and officer briefs | `process_single_application()`, `run_batch()` |
 | [`src/model_comparison.py`](../src/model_comparison.py) | Compares `fast` vs `reasoning` API roles (or logs `NOT_EXECUTED_API_UNAVAILABLE`) + reads historical browser logs | `run_comparison()` |
 | [`src/evaluate_benchmark.py`](../src/evaluate_benchmark.py) | Scores `v1.0`->`v1.2` across 30 ground-truth cases, measures 10-run Python repeatability & 10-run LLM API reliability | `evaluate_all()`, `run_llm_10_run_reliability()` |
-| [`src/viva_demo.py`](../src/viva_demo.py) | Live interactive CLI demo inspecting Stages 1–4 on any case (`APP_001`–`APP_050`) with live tolerance & mode toggles | `run_demo_case()`, `apply_dynamic_tolerance()` |
-| [`tests/`](../tests/) | 25 automated `unittest` tests checking PII leakage, PromptLoader, grounded mocked LLM, provenance rejection, cross-field evidence checks, malformed API envelopes, invalid Stage 2 rejection, Gate 4 lock, isolated benchmark CSVs, and live browser `30/30` & `10/10` archives | `python3 -m unittest discover -s tests -v` |
+| [`web/index.html`](../web/index.html) (`http://localhost:8080`) | Pure-frontend localhost web workbench showing all 50 packets, live INR tolerance slider, `v1.0` null-bug toggle, Gate 4 HITL simulator, & custom packet engine | Tabs 1–3 (`web/app.js`, `src/build_web_bundle.py`) |
+| [`src/viva_demo.py`](../src/viva_demo.py) | Optional CLI demo inspecting Stages 1–4 on any case (`APP_001`–`APP_050`) with live tolerance & mode toggles | `run_demo_case()`, `apply_dynamic_tolerance()` |
+| [`tests/`](../tests/) | 26 automated `unittest` tests checking PII leakage, PromptLoader, grounded mocked LLM, provenance rejection, cross-field evidence checks, malformed API envelopes, invalid Stage 2 rejection, Gate 4 lock, benchmark CSVs, browser `30/30` & `10/10` archives, and `web/` bundle assets | `python3 -m unittest discover -s tests -v` |
 
 ---
 
@@ -116,20 +117,17 @@
 
 ---
 
-## Part 4 — Live Terminal Commands to Run in Front of Examiner
+## Part 4 — Live Demo Commands (Localhost Web App & Optional CLI Verification)
 
 ```bash
-# 1. Run all 24 automated unit & integration tests (shows PII, Prompt Loader, Mocked LLM, Provenance, Validation, Pipeline)
+# 1. Start the pure-frontend localhost web workbench (http://localhost:8080)
+python3 -m http.server 8080 --directory web
+
+# 2. Run all 26 automated unit & integration tests
 python3 -m unittest discover -s tests -v
 
-# 2. Run 50-packet pipeline (transparently shows fallback warning & outputs)
+# 3. Optional CLI pipeline & tolerance verification
 python3 src/pipeline.py --mode auto --prompt-version v1.2
-
-# 3. Live Viva Demo showing APP_002 strict (0% tolerance) vs APP_003 relaxed INR tolerance (20%)
 python3 src/viva_demo.py --app APP_002 --tolerance 0
-python3 src/viva_demo.py --app APP_003 --tolerance 20
-
-# 4. Run full benchmark & see honest separation of repeatability vs unconfigured API
-python3 src/evaluate_benchmark.py
-python3 src/model_comparison.py
+python3 src/viva_demo.py --app APP_004 --tolerance 30
 ```

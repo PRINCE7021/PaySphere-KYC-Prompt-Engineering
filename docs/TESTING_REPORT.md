@@ -16,8 +16,8 @@ Executed via `python3 -m unittest discover -s tests -v`:
 | [`tests/test_extraction.py`](../tests/test_extraction.py) | Dynamic loading & rendering of `prompts/prompt_library.md`; markdown JSON fence stripping; unconfigured API reporting `API_UNAVAILABLE`; grounded mocked HTTP LLM extraction (`extraction_method="llm_api"`); missing provenance & incomplete-schema rejection; field-specific & cross-field unsupported-evidence downgrade to `UNVERIFIABLE`/`None`; malformed API JSON envelope handling; strict `--mode llm` failure vs `--mode auto` fallback; `v1.0` `0`-coercion vs `v1.1`/`v1.2` `null` | 10 | **PASS** |
 | [`tests/test_validation.py`](../tests/test_validation.py) | Numeric missing/unverifiable states & tolerance checks; strict case/space identifier normalization catching `1068`/`1086` transposition; rejection of string placeholders in numeric fields; rejection of empty provenance, duplicate provenance, missing `confidence`, or missing `nach_mandate`; Gate 4 blocking autonomous approval/rejection | 6 | **PASS** |
 | [`tests/test_pipeline.py`](../tests/test_pipeline.py) | End-to-end clean (`APP_001`) & defective (`APP_002`, `APP_003`, `APP_004`) execution; 50-packet batch invariant (`32` clean, `18` defective, `50/50` `PENDING_OFFICER_SIGN_OFF`); `viva_demo.py` tolerance isolation on `APP_002`/`APP_003` | 3 | **PASS** |
-| [`tests/test_evaluation.py`](../tests/test_evaluation.py) | Isolated execution of `evaluate_all()` (`scored_30_cases.csv`, `validation_metrics.json`, `reliability_10_runs.csv`) + verification of `scored_30_cases_live_browser.csv` (`30/30`), `browser_reliability_10_runs.csv` (`10/10`), and `evidence/live_browser_runs.json` | 2 | **PASS** |
-| **TOTAL** | **All 5 Test Files** | **25** | **25 PASSED** |
+| [`tests/test_evaluation.py`](../tests/test_evaluation.py) | Isolated execution of `evaluate_all()` (`scored_30_cases.csv`, `validation_metrics.json`, `reliability_10_runs.csv`), live browser `30/30` & `10/10` archive verification, and `web/` localhost demo bundle & screenshot checks | 3 | **PASS** |
+| **TOTAL** | **All 5 Test Files** | **26** | **26 PASSED** |
 
 ---
 

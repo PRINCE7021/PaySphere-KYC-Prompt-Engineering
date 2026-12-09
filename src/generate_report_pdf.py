@@ -460,7 +460,7 @@ def generate_pdf() -> int:
     story.append(Spacer(1, 3))
     story.append(
         Paragraph(
-            f"• <b>Four Strictly Separated Verification Channels &amp; 25/25 Unit Tests (tests/):</b> (1) <b>10-Run Python Repeatability (APP_001):</b> "
+            f"• <b>Four Strictly Separated Verification Channels &amp; 26/26 Unit Tests (tests/):</b> (1) <b>10-Run Python Repeatability (APP_001):</b> "
             f"10/10 runs averaged {rep_avg_ms:.3f} ms with 1 unique SHA-256 (<i>{rep_hash_short}</i>). (2) <b>10-Run Live ChatGPT Reliability (APP_001):</b> "
             f"10/10 fresh chats (11.64 s avg) returned valid JSON, ALL_CHECKS_PASSED, LOW risk &amp; PENDING_OFFICER_SIGN_OFF. (3) <b>30-Case Live DeepSeek-R1 "
             f"Audit:</b> 30/30 exact extraction &amp; verdict match (25/30 risk-tier). (4) <b>Python .env HTTP API Scripts:</b> honestly logged <i>{llm_rel_status}</i> offline.",
@@ -510,7 +510,7 @@ def generate_pdf() -> int:
             Paragraph("<b>Weighted Total Score (100%)</b>", styles["td"]),
             Paragraph("<b>2.50</b>", styles["td_center"]),
             Paragraph("<b>4.80</b>", styles["td_center"]),
-            Paragraph("<b>+2.30-point (+92%) quality improvement</b> across 25/25 passing unit &amp; integration tests.", styles["td"]),
+            Paragraph("<b>+2.30-point (+92%) quality improvement</b> across 26/26 passing tests &amp; interactive localhost web UI.", styles["td"]),
         ],
     ]
     story.append(make_table(rubric_rows, [usable_w * 0.29, usable_w * 0.08, usable_w * 0.07, usable_w * 0.56], top_bottom_pad=2.1))
@@ -529,13 +529,15 @@ def generate_pdf() -> int:
     for item in [
         "• <b>Privacy, Bias &amp; Secrets Hygiene:</b> All 50 packets use strictly synthetic <i>faker</i> identities (<i>@example.invalid</i>, <i>+91-90000-*</i>, "
         "<i>29SYNTH*</i>) with zero committed secrets or <i>.env</i> files. Gate 1 scrubs applicant PII prior to cloud inference, while objective numeric checks eliminate locality bias.",
-        "• <b>Human-in-the-Loop (HITL) Accountability:</b> Under RBI Digital Lending compliance, AI never auto-approves or auto-rejects loans. Stage 4 locks "
-        "every output at <i>approval_status: \"PENDING_OFFICER_SIGN_OFF\"</i> (50/50 enforced via <i>validate_stage_4</i>) so clerical errors like <i>APP_004</i> receive human review.",
+        "• <b>Human-in-the-Loop (HITL) &amp; Interactive Localhost Demo (web/):</b> Under RBI Digital Lending compliance, AI never auto-approves or "
+        "auto-rejects loans (<i>approval_status: \"PENDING_OFFICER_SIGN_OFF\"</i>, 50/50 locked). Our pure-frontend <b>localhost workbench</b> "
+        "(<i>web/index.html</i> on <i>http://localhost:8080</i>) lets examiners inspect all 50 packets, vary INR tolerance dynamically, test the v1.0 "
+        "null-bug vs. v1.2, trigger Gate 4 HITL blocks, and test custom packets live in the browser.",
         "• <b>Deployment Verdict: CONDITIONAL GO</b> for <b>Pilot Shadow Mode</b> (requiring Zero-Data-Retention API or self-hosted VPC inference, Stage 0 OCR, "
         "and mandatory officer sign-off); <b>NO-GO</b> for autonomous AI credit decisioning.",
         "• <b>Mandatory AI-Use Disclosure:</b> Live LLM evaluations were conducted solely using free-tier <b>ChatGPT (OpenAI Auto, Think OFF)</b> and "
-        "<b>DeepSeek-R1 (DeepThink ON)</b> on Stage 1 PII-scrubbed packets, with all Python pipeline scripts, <i>faker</i> synthetic data generation, <i>25</i> automated unit tests, "
-        "CSV/JSON metric audits, and PDF compilation executed locally in Python (screenshots archived in <i>evidence/screenshots/</i>).",
+        "<b>DeepSeek-R1 (DeepThink ON)</b> on Stage 1 PII-scrubbed packets, with all Python pipeline scripts, <i>faker</i> synthetic data generation, <i>26</i> automated unit tests, "
+        "frontend workbench bundle generation, and PDF compilation executed locally in Python (screenshots archived in <i>evidence/screenshots/</i>).",
     ]:
         story.append(Paragraph(item, styles["bullet"]))
 

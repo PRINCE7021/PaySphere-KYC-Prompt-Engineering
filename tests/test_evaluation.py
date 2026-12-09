@@ -77,6 +77,24 @@ class TestEvaluationSuite(unittest.TestCase):
         self.assertEqual(len(live_10), 10)
         self.assertTrue(all(r["status"] == "COMPLETED" and r["json_validity"] == "PASS" for r in live_10))
 
+    def test_web_demo_assets_and_bundle(self) -> None:
+        for rel in (
+            "web/index.html",
+            "web/styles.css",
+            "web/app.js",
+            "web/data/demo_bundle.json",
+            "evidence/screenshots/localhost_demo_inspector.png",
+            "evidence/screenshots/localhost_demo_analytics.png",
+        ):
+            self.assertTrue((REPO_ROOT / rel).exists(), f"Missing frontend demo asset {rel}")
+
+        bundle = json.loads((REPO_ROOT / "web" / "data" / "demo_bundle.json").read_text(encoding="utf-8"))
+        self.assertEqual(bundle["metrics"]["total_cases"], 50)
+        self.assertEqual(len(bundle["applications"]), 50)
+        for app in bundle["applications"]:
+            self.assertNotIn("@example.invalid", app["stage_1"]["sanitized_document_text"])
+            self.assertEqual(len(app["stage_2"]["field_provenance"]), 26)
+
 
 if __name__ == "__main__":
     unittest.main()

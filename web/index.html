@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PaySphere — KYC &amp; Loan Document Summary Workbench (Localhost Demo)</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="brand-badge">PS</div>
+      <div>
+        <h1>PaySphere — KYC &amp; Loan Document Summary Assistant</h1>
+        <p class="subtitle">
+          Case Study No. 67 (Variant B) &nbsp;|&nbsp; Prince Singh (150096725168) &nbsp;|&nbsp; ITM Skills University &nbsp;|&nbsp; Bengaluru (~500 packets/mo)
+        </p>
+      </div>
+    </div>
+    <div class="topbar-kpis" id="topbar-kpis">
+      <div class="kpi-pill"><span class="kpi-label">Packets</span><strong id="kpi-total">50</strong></div>
+      <div class="kpi-pill kpi-green"><span class="kpi-label">Clean</span><strong id="kpi-clean">32</strong></div>
+      <div class="kpi-pill kpi-amber"><span class="kpi-label">Flagged / Incomplete</span><strong id="kpi-flagged">18</strong></div>
+      <div class="kpi-pill kpi-lock"><span class="kpi-label">HITL Lock</span><strong id="kpi-lock">50/50</strong></div>
+    </div>
+  </header>
+
+  <nav class="nav-tabs" aria-label="Primary sections">
+    <button class="tab-btn active" data-tab="inspector" id="tab-btn-inspector">1. 4-Stage Pipeline Inspector (50 Packets)</button>
+    <button class="tab-btn" data-tab="custom" id="tab-btn-custom">2. Test Custom Packet (Live Browser Engine)</button>
+    <button class="tab-btn" data-tab="analytics" id="tab-btn-analytics">3. Business Findings, Live LLMs &amp; Rubric</button>
+  </nav>
+
+  <main class="container">
+    <!-- TAB 1: 4-STAGE INSPECTOR -->
+    <section id="tab-inspector" class="tab-panel active">
+      <div class="inspector-layout">
+        <!-- Sidebar Queue -->
+        <aside class="sidebar">
+          <div class="sidebar-header">
+            <h2>Merchant Packet Queue</h2>
+            <input type="text" id="packet-search" class="search-input" placeholder="Search APP_004, Malnad, 1068..." aria-label="Search merchant packets" />
+            <div class="filter-pills" id="filter-pills">
+              <button class="filter-btn active" data-filter="all">All (50)</button>
+              <button class="filter-btn" data-filter="spotlight">Viva Spotlight</button>
+              <button class="filter-btn" data-filter="defective">Flagged (18)</button>
+              <button class="filter-btn" data-filter="clean">Clean (32)</button>
+            </div>
+          </div>
+          <ul class="packet-list" id="packet-list"></ul>
+        </aside>
+
+        <!-- Main Audit Stage Workbench -->
+        <div class="workbench" id="workbench">
+          <div class="workbench-top card">
+            <div class="packet-title-row">
+              <div>
+                <div class="id-line">
+                  <span class="app-id-badge" id="detail-app-id">APP_001</span>
+                  <h2 id="detail-trade-name">Loading...</h2>
+                  <span class="status-badge" id="detail-overall-badge">—</span>
+                  <span class="risk-badge" id="detail-risk-badge">—</span>
+                </div>
+                <p class="meta-line" id="detail-meta">—</p>
+                <div class="tags-row" id="detail-tags"></div>
+              </div>
+              <div class="hitl-top-badge">
+                <span class="lock-icon">&#128274;</span>
+                <div>
+                  <div class="lock-title">Human-in-the-Loop Locked</div>
+                  <div class="lock-value" id="detail-approval-lock">PENDING_OFFICER_SIGN_OFF</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Interactive Viva Controls -->
+            <div class="controls-bar">
+              <div class="tolerance-control">
+                <label for="tolerance-slider">
+                  <strong>Live INR Variance Tolerance:</strong>
+                  <span class="tol-readout" id="tolerance-readout">0%</span>
+                </label>
+                <div class="slider-row">
+                  <input type="range" id="tolerance-slider" min="0" max="50" step="1" value="0" />
+                  <div class="preset-btns">
+                    <button class="preset-btn active" data-tol="0">0% Strict</button>
+                    <button class="preset-btn" data-tol="5">5%</button>
+                    <button class="preset-btn" data-tol="20">20%</button>
+                    <button class="preset-btn" data-tol="30">30%</button>
+                  </div>
+                </div>
+                <p class="control-hint">
+                  Applies <strong>only</strong> to INR financial pairs (Turnover &amp; Loan Amount). <strong>Loan Tenure, GSTIN &amp; Registration ID stay locked at 0% Strict.</strong>
+                </p>
+              </div>
+
+              <div class="prompt-mode-control">
+                <label><strong>Prompt Version Comparison:</strong></label>
+                <div class="version-toggle" id="version-toggle">
+                  <button class="ver-btn active" data-ver="v1.2">v1.2 (Current Guarded)</button>
+                  <button class="ver-btn" data-ver="v1.0">v1.0 (Simulate Null->0 Bug)</button>
+                </div>
+                <p class="control-hint" id="version-hint">
+                  Separated <code>main_form</code> vs. <code>attachments</code> + strict <code>null</code> preservation + 26-field provenance.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Stage Grid -->
+          <div class="stages-grid">
+            <!-- Stage 1 -->
+            <article class="card stage-card">
+              <div class="stage-head">
+                <span class="stage-num">STAGE 1</span>
+                <h3>PII Scrubbing &amp; Privacy Gate 1</h3>
+                <span class="gate-badge gate-pass" id="s1-gate">GATE 1: PASS</span>
+              </div>
+              <div class="redaction-chips" id="s1-redactions"></div>
+              <p class="stage-note">Only this scrubbed payload reaches Stage 2 / external LLMs. Merchant trade name &amp; GSTIN stay visible for verification.</p>
+              <pre class="doc-preview" id="s1-sanitized-text"></pre>
+            </article>
+
+            <!-- Stage 2 -->
+            <article class="card stage-card">
+              <div class="stage-head">
+                <span class="stage-num">STAGE 2</span>
+                <h3>Fact Extraction (Main Form vs. Attachments)</h3>
+                <span class="gate-badge gate-pass" id="s2-gate">GATE 2: PASS</span>
+              </div>
+              <div class="method-line" id="s2-method-line"></div>
+              <div class="extract-cols" id="s2-extract-cols"></div>
+              <details class="json-drawer">
+                <summary>View Raw Stage 2 JSON &amp; Field Provenance</summary>
+                <pre class="json-code" id="s2-raw-json"></pre>
+              </details>
+            </article>
+
+            <!-- Stage 3 -->
+            <article class="card stage-card stage-wide">
+              <div class="stage-head">
+                <span class="stage-num">STAGE 3</span>
+                <h3>KYC Completeness &amp; 5-Pair Cross-Document Audit</h3>
+                <span class="gate-badge gate-pass" id="s3-gate">GATE 3: PASS</span>
+              </div>
+              <div class="completeness-banner" id="s3-completeness"></div>
+              <div class="table-wrap">
+                <table class="audit-table">
+                  <thead>
+                    <tr>
+                      <th>Verification Pair</th>
+                      <th>Main Form Claim</th>
+                      <th>Verified Attachment</th>
+                      <th>Variance (INR / %)</th>
+                      <th>Tolerance Rule</th>
+                      <th>Audit Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="s3-pairs-tbody"></tbody>
+                </table>
+              </div>
+              <div class="discrepancy-box" id="s3-discrepancies"></div>
+            </article>
+
+            <!-- Stage 4 -->
+            <article class="card stage-card stage-wide">
+              <div class="stage-head">
+                <span class="stage-num">STAGE 4</span>
+                <h3>Officer Summary &amp; Gate 4 HITL Guardrail</h3>
+                <span class="gate-badge gate-pass" id="s4-gate">GATE 4: LOCKED</span>
+              </div>
+              <div class="stage4-grid">
+                <div>
+                  <div class="s4-metrics" id="s4-metrics"></div>
+                  <div class="exec-note-box" id="s4-exec-note"></div>
+                  <div class="live-deepseek-box" id="s4-live-deepseek"></div>
+                </div>
+                <div class="hitl-simulator">
+                  <h4>Live Gate 4 Guardrail Test</h4>
+                  <p>RBI Digital Lending governance prohibits AI auto-approval or rejection. Try clicking below to verify Gate 4 enforcement:</p>
+                  <div class="sim-btns">
+                    <button class="btn-danger-outline" id="btn-sim-approve">Simulate AI Auto-Approve</button>
+                    <button class="btn-danger-outline" id="btn-sim-reject">Simulate AI Auto-Reject</button>
+                  </div>
+                  <div class="guardrail-alert hidden" id="guardrail-alert"></div>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: CUSTOM PACKET SANDBOX -->
+    <section id="tab-custom" class="tab-panel">
+      <div class="custom-layout">
+        <div class="card">
+          <div class="custom-header">
+            <div>
+              <h2>Live In-Browser 4-Stage Sandbox</h2>
+              <p class="subtitle">Paste or edit any synthetic 4-section application below. Everything runs 100% client-side in your browser — test PII scrubbing, missing sections, digit transpositions, or custom INR tolerances live during viva.</p>
+            </div>
+            <div class="custom-presets">
+              <button class="preset-btn" id="btn-preset-tricky">Load Tricky Test (PII + Discrepancy)</button>
+              <button class="preset-btn" id="btn-preset-missing">Load Leak / Missing-Section Test</button>
+            </div>
+          </div>
+
+          <div class="custom-controls">
+            <label for="custom-tolerance"><strong>INR Tolerance (%):</strong></label>
+            <input type="number" id="custom-tolerance" min="0" max="50" value="0" class="num-input" />
+            <button class="btn-primary" id="btn-run-custom">Run 4-Stage Pipeline in Browser</button>
+          </div>
+
+          <textarea id="custom-input" class="custom-textarea" rows="20" aria-label="Custom merchant packet text"></textarea>
+        </div>
+
+        <div class="card" id="custom-output-card">
+          <h2>Live Browser Execution Output</h2>
+          <div id="custom-output" class="custom-output-empty">
+            Click <strong>"Run 4-Stage Pipeline in Browser"</strong> to execute Stage 1 PII Scrubbing, Stage 2 Extraction, Stage 3 Cross-Checks, and Stage 4 HITL Brief.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: ANALYTICS, LIVE LLMS & RUBRIC -->
+    <section id="tab-analytics" class="tab-panel">
+      <div class="analytics-grid">
+        <article class="card span-2">
+          <h2>Business Question: &ldquo;Which onboarding checks fail most often?&rdquo;</h2>
+          <p class="subtitle">Across all <strong>50 synthetic Bengaluru applications</strong> (<code>32</code> clean = <code>64.0%</code>, <code>18</code> defective = <code>36.0%</code>, <code>26</code> individual failures): Over half (<strong>57.7%</strong>) stem from <strong>Annual Turnover Mismatch (#1)</strong> and <strong>Missing Mandatory KYC (#2)</strong>.</p>
+          <div id="failure-bars" class="failure-bars"></div>
+        </article>
+
+        <article class="card span-2">
+          <h2>Four Strictly Separated Verification Channels</h2>
+          <p class="subtitle">Never conflating Python fallback repeatability with live browser LLM tests or unexecuted paid HTTP API scripts.</p>
+          <div id="channels-grid" class="channels-grid"></div>
+        </article>
+
+        <article class="card">
+          <h2>ChatGPT (Fast) vs. DeepSeek-R1 (Reasoning)</h2>
+          <p class="subtitle">Live browser evaluation on Stage 1 scrubbed inputs (<code>10/10</code> ChatGPT <code>APP_001</code> runs + <code>30/30</code> DeepSeek-R1 cases).</p>
+          <div class="table-wrap">
+            <table class="audit-table">
+              <thead>
+                <tr>
+                  <th>Criterion</th>
+                  <th>ChatGPT (Auto, Think OFF)</th>
+                  <th>DeepSeek-R1 (DeepThink ON)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>Accuracy</strong></td><td>100% paired (<code>APP_001–004</code>) + 10/10 <code>APP_001</code> runs</td><td><strong>100% (30/30)</strong> extraction, null &amp; status accuracy</td></tr>
+                <tr><td><strong>Speed</strong></td><td><strong>13.4 s</strong> batch (1.9x faster) | <strong>11.64 s</strong> 10-run avg</td><td><strong>25.39 s</strong> batch | 13.43–23.0 s (5–6 packet batches)</td></tr>
+                <tr><td><strong>Risk Policy</strong></td><td><code>APP_003</code> -&gt; HIGH risk; 10/10 consistent</td><td>25/30 Python match; <strong>5 subjective divergences</strong></td></tr>
+                <tr><td><strong>Hybrid Role</strong></td><td colspan="2"><strong>Hybrid Python + Fast LLM</strong> (Python owns math, IDs, risk rules &amp; HITL lock; DeepSeek-R1 for escalations)</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="card">
+          <h2>5-Criterion Solution Evaluation Rubric (2.50 -&gt; 4.80 / 5.00)</h2>
+          <p class="subtitle">Weighted quality lift (+92%) paired with ~75–80% estimated time savings (12–15 min -> ~3 min/packet).</p>
+          <div class="table-wrap">
+            <table class="audit-table">
+              <thead>
+                <tr>
+                  <th>Criterion</th>
+                  <th>Wt</th>
+                  <th>Manual</th>
+                  <th>v1.2</th>
+                  <th>Basis</th>
+                </tr>
+              </thead>
+              <tbody id="rubric-tbody"></tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>PaySphere Case Study No. 67 (Variant B) — Prince Singh (Roll No: 150096725168, ITM Skills University)</span>
+    <span>100% Localhost Pure Frontend &nbsp;|&nbsp; Zero Real PII &nbsp;|&nbsp; HITL Locked (PENDING_OFFICER_SIGN_OFF) &nbsp;|&nbsp; 25/25 Unit Tests Passing</span>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

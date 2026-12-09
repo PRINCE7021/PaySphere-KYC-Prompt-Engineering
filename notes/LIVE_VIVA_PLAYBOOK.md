@@ -3,7 +3,7 @@
 
 **Student:** Prince Singh | **Roll No:** `150096725168` | **Institution:** ITM Skills University  
 **Course:** B.Tech CSE (2025–29) — AI and Prompt Engineering (Semester II)  
-**Interactive Script:** [`src/viva_demo.py`](../src/viva_demo.py) | **Executive PDF:** [`report/PaySphere_CaseStudy67_Report.pdf`](../report/PaySphere_CaseStudy67_Report.pdf)
+**Frontend Localhost Web Demo:** [`web/index.html`](../web/index.html) (`http://localhost:8080`) | **CLI Script (Optional):** [`src/viva_demo.py`](../src/viva_demo.py) | **Executive PDF:** [`report/PaySphere_CaseStudy67_Report.pdf`](../report/PaySphere_CaseStudy67_Report.pdf)
 
 ---
 
@@ -11,12 +11,13 @@
 
 Complete these 4 checks in under 60 seconds so everything opens cleanly with zero delays:
 
-1. **Terminal Ready at Repo Root:**
+1. **Localhost Frontend Web Server Ready at Repo Root:**
    ```bash
    cd PaySphere-KYC-Prompt-Engineering
-   python3 src/viva_demo.py --app APP_001 --tolerance 0
+   python3 -m http.server 8080 --directory web
    ```
-   Confirm it prints `Gate 1 Status : PASS`, `ALL_CHECKS_PASSED`, and `PENDING_OFFICER_SIGN_OFF` without errors. Keep this terminal window visible in one half of your screen.
+   Open `http://localhost:8080` in your browser and confirm Tab 1 (**4-Stage Pipeline Inspector**), Tab 2 (**Test Custom Packet**), and Tab 3 (**Business Findings, Live LLMs & Rubric**) load with `50` Packets / `32` Clean / `18` Flagged / `50/50` HITL Lock.
+   *(Optional CLI backup: `python3 src/viva_demo.py --app APP_001 --tolerance 0`.)*
 
 2. **Persistent Browser Tabs Open (History Preserved):**
    - **ChatGPT (`https://chatgpt.com`):** Open your saved persistent conversations (`KYC Audit Summary` for 3 tricky cases `APP_002/003/004` and `KYC Audit JSON Review` for `APP_001`).
