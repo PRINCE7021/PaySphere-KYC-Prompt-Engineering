@@ -25,15 +25,9 @@
     </div>
   </header>
 
-  <nav class="nav-tabs" aria-label="Primary sections">
-    <button class="tab-btn active" data-tab="inspector" id="tab-btn-inspector">1. 4-Stage Pipeline Inspector (50 Packets)</button>
-    <button class="tab-btn" data-tab="custom" id="tab-btn-custom">2. Test Custom Packet (Live Browser Engine)</button>
-    <button class="tab-btn" data-tab="analytics" id="tab-btn-analytics">3. Business Findings, Live LLMs &amp; Rubric</button>
-  </nav>
-
   <main class="container">
-    <!-- TAB 1: 4-STAGE INSPECTOR -->
-    <section id="tab-inspector" class="tab-panel active">
+    <!-- 4-STAGE PIPELINE INSPECTOR -->
+    <section id="tab-inspector">
       <div class="inspector-layout">
         <!-- Sidebar Queue -->
         <aside class="sidebar">
@@ -212,97 +206,6 @@
             </article>
           </div>
         </div>
-      </div>
-    </section>
-
-    <!-- TAB 2: CUSTOM PACKET SANDBOX -->
-    <section id="tab-custom" class="tab-panel">
-      <div class="custom-layout">
-        <div class="card">
-          <div class="custom-header">
-            <div>
-              <h2>Live In-Browser 4-Stage Sandbox</h2>
-              <p class="subtitle">Paste or edit any synthetic 4-section application below. Everything runs 100% client-side in your browser — test PII scrubbing, missing sections, digit transpositions, or custom INR tolerances live during viva.</p>
-            </div>
-            <div class="custom-presets">
-              <button class="preset-btn" id="btn-preset-tricky">Load Tricky Test (PII + Discrepancy)</button>
-              <button class="preset-btn" id="btn-preset-missing">Load Leak / Missing-Section Test</button>
-            </div>
-          </div>
-
-          <div class="custom-controls">
-            <label for="custom-tolerance"><strong>INR Tolerance (%):</strong></label>
-            <input type="number" id="custom-tolerance" min="0" max="50" value="0" class="num-input" />
-            <button class="btn-primary" id="btn-run-custom">Run 4-Stage Pipeline in Browser</button>
-          </div>
-
-          <textarea id="custom-input" class="custom-textarea" rows="20" aria-label="Custom merchant packet text"></textarea>
-        </div>
-
-        <div class="card" id="custom-output-card">
-          <h2>Live Browser Execution Output</h2>
-          <div id="custom-output" class="custom-output-empty">
-            Click <strong>"Run 4-Stage Pipeline in Browser"</strong> to execute Stage 1 PII Scrubbing, Stage 2 Extraction, Stage 3 Cross-Checks, and Stage 4 HITL Brief.
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 3: ANALYTICS, LIVE LLMS & RUBRIC -->
-    <section id="tab-analytics" class="tab-panel">
-      <div class="analytics-grid">
-        <article class="card span-2">
-          <h2>Business Question: &ldquo;Which onboarding checks fail most often?&rdquo;</h2>
-          <p class="subtitle">Across all <strong>50 synthetic Bengaluru applications</strong> (<code>32</code> clean = <code>64.0%</code>, <code>18</code> defective = <code>36.0%</code>, <code>26</code> individual failures): Over half (<strong>57.7%</strong>) stem from <strong>Annual Turnover Mismatch (#1)</strong> and <strong>Missing Mandatory KYC (#2)</strong>.</p>
-          <div id="failure-bars" class="failure-bars"></div>
-        </article>
-
-        <article class="card span-2">
-          <h2>Four Strictly Separated Verification Channels</h2>
-          <p class="subtitle">Never conflating Python fallback repeatability with live browser LLM tests or unexecuted paid HTTP API scripts.</p>
-          <div id="channels-grid" class="channels-grid"></div>
-        </article>
-
-        <article class="card">
-          <h2>ChatGPT (Fast) vs. DeepSeek-R1 (Reasoning)</h2>
-          <p class="subtitle">Live browser evaluation on Stage 1 scrubbed inputs (<code>10/10</code> ChatGPT <code>APP_001</code> runs + <code>30/30</code> DeepSeek-R1 cases).</p>
-          <div class="table-wrap">
-            <table class="audit-table">
-              <thead>
-                <tr>
-                  <th>Criterion</th>
-                  <th>ChatGPT (Auto, Think OFF)</th>
-                  <th>DeepSeek-R1 (DeepThink ON)</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr><td><strong>Accuracy</strong></td><td>100% paired (<code>APP_001–004</code>) + 10/10 <code>APP_001</code> runs</td><td><strong>100% (30/30)</strong> extraction, null &amp; status accuracy</td></tr>
-                <tr><td><strong>Speed</strong></td><td><strong>13.4 s</strong> batch (1.9x faster) | <strong>11.64 s</strong> 10-run avg</td><td><strong>25.39 s</strong> batch | 13.43–23.0 s (5–6 packet batches)</td></tr>
-                <tr><td><strong>Risk Policy</strong></td><td><code>APP_003</code> -&gt; HIGH risk; 10/10 consistent</td><td>25/30 Python match; <strong>5 subjective divergences</strong></td></tr>
-                <tr><td><strong>Hybrid Role</strong></td><td colspan="2"><strong>Hybrid Python + Fast LLM</strong> (Python owns math, IDs, risk rules &amp; HITL lock; DeepSeek-R1 for escalations)</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </article>
-
-        <article class="card">
-          <h2>5-Criterion Solution Evaluation Rubric (2.50 -&gt; 4.80 / 5.00)</h2>
-          <p class="subtitle">Weighted quality lift (+92%) paired with ~75–80% estimated time savings (12–15 min -> ~3 min/packet).</p>
-          <div class="table-wrap">
-            <table class="audit-table">
-              <thead>
-                <tr>
-                  <th>Criterion</th>
-                  <th>Wt</th>
-                  <th>Manual</th>
-                  <th>v1.2</th>
-                  <th>Basis</th>
-                </tr>
-              </thead>
-              <tbody id="rubric-tbody"></tbody>
-            </table>
-          </div>
-        </article>
       </div>
     </section>
   </main>
